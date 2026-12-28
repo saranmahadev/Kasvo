@@ -7,9 +7,15 @@ Integer minor units. Formatting uses the currency symbol and digit grouping (Ind
 `total / n` rounded down; the leftover minor units go one each to the first people, so shares always add up to the total.
 
 ## Safe to spend
-- `free = spendable balances − bills due before payday − card dues − set aside`
+- `free = spendable balances − bills due before payday − card dues − what you owe people − set aside`
 - `days` = days from today (included) to payday (excluded), at least 1.
 - `daily = (free + spent today) / days`, rounded down to a whole unit of the currency, not below 0.
 - `left today = daily − spent today` (may be negative: over today's amount).
 
-`spent today` is added back because the balances already reflect it. Money owed to you and savings are never counted. The sample figures on the design boards are illustrative and do not follow this add-back.
+`spent today` is your share of today's expenses, less refunds, leaving out bill payments (already held back) and categories set not to count. It is added back because the balances already reflect it. Money owed to you and savings are never counted. The sample figures on the design boards are illustrative and do not follow this add-back.
+
+## Payday
+The next payday is strictly after today. Monthly keeps the day of the month (the last day when a month is shorter); weekly and two-weekly step from the date given; irregular income plans 30 days ahead.
+
+## Recurring bills
+Weekly, monthly or yearly from the due date; monthly and yearly keep the day, clamped to the month's end. Every unpaid occurrence before payday is held back, overdue ones included.
