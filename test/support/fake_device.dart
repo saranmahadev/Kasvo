@@ -17,6 +17,10 @@ class FakeDevice implements Device {
   bool allowNotifications = true;
 
   final notified = <String>[];
+  Uint8List? photo;
+
+  @override
+  Future<Uint8List?> pickPhoto({required bool camera}) async => photo;
 
   @override
   Future<void> notify(int id, String title, String body) async =>
