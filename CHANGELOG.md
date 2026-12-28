@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0
+- Savings goals, fixed deposits, other assets and net worth
+
 ## 1.2.0
 - Credit card statements and instalment plans; loans with schedules
 

@@ -219,6 +219,61 @@ class Loans extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('GoalRow')
+class Goals extends Table {
+  @override
+  String get tableName => 'goal';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get target => integer()();
+  TextColumn get targetDay => text().nullable()();
+  IntColumn get perPayday => integer()();
+
+  /// The account the money sits in.
+  TextColumn get accountId => text().nullable()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('GoalEntryRow')
+class GoalEntries extends Table {
+  @override
+  String get tableName => 'goal_entry';
+
+  TextColumn get id => text()();
+  TextColumn get goalId => text()();
+  IntColumn get amount => integer()();
+  TextColumn get day => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('AssetRow')
+class Assets extends Table {
+  @override
+  String get tableName => 'asset';
+
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  TextColumn get name => text()();
+
+  /// The principal of a deposit, or what the person says it is worth.
+  IntColumn get value => integer()();
+  IntColumn get rateBp => integer()();
+  TextColumn get startDay => text().nullable()();
+  TextColumn get maturityDay => text().nullable()();
+  TextColumn get valuedDay => text()();
+  BoolColumn get counted => boolean()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('SetAsideRow')
 class SetAsides extends Table {
   @override
@@ -247,13 +302,16 @@ class SetAsides extends Table {
     Budgets,
     Instalments,
     Loans,
+    Goals,
+    GoalEntries,
+    Assets,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -301,6 +359,11 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(accounts, accounts.statementDay);
           await m.addColumn(accounts, accounts.dueDay);
         }
+      }
+      if (from < 8) {
+        await m.createTable(goals);
+        await m.createTable(goalEntries);
+        await m.createTable(assets);
       }
     },
     onCreate: (m) async {

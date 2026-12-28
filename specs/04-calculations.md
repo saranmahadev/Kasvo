@@ -24,3 +24,8 @@ Weekly, monthly or yearly from the due date; monthly and yearly keep the day, cl
 - Instalment: `P·r·(1+r)^n / ((1+r)^n − 1)` in whole numbers, to the nearest rupee; `r` is a twelfth of the yearly rate.
 - Month interest: outstanding × rate ÷ 12, to the paisa.
 - Statement due: owed on the statement date − unbilled instalments − paid since.
+
+## Goals and net worth
+- Deposit: compounded each full quarter, simple for days left over, stops at maturity.
+- Goal money in spendable accounts is added to set-asides.
+- Net worth: bank and cash + deposits + assets + owed to you − you owe − cards − loans.

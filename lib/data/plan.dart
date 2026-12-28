@@ -8,6 +8,7 @@ import 'cards.dart';
 import 'database.dart';
 import 'ledger.dart';
 import 'loans.dart';
+import 'wealth.dart';
 
 class BillView {
   const BillView({
@@ -311,7 +312,9 @@ extension Planning on Ledger {
     for (final p in await people()) {
       if (p.balance.isNegative) youOwe -= p.balance.minor;
     }
-    final aside = (await setAsides()).fold(0, (s, a) => s + a.amount);
+    final aside =
+        (await setAsides()).fold(0, (s, a) => s + a.amount) +
+        (await heldForGoals()).minor;
     final spent = await _spentFromDaily();
 
     return Plan(

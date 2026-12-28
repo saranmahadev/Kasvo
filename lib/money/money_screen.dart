@@ -12,7 +12,10 @@ import 'account_form.dart';
 import '../l10n/tr.dart';
 import 'bills_screen.dart';
 import 'budgets_screen.dart';
+import '../data/wealth.dart';
 import 'categories_screen.dart';
+import 'goals_screen.dart';
+import 'worth_screen.dart';
 import 'loans_screen.dart';
 
 class MoneyScreen extends StatelessWidget {
@@ -30,7 +33,10 @@ class MoneyScreen extends StatelessWidget {
         for (final a in all)
           if (a.type != AccountType.loan) a,
       ];
-      final net = all.fold<Money>(Money.zero, (s, a) => s + a.balance);
+      final spendable = accounts.fold<Money>(
+        Money.zero,
+        (s, a) => a.spendable && a.type != AccountType.card ? s + a.balance : s,
+      );
       final groups = {
         'Spendable': accounts.where(
           (a) => a.spendable && a.type != AccountType.card,
@@ -45,9 +51,23 @@ class MoneyScreen extends StatelessWidget {
         children: [
           const TabTitle('Money'),
           Figure(
-            caption: 'Net balance',
-            value: deps.money(net),
-            note: tr('All accounts, minus cards and loans'),
+            caption: tr('Spendable now'),
+            value: deps.money(spendable),
+            note: tr('Bank and cash counted in the daily number'),
+          ),
+          const SizedBox(height: 12),
+          Watch<NetWorth>(
+            on: deps.ledger,
+            load: deps.ledger.netWorth,
+            builder: (context, worth) => Panel(
+              children: [
+                ItemRow(
+                  title: tr('Net worth'),
+                  value: deps.money(worth.total),
+                  onTap: () => push(context, NetWorthScreen(deps: deps)),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Panel(
@@ -66,6 +86,16 @@ class MoneyScreen extends StatelessWidget {
                 title: tr('Loans'),
                 icon: Icons.account_balance_outlined,
                 onTap: () => push(context, LoansScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Goals'),
+                icon: Icons.flag_outlined,
+                onTap: () => push(context, GoalsScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Deposits and assets'),
+                icon: Icons.shield_outlined,
+                onTap: () => push(context, AssetsScreen(deps: deps)),
               ),
             ],
           ),

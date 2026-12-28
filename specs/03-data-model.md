@@ -26,3 +26,7 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 - `account` gains `credit_limit`, `statement_day`, `due_day`; type `loan`.
 - `instalment`: card, purchase, name, total, months, yearly rate, first statement.
 - `loan` (shares its account id): borrowed, rate, months, instalment, next due, day of month, paid from.
+
+## Schema 8
+- `goal`, `goal_entry`: savings goals and what was added or used.
+- `asset`: fixed deposits and other things owned.

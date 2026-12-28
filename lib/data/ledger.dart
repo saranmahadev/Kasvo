@@ -618,17 +618,25 @@ class Ledger extends ChangeNotifier {
     return id;
   }
 
-  Future<List<PersonView>> people() async {
-    final rows = await db.customSelect('''
+  Future<List<PersonView>> people({String? asOf}) async {
+    final rows = await db
+        .customSelect(
+          '''
       SELECT p.id, p.name,
         COALESCE((SELECT SUM(s.amount) FROM share s JOIN txn t ON t.id = s.txn_id
-          WHERE s.person_id = p.id AND t.deleted_at IS NULL), 0)
+          WHERE s.person_id = p.id AND t.deleted_at IS NULL
+            AND t.local_day <= ?1), 0)
         - COALESCE((SELECT SUM(t.my_share) FROM txn t
-          WHERE t.paid_by = p.id AND t.deleted_at IS NULL), 0)
+          WHERE t.paid_by = p.id AND t.deleted_at IS NULL
+            AND t.local_day <= ?1), 0)
         - COALESCE((SELECT SUM(x.amount) FROM settlement x
-          WHERE x.person_id = p.id AND x.deleted_at IS NULL), 0) AS balance
+          WHERE x.person_id = p.id AND x.deleted_at IS NULL
+            AND x.local_day <= ?1), 0) AS balance
       FROM person p WHERE p.deleted_at IS NULL
-      ORDER BY p.created_at, p.rowid''').get();
+      ORDER BY p.created_at, p.rowid''',
+          variables: [Variable(asOf ?? '9999-12-31')],
+        )
+        .get();
     return [
       for (final r in rows)
         PersonView(

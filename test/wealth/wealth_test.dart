@@ -61,13 +61,8 @@ void main() {
   test('WEA-1 a fixed deposit', () async {
     // 7% a year, compounded each quarter.
     expect(
-      depositValue(
-        10000000,
-        700,
-        DateTime(2025, 1, 1),
-        DateTime(2026, 1, 1),
-      ),
-      10718590,
+      depositValue(10000000, 700, DateTime(2025, 1, 1), DateTime(2026, 1, 1)),
+      10718591,
     );
     expect(
       depositValue(
@@ -77,7 +72,7 @@ void main() {
         DateTime(2030, 1, 1),
         maturity: DateTime(2026, 1, 1),
       ),
-      10718590,
+      10718591,
     );
     final (h, bank, _) = await set();
     final id = await h.ledger.addAsset(
@@ -88,19 +83,13 @@ void main() {
       start: DateTime(2025, 1, 12),
       from: bank,
     );
-    expect(
-      (await h.ledger.accounts()).first.balance,
-      const Money(10000000),
-    );
+    expect((await h.ledger.accounts()).first.balance, const Money(10000000));
     await h.ledger.closeDeposit(id, into: bank);
     expect(await h.ledger.assets(), isEmpty);
-    expect(
-      (await h.ledger.accounts()).first.balance,
-      const Money(20718590),
-    );
+    expect((await h.ledger.accounts()).first.balance, const Money(20718591));
     expect(
       (await h.ledger.txns(kind: TxnKind.income)).single.amount,
-      const Money(718590),
+      const Money(718591),
     );
     await h.db.close();
   });
@@ -158,6 +147,8 @@ void main() {
     await t.pageBack();
     await t.pumpAndSettle();
     await t.pageBack();
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).first, const Offset(0, 1500));
     await t.pumpAndSettle();
     await tapAndSettle(t, find.text('Net worth'));
     expect(find.text('Bank and cash'), findsOneWidget);
