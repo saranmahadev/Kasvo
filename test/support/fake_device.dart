@@ -16,6 +16,12 @@ class FakeDevice implements Device {
   String? launch;
   bool allowNotifications = true;
 
+  final notified = <String>[];
+
+  @override
+  Future<void> notify(int id, String title, String body) async =>
+      notified.add(title);
+
   @override
   Future<bool> requestNotifications() async => allowNotifications;
 
