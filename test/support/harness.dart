@@ -16,7 +16,7 @@ class Harness {
     var n = 0;
     db = AppDatabase(NativeDatabase.memory());
     ledger = Ledger(db, clock: () => this.now, newId: () => 'id${n++}');
-    deps = Deps(ledger: ledger, device: device);
+    deps = Deps(ledger: ledger, device: device, pinRounds: 10);
   }
 
   DateTime now;
@@ -25,11 +25,13 @@ class Harness {
   late final Ledger ledger;
   late final Deps deps;
 
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(WidgetTester tester, {bool setUp = true}) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await ledger.seedDefaults();
+    if (setUp) await ledger.setSetting('setup.done', 'yes');
+    await deps.load();
     await tester.pumpWidget(KasvoApp(deps: deps));
     await tester.pumpAndSettle();
   }

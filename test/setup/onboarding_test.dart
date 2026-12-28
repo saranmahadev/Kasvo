@@ -1,0 +1,64 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kasvo/app/bootstrap.dart';
+import 'package:kasvo/data/plan.dart';
+import 'package:kasvo/domain/money.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/harness.dart';
+
+void main() {
+  testWidgets('SET-1 SET-2 intro, then set up', (t) async {
+    final h = Harness();
+    await h.start(t, setUp: false);
+    expect(find.text('Count your share, not the whole bill'), findsOneWidget);
+    await tapAndSettle(t, find.text('Skip intro'));
+    await tapAndSettle(t, find.text('Set up my money'));
+    await tapAndSettle(t, find.byKey(const Key('choice-USD')));
+    await tapAndSettle(t, find.text('Continue'));
+    await t.enterText(find.byKey(const Key('balance-Bank')), '1000');
+    await tapAndSettle(t, find.text('Continue'));
+    await t.enterText(find.byKey(const Key('bill-Rent')), '300');
+    await tapAndSettle(t, find.text('Continue'));
+    await t.enterText(find.byKey(const Key('set-aside')), '100');
+    await tapAndSettle(t, find.text('Continue'));
+    await tapAndSettle(t, find.text('Skip for now'));
+    expect(find.text('You’re ready'), findsOneWidget);
+    await tapAndSettle(t, find.text('Go to Home'));
+    expect(find.byKey(const Key('screen-home')), findsOneWidget);
+    expect(h.deps.currency, 'USD');
+    expect((await h.ledger.accounts()).single.balance, const Money(100000));
+    expect((await h.ledger.bills()).single.amount, const Money(30000));
+    expect((await h.ledger.setAsides()).single.amount, 10000);
+  });
+
+  testWidgets('SET-3 resumes at the step it was left on', (t) async {
+    final h = Harness();
+    await h.ledger.setSetting('setup.step', 'bills');
+    await h.start(t, setUp: false);
+    expect(find.text('Which bills repeat?'), findsOneWidget);
+    await tapAndSettle(t, find.text('Skip for now'));
+    expect(find.text('Put something aside?'), findsOneWidget);
+  });
+
+  testWidgets('SET-4 sample data can be explored and erased', (t) async {
+    final h = Harness();
+    await h.start(t, setUp: false);
+    await tapAndSettle(t, find.text('Skip intro'));
+    await tapAndSettle(t, find.text('Explore with sample data'));
+    expect(await h.ledger.txns(), isNotEmpty);
+    await tapAndSettle(t, find.text('Erase and set up'));
+    await tapAndSettle(t, find.text('Erase'));
+    expect(await h.ledger.txns(), isEmpty);
+    expect(await h.ledger.accounts(), isEmpty);
+    expect(find.text('How do you want to start?'), findsOneWidget);
+  });
+
+  testWidgets('SET-5 loading, then an error if the data will not open', (
+    t,
+  ) async {
+    await t.pumpWidget(Bootstrap(open: () async => throw StateError('bad')));
+    expect(find.text('Unlocking your data…'), findsOneWidget);
+    await t.pumpAndSettle();
+    expect(find.text('Kasvo could not open your data'), findsOneWidget);
+  });
+}
