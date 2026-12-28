@@ -41,7 +41,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         TabTitle(
-          'Activity',
+          tr('Activity'),
           trailing: Row(
             children: [
               IconButton(
@@ -62,7 +62,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
         Row(
           children: [
             IconButton(
-              tooltip: 'Previous month',
+              tooltip: tr('Previous month'),
               onPressed: () => _step(-1),
               icon: const Icon(Icons.chevron_left),
             ),
@@ -74,7 +74,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
               ),
             ),
             IconButton(
-              tooltip: 'Next month',
+              tooltip: tr('Next month'),
               onPressed: () => _step(1),
               icon: const Icon(Icons.chevron_right),
             ),
@@ -87,11 +87,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
         ),
         const SizedBox(height: 8),
         Choices<TxnKind?>(
-          options: const [
-            (null, 'All'),
-            (TxnKind.expense, 'Expenses'),
-            (TxnKind.income, 'Income'),
-            (TxnKind.transfer, 'Transfers'),
+          options: [
+            (null, tr('All')),
+            (TxnKind.expense, tr('Expenses')),
+            (TxnKind.income, tr('Income')),
+            (TxnKind.transfer, tr('Transfers')),
           ],
           value: _kind,
           onChanged: (k) => setState(() => _kind = k),
@@ -106,9 +106,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
           ),
           builder: (context, txns) {
             if (txns.isEmpty) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.all(32),
-                child: Text('Nothing here yet', textAlign: TextAlign.center),
+                child: Text(
+                  tr('Nothing here yet'),
+                  textAlign: TextAlign.center,
+                ),
               );
             }
             final days = <String, List<TxnView>>{};
@@ -135,6 +138,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   String? _spentText(List<TxnView> list) {
     final spent = list.fold<Money>(Money.zero, (sum, t) => sum + t.spending);
-    return spent == Money.zero ? null : 'Spent ${widget.deps.money(spent)}';
+    return spent == Money.zero
+        ? null
+        : trf('Spent {money}', {'money': widget.deps.money(spent)});
   }
 }

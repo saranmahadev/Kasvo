@@ -28,19 +28,23 @@ class SettingsScreen extends StatelessWidget {
       on: deps.ledger,
       load: () async => deps.currency,
       builder: (context, currency) => SubPage(
-        title: 'Settings',
+        title: tr('Settings'),
         children: [
-          const SectionLabel('Protect'),
-          Panel(
-            children: [
-              row('Security', Icons.lock_outline, SecurityScreen(deps: deps)),
-            ],
-          ),
-          const SectionLabel('Make it quicker'),
+          SectionLabel(tr('Protect')),
           Panel(
             children: [
               row(
-                'Reminders',
+                tr('Security'),
+                Icons.lock_outline,
+                SecurityScreen(deps: deps),
+              ),
+            ],
+          ),
+          SectionLabel(tr('Make it quicker')),
+          Panel(
+            children: [
+              row(
+                tr('Reminders'),
                 Icons.notifications_none,
                 RemindersScreen(deps: deps),
               ),
@@ -49,36 +53,36 @@ class SettingsScreen extends StatelessWidget {
                 Icons.emoji_events_outlined,
                 ExtrasScreen(deps: deps),
               ),
-              const ItemRow(
-                title: 'Widget, shortcut and tile',
-                subtitle:
-                    'Long-press the app icon, or add the Kasvo widget or '
-                    'quick settings tile from your phone',
+              ItemRow(
+                title: tr('Widget, shortcut and tile'),
+                subtitle: tr(
+                  'Long-press the app icon, or add the Kasvo widget or quick settings tile from your phone',
+                ),
                 icon: Icons.bolt_outlined,
               ),
             ],
           ),
-          const SectionLabel('Your money'),
+          SectionLabel(tr('Your money')),
           Panel(
             children: [
               row(
-                'Payday and set-asides',
+                tr('Payday and set-asides'),
                 Icons.savings_outlined,
                 PaydayScreen(deps: deps),
               ),
               row(
-                'Recurring bills',
+                tr('Recurring bills'),
                 Icons.event_repeat,
                 BillsScreen(deps: deps),
               ),
               row(
-                'Categories',
+                tr('Categories'),
                 Icons.category_outlined,
                 CategoriesScreen(deps: deps),
               ),
             ],
           ),
-          const SectionLabel('Your data'),
+          SectionLabel(tr('Your data')),
           Panel(
             children: [
               row(tr('Books'), Icons.book_outlined, BooksScreen(deps: deps)),
@@ -87,17 +91,21 @@ class SettingsScreen extends StatelessWidget {
                 Icons.currency_exchange,
                 CurrenciesScreen(deps: deps),
               ),
-              row('Import CSV', Icons.upload_file, ImportScreen(deps: deps)),
               row(
-                'Export and backup',
+                tr('Import CSV'),
+                Icons.upload_file,
+                ImportScreen(deps: deps),
+              ),
+              row(
+                tr('Export and backup'),
                 Icons.save_alt,
                 ExportScreen(deps: deps),
               ),
             ],
           ),
-          const SectionLabel('Appearance'),
+          SectionLabel(tr('Appearance')),
           Appearance(deps: deps),
-          const SectionLabel('Currency'),
+          SectionLabel(tr('Currency')),
           Choices<String>(
             options: const [
               ('INR', 'INR'),

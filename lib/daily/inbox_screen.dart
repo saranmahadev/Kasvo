@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../data/insights.dart';
@@ -18,17 +19,19 @@ class InboxScreen extends StatelessWidget {
     on: deps.ledger,
     load: deps.ledger.inbox,
     builder: (context, inbox) => SubPage(
-      title: 'To review',
+      title: tr('To review'),
       children: [
-        if (inbox.count == 0) const Text('All clear.'),
+        if (inbox.count == 0) Text(tr('All clear.')),
         if (inbox.bills.isNotEmpty) ...[
-          const SectionLabel('Bills'),
+          SectionLabel(tr('Bills')),
           Panel(
             children: [
               for (final b in inbox.bills)
                 ItemRow(
                   title: '${b.name} · ${deps.money(b.amount)}',
-                  subtitle: 'Due ${shortDay(b.due)}',
+                  subtitle: trf('Due {shortDay}', {
+                    'shortDay': shortDay(b.due),
+                  }),
                   trailing: FilledButton.tonal(
                     onPressed: () => quickPay(context, deps, b),
                     child: Text(doneWord(b.kind)),
@@ -38,23 +41,28 @@ class InboxScreen extends StatelessWidget {
           ),
         ],
         if (inbox.repayments.isNotEmpty) ...[
-          const SectionLabel('Was this a repayment?'),
+          SectionLabel(tr('Was this a repayment?')),
           Panel(
             children: [
               for (final (t, p) in inbox.repayments)
                 ItemRow(
-                  title: '${p.name} sent ${deps.money(t.amount)}?',
-                  subtitle: 'Recorded as income ${shortDay(t.day)}',
+                  title: trf('{name} sent {money}?', {
+                    'name': p.name,
+                    'money': deps.money(t.amount),
+                  }),
+                  subtitle: trf('Recorded as income {shortDay}', {
+                    'shortDay': shortDay(t.day),
+                  }),
                   trailing: FilledButton.tonal(
                     onPressed: () => deps.ledger.asRepayment(t.id, p.id),
-                    child: const Text('Yes'),
+                    child: Text(tr('Yes')),
                   ),
                 ),
             ],
           ),
         ],
         if (inbox.uncategorised.isNotEmpty) ...[
-          const SectionLabel('Still in Other'),
+          SectionLabel(tr('Still in Other')),
           Panel(
             children: [
               for (final t in inbox.uncategorised)
@@ -63,7 +71,7 @@ class InboxScreen extends StatelessWidget {
           ),
         ],
         if (inbox.unchecked.isNotEmpty) ...[
-          const SectionLabel('Check these balances'),
+          SectionLabel(tr('Check these balances')),
           Panel(
             children: [
               for (final a in inbox.unchecked)

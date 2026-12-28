@@ -146,7 +146,7 @@ class _QuickAddState extends State<QuickAdd> {
   Future<void> _openSplit() async {
     final total = evaluate(_keys);
     if (total == null || total.minor == 0) {
-      return say(ScaffoldMessenger.of(context), 'Enter an amount first');
+      return say(ScaffoldMessenger.of(context), tr('Enter an amount first'));
     }
     final result = await push<SplitResult>(
       context,
@@ -161,14 +161,14 @@ class _QuickAddState extends State<QuickAdd> {
     final messenger = ScaffoldMessenger.of(context);
     final amount = evaluate(_keys);
     if (amount == null || amount.minor == 0) {
-      return say(messenger, 'Enter an amount');
+      return say(messenger, tr('Enter an amount'));
     }
     if (_account == null && _split?.paidBy == null) {
-      return say(messenger, 'Add an account first');
+      return say(messenger, tr('Add an account first'));
     }
     final split = _split?.fit(amount);
     if (_split != null && split == null) {
-      return say(messenger, 'Set up the split again');
+      return say(messenger, tr('Set up the split again'));
     }
     final foreign = _foreign;
     final priced = foreign == null && _priced.isNotEmpty;
@@ -214,7 +214,7 @@ class _QuickAddState extends State<QuickAdd> {
     }
     say(
       messenger,
-      'Saved ${widget.deps.money(amount, _code)}',
+      trf('Saved {money}', {'money': widget.deps.money(amount, _code)}),
       undo: () => ledger.deleteTxn(id),
     );
   }
@@ -248,7 +248,7 @@ class _QuickAddState extends State<QuickAdd> {
     final sum = _keys.contains(RegExp(r'[+\-]'));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New expense'),
+        title: Text(tr('New expense')),
         backgroundColor: t.ground,
         actions: [
           // Capped like the bar's own title, so large text cannot overflow it.
@@ -258,11 +258,11 @@ class _QuickAddState extends State<QuickAdd> {
               children: [
                 TextButton(
                   onPressed: () => _other(TxnKind.income),
-                  child: const Text('Income'),
+                  child: Text(tr('Income')),
                 ),
                 TextButton(
                   onPressed: () => _other(TxnKind.transfer),
-                  child: const Text('Transfer'),
+                  child: Text(tr('Transfer')),
                 ),
               ],
             ),
@@ -327,7 +327,7 @@ class _QuickAddState extends State<QuickAdd> {
                             ),
                           ),
                         if (_usuals.isNotEmpty) ...[
-                          const SectionLabel('Usuals'),
+                          SectionLabel(tr('Usuals')),
                           Wrap(
                             spacing: 8,
                             children: [
@@ -356,7 +356,7 @@ class _QuickAddState extends State<QuickAdd> {
                             ],
                           ),
                         ],
-                        const SectionLabel('Category'),
+                        SectionLabel(tr('Category')),
                         Wrap(
                           spacing: 8,
                           children: [
@@ -372,7 +372,7 @@ class _QuickAddState extends State<QuickAdd> {
                                 if (c.parentId == _group) _categoryChip(c),
                             ],
                           ),
-                        const SectionLabel('Paid from'),
+                        SectionLabel(tr('Paid from')),
                         if (_split?.paidBy == null)
                           Choices<String>(
                             options: [
@@ -388,7 +388,7 @@ class _QuickAddState extends State<QuickAdd> {
                             onPressed: _openSplit,
                             icon: const Icon(Icons.group_outlined, size: 18),
                             label: Text(
-                              _split == null ? 'Split' : 'Split: set',
+                              _split == null ? tr('Split') : tr('Split: set'),
                             ),
                           ),
                         ),
@@ -401,19 +401,19 @@ class _QuickAddState extends State<QuickAdd> {
                             label: Text(
                               tr(
                                 _details.isEmpty
-                                    ? 'Tags, place or receipt'
-                                    : 'Details added',
+                                    ? tr('Tags, place or receipt')
+                                    : tr('Details added'),
                               ),
                             ),
                           ),
                         ),
                         Field(
                           key: const Key('title'),
-                          label: 'Title (optional)',
+                          label: tr('Title (optional)'),
                           controller: _title,
                           onChanged: _titleChanged,
                         ),
-                        Field(label: 'Note (optional)', controller: _note),
+                        Field(label: tr('Note (optional)'), controller: _note),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
@@ -431,7 +431,7 @@ class _QuickAddState extends State<QuickAdd> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                     child: BigButton(
-                      'Save',
+                      tr('Save'),
                       key: const Key('save'),
                       onPressed: _save,
                     ),
@@ -471,9 +471,9 @@ class Keypad extends StatelessWidget {
                     child: Semantics(
                       button: true,
                       label: switch (k) {
-                        '<' => 'Delete',
-                        '-' => 'Minus',
-                        '+' => 'Plus',
+                        '<' => tr('Delete'),
+                        '-' => tr('Minus'),
+                        '+' => tr('Plus'),
                         _ => k,
                       },
                       excludeSemantics: true,

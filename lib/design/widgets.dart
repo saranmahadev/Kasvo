@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import 'tokens.dart';
 
 /// Loads with [load] and loads again whenever [on] changes.
@@ -376,7 +377,7 @@ void say(
         duration: const Duration(seconds: 5),
         action: undo == null
             ? null
-            : SnackBarAction(label: 'Undo', onPressed: undo),
+            : SnackBarAction(label: tr('Undo'), onPressed: undo),
       ),
     );
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../data/plan.dart';
@@ -33,12 +34,15 @@ class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
     final money = widget.deps.money;
     final r = p.result;
     if (cost.minor > r.free.minor) {
-      return 'That is ${money(cost - r.free)} more than you have free before '
-          'payday.';
+      return trf('That is {money} more than you have free before payday.', {
+        'money': money(cost - r.free),
+      });
     }
     final pool = (r.free - cost).minor + p.spentToday.minor;
     final daily = Money(pool ~/ r.days ~/ 100 * 100);
-    return 'It fits. You would have ${money(daily)} a day until payday.';
+    return trf('It fits. You would have {money} a day until payday.', {
+      'money': money(daily),
+    });
   }
 
   @override
@@ -51,40 +55,46 @@ class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
         String less(Money m) => '−${deps.money(m)}';
         final verdict = _verdict(p);
         return SubPage(
-          title: 'Safe to spend',
+          title: tr('Safe to spend'),
           children: [
             Figure(
-              caption: 'Each day until payday',
+              caption: tr('Each day until payday'),
               value: deps.money(p.result.daily),
-              note: '${p.result.days} days, until ${shortDay(dayOf(p.payday))}',
+              note: trf('{days} days, until {dayOf}', {
+                'days': p.result.days,
+                'dayOf': shortDay(dayOf(p.payday)),
+              }),
               hero: true,
             ),
             const SizedBox(height: 12),
             Panel(
               children: [
                 ItemRow(
-                  title: 'In spendable accounts',
+                  title: tr('In spendable accounts'),
                   value: deps.money(p.spendable),
                 ),
-                ItemRow(title: 'Bills before payday', value: less(p.bills)),
-                ItemRow(title: 'Card dues', value: less(p.cardDue)),
-                ItemRow(title: 'You owe people', value: less(p.youOwe)),
-                ItemRow(title: 'Set aside', value: less(p.setAside)),
+                ItemRow(title: tr('Bills before payday'), value: less(p.bills)),
+                ItemRow(title: tr('Card dues'), value: less(p.cardDue)),
+                ItemRow(title: tr('You owe people'), value: less(p.youOwe)),
+                ItemRow(title: tr('Set aside'), value: less(p.setAside)),
                 ItemRow(
-                  title: 'Free until payday',
+                  title: tr('Free until payday'),
                   value: deps.money(p.result.free),
                 ),
-                ItemRow(title: 'Spent today', value: deps.money(p.spentToday)),
                 ItemRow(
-                  title: 'Left today',
+                  title: tr('Spent today'),
+                  value: deps.money(p.spentToday),
+                ),
+                ItemRow(
+                  title: tr('Left today'),
                   value: deps.money(p.result.leftToday),
                 ),
               ],
             ),
-            const SectionLabel('Can I afford it?'),
+            SectionLabel(tr('Can I afford it?')),
             Field(
               key: const Key('afford'),
-              label: 'Price',
+              label: tr('Price'),
               controller: _cost,
               number: true,
               onChanged: (_) => setState(() {}),
@@ -93,7 +103,7 @@ class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
               Padding(padding: const EdgeInsets.all(8), child: Text(verdict)),
             const SizedBox(height: 16),
             BigButton(
-              'Payday and set-asides',
+              tr('Payday and set-asides'),
               quiet: true,
               onPressed: () => push(context, PaydayScreen(deps: deps)),
             ),
@@ -133,11 +143,11 @@ class PaydayScreen extends StatelessWidget {
         builder: (context, data) {
           final ((cycle, anchor), asides) = data;
           return SubPage(
-            title: 'Payday and set-asides',
+            title: tr('Payday and set-asides'),
             children: [
-              const SectionLabel('How often are you paid?'),
+              SectionLabel(tr('How often are you paid?')),
               Choices<Cycle>(
-                options: [for (final c in Cycle.values) (c, c.label)],
+                options: [for (final c in Cycle.values) (c, tr(c.label))],
                 value: cycle,
                 onChanged: (c) => deps.ledger.setPayday(c, anchor),
               ),
@@ -145,13 +155,13 @@ class PaydayScreen extends StatelessWidget {
                 Panel(
                   children: [
                     ItemRow(
-                      title: 'A payday',
+                      title: tr('A payday'),
                       value: shortDay(dayOf(anchor)),
                       onTap: () => _pickDate(context, cycle, anchor),
                     ),
                   ],
                 ),
-              const SectionLabel('Set aside (tap to release)'),
+              SectionLabel(tr('Set aside (tap to release)')),
               if (asides.isNotEmpty)
                 Panel(
                   children: [
@@ -165,7 +175,7 @@ class PaydayScreen extends StatelessWidget {
                 ),
               const SizedBox(height: 8),
               BigButton(
-                'Set money aside',
+                tr('Set money aside'),
                 quiet: true,
                 onPressed: () => showDialog<void>(
                   context: context,
@@ -209,20 +219,20 @@ class _SetAsideDialogState extends State<_SetAsideDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Set money aside'),
+    title: Text(tr('Set money aside')),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Field(label: 'For', controller: _name),
-        Field(label: 'Amount', controller: _amount, number: true),
+        Field(label: tr('For'), controller: _name),
+        Field(label: tr('Amount'), controller: _amount, number: true),
       ],
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(tr('Cancel')),
       ),
-      TextButton(onPressed: _save, child: const Text('Save')),
+      TextButton(onPressed: _save, child: Text(tr('Save'))),
     ],
   );
 }

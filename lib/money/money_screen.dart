@@ -42,18 +42,18 @@ class MoneyScreen extends StatelessWidget {
             : s,
       );
       final groups = {
-        'Spendable': accounts.where(
+        tr('Spendable'): accounts.where(
           (a) => a.spendable && a.type != AccountType.card,
         ),
-        'Kept aside': accounts.where(
+        tr('Kept aside'): accounts.where(
           (a) => !a.spendable && a.type != AccountType.card,
         ),
-        'To pay': accounts.where((a) => a.type == AccountType.card),
+        tr('To pay'): accounts.where((a) => a.type == AccountType.card),
       };
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const TabTitle('Money'),
+          TabTitle(tr('Money')),
           Figure(
             caption: tr('Spendable now'),
             value: deps.money(spendable),
@@ -105,7 +105,7 @@ class MoneyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           BigButton(
-            'Transfer',
+            tr('Transfer'),
             quiet: true,
             onPressed: () =>
                 push(context, TxnForm(deps: deps, kind: TxnKind.transfer)),
@@ -118,7 +118,7 @@ class MoneyScreen extends StatelessWidget {
                   for (final a in list)
                     ItemRow(
                       title: a.name,
-                      subtitle: a.type.label,
+                      subtitle: tr(a.type.label),
                       icon: accountIcon(a.type),
                       value: deps.money(a.balance, a.currency),
                       onTap: () => push(
@@ -131,15 +131,15 @@ class MoneyScreen extends StatelessWidget {
             ],
           const SizedBox(height: 16),
           BigButton(
-            'Add account',
+            tr('Add account'),
             key: const Key('add-account'),
             onPressed: () => push(context, AccountForm(deps: deps)),
           ),
-          const SectionLabel('Organise'),
+          SectionLabel(tr('Organise')),
           Panel(
             children: [
               ItemRow(
-                title: 'Payday and set-asides',
+                title: tr('Payday and set-asides'),
                 icon: Icons.savings_outlined,
                 onTap: () => push(context, PaydayScreen(deps: deps)),
               ),
@@ -149,7 +149,7 @@ class MoneyScreen extends StatelessWidget {
                 onTap: () => push(context, TemplatesScreen(deps: deps)),
               ),
               ItemRow(
-                title: 'Categories',
+                title: tr('Categories'),
                 icon: Icons.category_outlined,
                 onTap: () => push(context, CategoriesScreen(deps: deps)),
               ),

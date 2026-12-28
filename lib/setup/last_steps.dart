@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
@@ -35,8 +36,8 @@ class _HabitsStepState extends State<HabitsStep> {
   @override
   Widget build(BuildContext context) => SetupStep(
     number: 6,
-    title: 'Make logging effortless',
-    why: 'Your picks show first when you add an expense.',
+    title: tr('Make logging effortless'),
+    why: tr('Your picks show first when you add an expense.'),
     onContinue: () async {
       await deps.ledger.preferCategories([
         for (final c in _categories)
@@ -45,7 +46,7 @@ class _HabitsStepState extends State<HabitsStep> {
       widget.onNext();
     },
     children: [
-      const SectionLabel('What do you buy most?'),
+      SectionLabel(tr('What do you buy most?')),
       Wrap(
         spacing: 8,
         children: [
@@ -59,7 +60,7 @@ class _HabitsStepState extends State<HabitsStep> {
             ),
         ],
       ),
-      const SectionLabel('Reminders'),
+      SectionLabel(tr('Reminders')),
       Watch<(bool, bool)>(
         on: deps.ledger,
         load: () async => (
@@ -69,8 +70,8 @@ class _HabitsStepState extends State<HabitsStep> {
         builder: (context, on) => Panel(
           children: [
             SwitchListTile(
-              title: const Text('Evening check-in'),
-              subtitle: const Text('At 9 pm, only if nothing was logged'),
+              title: Text(tr('Evening check-in')),
+              subtitle: Text(tr('At 9 pm, only if nothing was logged')),
               value: on.$1,
               onChanged: (v) => setReminder(
                 context,
@@ -80,8 +81,8 @@ class _HabitsStepState extends State<HabitsStep> {
               ),
             ),
             SwitchListTile(
-              title: const Text('Bills'),
-              subtitle: const Text('The morning before one is due'),
+              title: Text(tr('Bills')),
+              subtitle: Text(tr('The morning before one is due')),
               value: on.$2,
               onChanged: (v) =>
                   setReminder(context, deps, 'remind.bills', v ? 'yes' : ''),
@@ -89,7 +90,7 @@ class _HabitsStepState extends State<HabitsStep> {
           ],
         ),
       ),
-      const SectionLabel('Appearance'),
+      SectionLabel(tr('Appearance')),
       Appearance(deps: deps),
     ],
   );
@@ -112,15 +113,15 @@ class _BackupStepState extends State<BackupStep> {
   @override
   Widget build(BuildContext context) => SetupStep(
     number: 7,
-    title: 'Keep it recoverable',
-    why:
-        'There is no account and no server. A backup is the only way back if '
-        'this phone is lost or you forget the PIN.',
+    title: tr('Keep it recoverable'),
+    why: tr(
+      'There is no account and no server. A backup is the only way back if this phone is lost or you forget the PIN.',
+    ),
     onSkip: widget.onNext,
     children: [
       SwitchListTile(
-        title: const Text('Remind me to back up'),
-        subtitle: const Text('Once a month, on this phone'),
+        title: Text(tr('Remind me to back up')),
+        subtitle: Text(tr('Once a month, on this phone')),
         value: _remind,
         onChanged: (v) async {
           await setReminder(
@@ -135,7 +136,7 @@ class _BackupStepState extends State<BackupStep> {
       ),
       BackupForm(
         deps: widget.deps,
-        button: 'Save first backup',
+        button: tr('Save first backup'),
         onSaved: widget.onNext,
       ),
     ],

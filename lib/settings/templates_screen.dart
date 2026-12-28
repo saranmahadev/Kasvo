@@ -29,8 +29,8 @@ class TemplatesScreen extends StatelessWidget {
               Text(
                 tr(
                   templates.isEmpty
-                      ? 'Open an expense and choose “Make template”.'
-                      : 'Tap Add to record one for today.',
+                      ? tr('Open an expense and choose “Make template”.')
+                      : tr('Tap Add to record one for today.'),
                 ),
               ),
               const SizedBox(height: 12),

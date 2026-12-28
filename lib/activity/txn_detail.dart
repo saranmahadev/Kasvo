@@ -29,7 +29,7 @@ class TxnDetailScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
     await deps.ledger.deleteTxn(id);
-    say(messenger, 'Deleted', undo: () => deps.ledger.restoreTxn(id));
+    say(messenger, tr('Deleted'), undo: () => deps.ledger.restoreTxn(id));
   }
 
   Future<void> _repeat(BuildContext context, TxnView t) async {
@@ -37,7 +37,7 @@ class TxnDetailScreen extends StatelessWidget {
     final copy = await deps.ledger.addTxn(t.toDraft());
     say(
       messenger,
-      'Added again for today',
+      tr('Added again for today'),
       undo: () => deps.ledger.deleteTxn(copy),
     );
   }
@@ -71,9 +71,9 @@ class TxnDetailScreen extends StatelessWidget {
     on: deps.ledger,
     load: () => deps.ledger.txn(id),
     builder: (context, t) {
-      if (t == null) return const SubPage(title: 'Deleted', children: []);
+      if (t == null) return SubPage(title: tr('Deleted'), children: []);
       return SubPage(
-        title: t.kind.label,
+        title: tr(t.kind.label),
         children: [
           Figure(
             caption: t.label,
@@ -89,18 +89,18 @@ class TxnDetailScreen extends StatelessWidget {
                 if (t.kind != TxnKind.refund && t.kind != TxnKind.adjustment)
                   (
                     'edit',
-                    'Edit',
+                    tr('Edit'),
                     () => push(context, TxnForm(deps: deps, edit: t)),
                   ),
                 if (t.kind != TxnKind.refund && t.kind != TxnKind.adjustment)
-                  ('repeat', 'Repeat', () => _repeat(context, t)),
+                  ('repeat', tr('Repeat'), () => _repeat(context, t)),
                 if (t.kind == TxnKind.expense && t.amount != t.refunded)
                   (
                     'refund',
-                    'Refund',
+                    tr('Refund'),
                     () => push(context, RefundForm(deps: deps, txn: t)),
                   ),
-                ('delete', 'Delete', () => _delete(context)),
+                ('delete', tr('Delete'), () => _delete(context)),
               ])
                 Expanded(
                   child: Padding(
@@ -122,29 +122,30 @@ class TxnDetailScreen extends StatelessWidget {
           Panel(
             children: [
               ItemRow(
-                title: 'Date and time',
+                title: tr('Date and time'),
                 value: '${shortDay(t.day)}, ${timeText(t.at)}',
               ),
               if (t.paidByName != null)
-                ItemRow(title: 'Paid by', value: t.paidByName)
+                ItemRow(title: tr('Paid by'), value: t.paidByName)
               else
                 ItemRow(
                   title: t.kind == TxnKind.income || t.kind == TxnKind.refund
-                      ? 'Into'
-                      : 'From',
+                      ? tr('Into')
+                      : tr('From'),
                   value: t.accountName,
                 ),
               if (t.isShared)
-                ItemRow(title: 'Your share', value: deps.money(t.share)),
+                ItemRow(title: tr('Your share'), value: deps.money(t.share)),
               if (t.refunded.minor > 0)
-                ItemRow(title: 'Refunded', value: deps.money(t.refunded)),
+                ItemRow(title: tr('Refunded'), value: deps.money(t.refunded)),
               if (t.toAccountName != null)
-                ItemRow(title: 'To', value: t.toAccountName),
+                ItemRow(title: tr('To'), value: t.toAccountName),
               if (t.fee.minor > 0)
-                ItemRow(title: 'Fee', value: deps.money(t.fee)),
+                ItemRow(title: tr('Fee'), value: deps.money(t.fee)),
               if (t.categoryName != null)
-                ItemRow(title: 'Category', value: t.categoryName),
-              if (t.note.isNotEmpty) ItemRow(title: 'Note', subtitle: t.note),
+                ItemRow(title: tr('Category'), value: t.categoryName),
+              if (t.note.isNotEmpty)
+                ItemRow(title: tr('Note'), subtitle: t.note),
               if (t.orig != null)
                 ItemRow(
                   title: tr('Price'),
@@ -170,9 +171,9 @@ class TxnDetailScreen extends StatelessWidget {
                 },
               ),
             ],
-            const SectionLabel('Was it worth it?'),
+            SectionLabel(tr('Was it worth it?')),
             Choices<bool>(
-              options: const [(true, 'Worth it'), (false, 'Not worth it')],
+              options: [(true, tr('Worth it')), (false, tr('Not worth it'))],
               value: t.worth,
               onChanged: (v) =>
                   deps.ledger.setWorth(id, v == t.worth ? null : v),
@@ -180,7 +181,7 @@ class TxnDetailScreen extends StatelessWidget {
             const SizedBox(height: 12),
             if (t.currency == null)
               BigButton(
-                t.isShared ? 'Edit split' : 'Split',
+                t.isShared ? tr('Edit split') : tr('Split'),
                 quiet: true,
                 onPressed: () => _split(context, t),
               ),

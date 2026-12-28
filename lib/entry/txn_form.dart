@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
@@ -86,20 +87,20 @@ class _TxnFormState extends State<TxnForm> {
 
   String? _problem() {
     final amount = Money.tryParse(_amount.text);
-    if (amount == null || amount.minor <= 0) return 'Enter an amount';
+    if (amount == null || amount.minor <= 0) return tr('Enter an amount');
     if (_account == null && edit?.paidBy == null) {
-      return 'Add an account first';
+      return tr('Add an account first');
     }
     final others = edit?.shares.values.fold(0, (a, b) => a + b.minor) ?? 0;
     final mine = edit?.paidBy == null ? 0 : edit!.share.minor;
     if (amount.minor < others || amount.minor < mine) {
-      return 'Less than the split. Change the split first.';
+      return tr('Less than the split. Change the split first.');
     }
     if (_kind == TxnKind.transfer && (_to == null || _to == _account)) {
-      return 'Choose two different accounts';
+      return tr('Choose two different accounts');
     }
     if (_fee.text.isNotEmpty && Money.tryParse(_fee.text) == null) {
-      return 'Check the fee';
+      return tr('Check the fee');
     }
     return null;
   }
@@ -131,7 +132,7 @@ class _TxnFormState extends State<TxnForm> {
       final id = await ledger.addTxn(draft);
       say(
         messenger,
-        'Saved ${widget.deps.money(draft.amount)}',
+        trf('Saved {money}', {'money': widget.deps.money(draft.amount)}),
         undo: () => ledger.deleteTxn(id),
       );
     } else {
@@ -149,40 +150,46 @@ class _TxnFormState extends State<TxnForm> {
           onChanged: pick,
         );
     return SubPage(
-      title: edit == null ? 'Add ${_kind.label.toLowerCase()}' : 'Edit',
+      title: edit == null
+          ? tr(switch (_kind) {
+              TxnKind.income => 'Add income',
+              TxnKind.transfer => 'Add transfer',
+              _ => 'Add expense',
+            })
+          : tr('Edit'),
       footer: BigButton(
-        'Save',
+        tr('Save'),
         key: const Key('save'),
         onPressed: accounts == null ? null : _save,
       ),
       children: [
         if (edit == null)
           Choices<TxnKind>(
-            options: const [
-              (TxnKind.expense, 'Expense'),
-              (TxnKind.income, 'Income'),
-              (TxnKind.transfer, 'Transfer'),
+            options: [
+              (TxnKind.expense, tr('Expense')),
+              (TxnKind.income, tr('Income')),
+              (TxnKind.transfer, tr('Transfer')),
             ],
             value: _kind,
             onChanged: (k) => setState(() => _kind = k),
           ),
         Field(
           key: const Key('amount'),
-          label: 'Amount',
+          label: tr('Amount'),
           controller: _amount,
           number: true,
         ),
         if (edit?.paidBy == null) ...[
-          SectionLabel(_kind == TxnKind.income ? 'Into' : 'From'),
+          SectionLabel(_kind == TxnKind.income ? tr('Into') : tr('From')),
           accountChoices(_account, (a) => setState(() => _account = a)),
         ],
         if (_kind == TxnKind.transfer) ...[
-          const SectionLabel('To'),
+          SectionLabel(tr('To')),
           accountChoices(_to, (a) => setState(() => _to = a)),
-          Field(label: 'Fee (optional)', controller: _fee, number: true),
+          Field(label: tr('Fee (optional)'), controller: _fee, number: true),
         ],
         if (_kind == TxnKind.expense) ...[
-          const SectionLabel('Category'),
+          SectionLabel(tr('Category')),
           Choices<String>(
             options: [for (final c in _categories) (c.id, c.name)],
             value: _category,
@@ -190,25 +197,29 @@ class _TxnFormState extends State<TxnForm> {
           ),
         ],
         Field(
-          label: _kind == TxnKind.income ? 'Source' : 'Title (optional)',
+          label: _kind == TxnKind.income
+              ? tr('Source')
+              : tr('Title (optional)'),
           controller: _title,
         ),
-        Field(label: 'Note (optional)', controller: _note),
+        Field(label: tr('Note (optional)'), controller: _note),
         const SizedBox(height: 12),
         Panel(
           children: [
             ItemRow(
-              title: 'Date',
+              title: tr('Date'),
               value: dayLabel(dayOf(_at), widget.deps.ledger.clock()),
               onTap: _pickDate,
             ),
           ],
         ),
         if (_kind == TxnKind.transfer)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(8),
             child: Text(
-              'A transfer moves your own money. It is not spending; its fee is.',
+              tr(
+                'A transfer moves your own money. It is not spending; its fee is.',
+              ),
             ),
           ),
       ],

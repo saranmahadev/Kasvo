@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../design/widgets.dart';
 import '../lock/pin_pad.dart';
@@ -42,23 +43,24 @@ class SecurityScreen extends StatelessWidget {
     builder: (context, data) {
       final (pin, available, biometric, after) = data;
       return SubPage(
-        title: 'Security',
+        title: tr('Security'),
         children: [
-          const Text(
-            'Your data is encrypted on this phone. Kasvo has no network '
-            'permission.',
+          Text(
+            tr(
+              'Your data is encrypted on this phone. Kasvo has no network permission.',
+            ),
           ),
-          const SectionLabel('App lock'),
+          SectionLabel(tr('App lock')),
           Panel(
             children: [
               ItemRow(
-                title: pin ? 'Change PIN' : 'Set a PIN',
+                title: pin ? tr('Change PIN') : tr('Set a PIN'),
                 icon: Icons.pin_outlined,
                 onTap: () => _setPin(context),
               ),
               if (pin)
                 ItemRow(
-                  title: 'Remove PIN',
+                  title: tr('Remove PIN'),
                   icon: Icons.lock_open,
                   onTap: () async {
                     await deps.lock.removePin();
@@ -68,7 +70,7 @@ class SecurityScreen extends StatelessWidget {
                 ),
               if (pin && available)
                 SwitchListTile(
-                  title: const Text('Fingerprint or face'),
+                  title: Text(tr('Fingerprint or face')),
                   value: biometric,
                   onChanged: (on) => deps.ledger.setSetting(
                     'lock.biometric',
@@ -78,29 +80,29 @@ class SecurityScreen extends StatelessWidget {
             ],
           ),
           if (pin) ...[
-            const SectionLabel('Lock again after'),
+            SectionLabel(tr('Lock again after')),
             Choices<String>(
-              options: const [
-                ('0', 'At once'),
-                ('60', '1 minute'),
-                ('300', '5 minutes'),
+              options: [
+                ('0', tr('At once')),
+                ('60', tr('1 minute')),
+                ('300', tr('5 minutes')),
               ],
               value: after,
               onChanged: deps.setLockAfter,
             ),
           ],
-          const SectionLabel('Privacy'),
+          SectionLabel(tr('Privacy')),
           Panel(
             children: [
               SwitchListTile(
-                title: const Text('Block screenshots'),
-                subtitle: const Text('Also blanks the app-switcher preview'),
+                title: Text(tr('Block screenshots')),
+                subtitle: Text(tr('Also blanks the app-switcher preview')),
                 value: deps.secureScreen,
                 onChanged: deps.setSecureScreen,
               ),
               SwitchListTile(
-                title: const Text('Hide amounts'),
-                subtitle: const Text('Shows dots in place of figures'),
+                title: Text(tr('Hide amounts')),
+                subtitle: Text(tr('Shows dots in place of figures')),
                 value: deps.hideAmounts,
                 onChanged: deps.setHideAmounts,
               ),

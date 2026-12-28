@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../data/budgets.dart';
 import '../data/cards.dart';
 import '../data/insights.dart';
@@ -95,7 +96,7 @@ class _KasvoAppState extends State<KasvoApp> {
   Widget _app(ThemeMode mode) => MaterialApp(
     // Another book starts from its own Home.
     key: ValueKey('book-${deps.bookId}'),
-    title: 'Kasvo',
+    title: tr('Kasvo'),
     scaffoldMessengerKey: _messenger,
     debugShowCheckedModeBanner: false,
     theme: kasvoTheme(Brightness.light),

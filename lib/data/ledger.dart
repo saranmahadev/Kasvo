@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/day.dart';
 import '../domain/money.dart';
+import '../l10n/tr.dart';
 import 'currencies.dart';
 import 'database.dart';
 import 'models.dart';
@@ -200,7 +201,7 @@ class Ledger extends ChangeNotifier {
           .insert(
             CategoriesCompanion.insert(
               id: newId(),
-              name: name,
+              name: tr(name),
               icon: icon,
               sort: i,
             ),
@@ -734,7 +735,7 @@ class Ledger extends ChangeNotifier {
         kind: TxnKind.refund,
         amount: amount,
         accountId: accountId,
-        title: 'Refund: ${of.label}',
+        title: trf('Refund: {name}', {'name': of.label}),
         refundOf: txnId,
       ),
     );

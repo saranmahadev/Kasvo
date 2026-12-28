@@ -186,7 +186,7 @@ class TrendsScreen extends StatelessWidget {
                     value: deps.money(before),
                   ),
                   row(
-                    now.compareTo(before) > 0 ? 'More by' : 'Less by',
+                    now.compareTo(before) > 0 ? tr('More by') : tr('Less by'),
                     Money((now - before).minor.abs()),
                   ),
                 ],
@@ -194,11 +194,11 @@ class TrendsScreen extends StatelessWidget {
               SectionLabel(tr('Where the money went')),
               Panel(
                 children: [
-                  row('Came in', flow.came),
-                  row('Spent', flow.spent),
-                  row('Loans repaid', flow.repaid),
-                  row('Saved to goals', flow.saved),
-                  row('Still free', flow.left),
+                  row(tr('Came in'), flow.came),
+                  row(tr('Spent'), flow.spent),
+                  row(tr('Loans repaid'), flow.repaid),
+                  row(tr('Saved to goals'), flow.saved),
+                  row(tr('Still free'), flow.left),
                 ],
               ),
             ],

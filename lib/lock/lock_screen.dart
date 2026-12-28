@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../design/widgets.dart';
 import 'pin_pad.dart';
@@ -35,7 +36,7 @@ class _LockScreenState extends State<LockScreen> {
   }
 
   Future<void> _useBiometric() async {
-    final ok = await widget.deps.device.authenticate('Unlock Kasvo');
+    final ok = await widget.deps.device.authenticate(tr('Unlock Kasvo'));
     if (ok && mounted) widget.onUnlocked();
   }
 
@@ -45,7 +46,9 @@ class _LockScreenState extends State<LockScreen> {
     if (!mounted) return;
     if (ok) return widget.onUnlocked();
     setState(
-      () => _message = wait > 0 ? 'Try again in $wait seconds' : 'Wrong PIN',
+      () => _message = wait > 0
+          ? trf('Try again in {wait} seconds', {'wait': wait})
+          : tr('Wrong PIN'),
     );
   }
 
@@ -58,14 +61,14 @@ class _LockScreenState extends State<LockScreen> {
           child: _forgot
               ? Column(
                   children: [
-                    const Text(
-                      'The PIN cannot be recovered. You can erase everything '
-                      'on this phone and set Kasvo up again, or restore a '
-                      'backup afterwards.',
+                    Text(
+                      tr(
+                        'The PIN cannot be recovered. You can erase everything on this phone and set Kasvo up again, or restore a backup afterwards.',
+                      ),
                     ),
                     const SizedBox(height: 16),
                     BigButton(
-                      'Erase everything',
+                      tr('Erase everything'),
                       quiet: true,
                       onPressed: () async {
                         await widget.deps.erase();
@@ -74,32 +77,32 @@ class _LockScreenState extends State<LockScreen> {
                     ),
                     const SizedBox(height: 8),
                     BigButton(
-                      'Back',
+                      tr('Back'),
                       onPressed: () => setState(() => _forgot = false),
                     ),
                   ],
                 )
               : Column(
                   children: [
-                    const Text(
-                      'Welcome back',
+                    Text(
+                      tr('Welcome back'),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const Text('Enter your PIN to unlock'),
+                    Text(tr('Enter your PIN to unlock')),
                     const SizedBox(height: 16),
                     PinPad(onComplete: _try, message: _message),
                     if (_biometric)
                       TextButton.icon(
                         onPressed: _useBiometric,
                         icon: const Icon(Icons.fingerprint),
-                        label: const Text('Use fingerprint'),
+                        label: Text(tr('Use fingerprint')),
                       ),
                     TextButton(
                       onPressed: () => setState(() => _forgot = true),
-                      child: const Text('Forgot PIN?'),
+                      child: Text(tr('Forgot PIN?')),
                     ),
                   ],
                 ),

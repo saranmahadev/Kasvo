@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../l10n/tr.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -33,9 +35,9 @@ class _ImportScreenState extends State<ImportScreen> {
       final bytes = await widget.deps.device.openFile();
       if (bytes == null) return;
       final table = parseCsv(utf8.decode(bytes, allowMalformed: true));
-      if (table.length < 2) return say(messenger, 'The file has no rows');
+      if (table.length < 2) return say(messenger, tr('The file has no rows'));
       final accounts = await widget.deps.ledger.accounts();
-      if (accounts.isEmpty) return say(messenger, 'Add an account first');
+      if (accounts.isEmpty) return say(messenger, tr('Add an account first'));
       if (!mounted) return;
       setState(() {
         _table = table;
@@ -44,7 +46,7 @@ class _ImportScreenState extends State<ImportScreen> {
         _account = accounts.first.id;
       });
     } catch (_) {
-      say(messenger, 'The file could not be read');
+      say(messenger, tr('The file could not be read'));
     }
   }
 
@@ -63,17 +65,19 @@ class _ImportScreenState extends State<ImportScreen> {
     final done = _done;
     if (done != null) {
       return SubPage(
-        title: 'Import done',
-        footer: BigButton('Done', onPressed: () => Navigator.pop(context)),
+        title: tr('Import done'),
+        footer: BigButton(tr('Done'), onPressed: () => Navigator.pop(context)),
         children: [
           Figure(
-            caption: 'From your statement',
-            value: 'Imported ${done.ids.length}',
-            note: '${done.duplicates} already recorded, skipped',
+            caption: tr('From your statement'),
+            value: trf('Imported {length}', {'length': done.ids.length}),
+            note: trf('{duplicates} already recorded, skipped', {
+              'duplicates': done.duplicates,
+            }),
           ),
           const SizedBox(height: 12),
           BigButton(
-            'Undo this import',
+            tr('Undo this import'),
             quiet: true,
             onPressed: () async {
               Navigator.pop(context);
@@ -85,12 +89,13 @@ class _ImportScreenState extends State<ImportScreen> {
     }
     if (table == null) {
       return SubPage(
-        title: 'Import CSV',
-        footer: BigButton('Choose a file', onPressed: _choose),
-        children: const [
+        title: tr('Import CSV'),
+        footer: BigButton(tr('Choose a file'), onPressed: _choose),
+        children: [
           Text(
-            'Bring in a bank statement saved as CSV. Rows you already have are '
-            'skipped, and you can undo the whole import.',
+            tr(
+              'Bring in a bank statement saved as CSV. Rows you already have are skipped, and you can undo the whole import.',
+            ),
           ),
         ],
       );
@@ -107,7 +112,7 @@ class _ImportScreenState extends State<ImportScreen> {
             initialValue: value ?? -1,
             decoration: InputDecoration(labelText: label),
             items: [
-              const DropdownMenuItem(value: -1, child: Text('None')),
+              DropdownMenuItem(value: -1, child: Text(tr('None'))),
               for (final (i, name) in header.indexed)
                 DropdownMenuItem(value: i, child: Text(name)),
             ],
@@ -117,14 +122,16 @@ class _ImportScreenState extends State<ImportScreen> {
         );
     final m = _map;
     return SubPage(
-      title: 'Match the columns',
+      title: tr('Match the columns'),
       footer: BigButton(
-        'Import $count ${count == 1 ? 'row' : 'rows'}',
+        trf(count == 1 ? tr('Import 1 row') : tr('Import {count} rows'), {
+          'count': count,
+        }),
         onPressed: count == 0 ? null : () => _import(parsed!.rows),
       ),
       children: [
         column(
-          'Date',
+          tr('Date'),
           m.date,
           (i) => Mapping(
             date: i,
@@ -135,7 +142,7 @@ class _ImportScreenState extends State<ImportScreen> {
           ),
         ),
         column(
-          'Description',
+          tr('Description'),
           m.title,
           (i) => Mapping(
             date: m.date,
@@ -146,29 +153,29 @@ class _ImportScreenState extends State<ImportScreen> {
           ),
         ),
         column(
-          'Amount (minus is money out)',
+          tr('Amount (minus is money out)'),
           m.amount,
           (i) => Mapping(date: m.date, title: m.title, amount: i),
         ),
         column(
-          'Money out',
+          tr('Money out'),
           m.debit,
           (i) =>
               Mapping(date: m.date, title: m.title, debit: i, credit: m.credit),
         ),
         column(
-          'Money in',
+          tr('Money in'),
           m.credit,
           (i) =>
               Mapping(date: m.date, title: m.title, debit: m.debit, credit: i),
         ),
-        const SectionLabel('Dates like 03/04 are'),
+        SectionLabel(tr('Dates like 03/04 are')),
         Choices<DateOrder>(
-          options: [for (final o in DateOrder.values) (o, o.label)],
+          options: [for (final o in DateOrder.values) (o, tr(o.label))],
           value: _order,
           onChanged: (o) => setState(() => _order = o),
         ),
-        const SectionLabel('Into account'),
+        SectionLabel(tr('Into account')),
         Choices<String>(
           options: [for (final a in _accounts) (a.id, a.name)],
           value: _account,
@@ -176,16 +183,18 @@ class _ImportScreenState extends State<ImportScreen> {
         ),
         if (parsed != null) ...[
           SectionLabel(
-            'First rows',
+            tr('First rows'),
             trailing: parsed.unreadable == 0
                 ? null
-                : '${parsed.unreadable} unreadable',
+                : trf('{unreadable} unreadable', {
+                    'unreadable': parsed.unreadable,
+                  }),
           ),
           Panel(
             children: [
               for (final r in parsed.rows.take(3))
                 ItemRow(
-                  title: r.title.isEmpty ? '(no description)' : r.title,
+                  title: r.title.isEmpty ? tr('(no description)') : r.title,
                   subtitle: shortDay(dayOf(r.day)),
                   value:
                       '${r.income ? '+' : '−'}${widget.deps.money(r.amount)}',

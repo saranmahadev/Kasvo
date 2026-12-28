@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../data/plan.dart';
@@ -59,8 +60,8 @@ class _OnboardingState extends State<Onboarding> {
     'aside' => AsideStep(deps: deps, onNext: () => _go('pin')),
     'pin' => SetupStep(
       number: 5,
-      title: 'Protect Kasvo',
-      why: 'The PIN locks the app. Your data is already encrypted.',
+      title: tr('Protect Kasvo'),
+      why: tr('The PIN locks the app. Your data is already encrypted.'),
       onSkip: () => _go('habits'),
       children: [
         NewPin(
@@ -103,19 +104,23 @@ class ReadyStep extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const TabTitle('You’re ready'),
+                TabTitle(tr('You’re ready')),
                 Figure(
-                  caption: 'Safe to spend each day',
+                  caption: tr('Safe to spend each day'),
                   value: deps.money(plan.result.daily),
-                  note: '${plan.result.days} days until payday',
+                  note: trf('{days} days until payday', {
+                    'days': plan.result.days,
+                  }),
                   hero: true,
                 ),
                 const SizedBox(height: 16),
-                Text('${accounts.length} accounts added'),
-                Text('${bills.length} bills scheduled'),
+                Text(
+                  trf('{length} accounts added', {'length': accounts.length}),
+                ),
+                Text(trf('{length} bills scheduled', {'length': bills.length})),
                 const Spacer(),
                 BigButton(
-                  'Go to Home',
+                  tr('Go to Home'),
                   onPressed: () => deps.ledger.setSetting('setup.done', 'yes'),
                 ),
               ],

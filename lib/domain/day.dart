@@ -1,3 +1,7 @@
+import 'package:material_ui/material_ui.dart' show StringCharacters;
+
+import '../l10n/tr.dart';
+
 /// Calendar days as `yyyy-mm-dd` text: sortable and free of time zones.
 String dayOf(DateTime t) =>
     '${t.year.toString().padLeft(4, '0')}-${_pad(t.month)}-${_pad(t.day)}';
@@ -20,20 +24,22 @@ const monthNames = [
 ];
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-String monthLabel(DateTime t) => '${monthNames[t.month - 1]} ${t.year}';
+String monthLabel(DateTime t) => '${tr(monthNames[t.month - 1])} ${t.year}';
 
 /// `12 Jan`.
 String shortDay(String day) {
   final d = parseDay(day);
-  return '${d.day} ${monthNames[d.month - 1].substring(0, 3)}';
+  // Whole letters, so Tamil is not cut inside one.
+  return '${d.day} ${tr(monthNames[d.month - 1]).characters.take(3)}';
 }
 
 /// `Today`, `Yesterday` or `Sat, 10 January`.
 String dayLabel(String day, DateTime now) {
-  if (day == dayOf(now)) return 'Today';
+  if (day == dayOf(now)) return tr('Today');
   if (day == dayOf(DateTime(now.year, now.month, now.day - 1))) {
-    return 'Yesterday';
+    return tr('Yesterday');
   }
   final d = parseDay(day);
-  return '${_weekdays[d.weekday - 1]}, ${d.day} ${monthNames[d.month - 1]}';
+  return '${tr(_weekdays[d.weekday - 1])}, ${d.day} '
+      '${tr(monthNames[d.month - 1])}';
 }

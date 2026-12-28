@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../activity/activity_screen.dart';
 import '../app/deps.dart';
 import '../design/tokens.dart';
@@ -97,25 +98,25 @@ class _AppShellState extends State<AppShell> {
             height: 84,
             child: Row(
               children: [
-                item(0, 'home', 'Home', Icons.home_outlined),
-                item(1, 'activity', 'Activity', Icons.format_list_bulleted),
+                item(0, 'home', tr('Home'), Icons.home_outlined),
+                item(1, 'activity', tr('Activity'), Icons.format_list_bulleted),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: SizedBox.square(
                     dimension: 60,
                     child: IconButton.filled(
                       key: const Key('add'),
-                      tooltip: 'Add expense',
+                      tooltip: tr('Add expense'),
                       onPressed: _add,
                       icon: const Icon(Icons.add, size: 28),
                     ),
                   ),
                 ),
-                item(2, 'shared', 'Shared', Icons.group_outlined),
+                item(2, 'shared', tr('Shared'), Icons.group_outlined),
                 item(
                   3,
                   'money',
-                  'Money',
+                  tr('Money'),
                   Icons.account_balance_wallet_outlined,
                 ),
               ],

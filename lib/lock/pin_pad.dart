@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../design/tokens.dart';
 
 /// Six digits; [onComplete] gets them and the pad clears.
@@ -38,7 +39,7 @@ class _PinPadState extends State<PinPad> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
-          label: '${_pin.length} of 6 digits entered',
+          label: trf('{length} of 6 digits entered', {'length': _pin.length}),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -81,9 +82,9 @@ class _PinPadState extends State<PinPad> {
                           customBorder: const CircleBorder(),
                           child: Center(
                             child: k == '<'
-                                ? const Icon(
+                                ? Icon(
                                     Icons.backspace_outlined,
-                                    semanticLabel: 'Delete',
+                                    semanticLabel: tr('Delete'),
                                   )
                                 : Text(k, style: const TextStyle(fontSize: 24)),
                           ),
@@ -113,7 +114,7 @@ class _NewPinState extends State<NewPin> {
   Widget build(BuildContext context) => Column(
     children: [
       Text(
-        _first == null ? 'Create a 6-digit PIN' : 'Enter it again',
+        _first == null ? tr('Create a 6-digit PIN') : tr('Enter it again'),
         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
       ),
       const SizedBox(height: 8),
@@ -122,7 +123,7 @@ class _NewPinState extends State<NewPin> {
         onComplete: (pin) {
           if (_first == pin) return widget.onDone(pin);
           setState(() {
-            _message = _first == null ? null : 'They did not match';
+            _message = _first == null ? null : tr('They did not match');
             _first = _first == null ? pin : null;
           });
         },

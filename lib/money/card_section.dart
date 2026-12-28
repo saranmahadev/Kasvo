@@ -25,7 +25,9 @@ class CardSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Figure(
-          caption: tr(c.statementDay == null ? 'You owe' : 'Statement due'),
+          caption: tr(
+            c.statementDay == null ? tr('You owe') : tr('Statement due'),
+          ),
           value: deps.money(c.due),
           note: c.dueDay == null
               ? null

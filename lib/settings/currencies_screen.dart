@@ -63,8 +63,8 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
                     title: '1 ${r.code} = ${r.text} ${deps.currency}',
                     subtitle: trf(
                       r.isOld(deps.ledger.clock())
-                          ? 'Typed {date}, over 30 days old'
-                          : 'Typed {date}',
+                          ? tr('Typed {date}, over 30 days old')
+                          : tr('Typed {date}'),
                       {'date': shortDay(r.day)},
                     ),
                     valueColor: context.tokens.warn,

@@ -68,7 +68,10 @@ class _AccountFormState extends State<AccountForm> {
     final name = _name.text.trim();
     final opening = Money.tryParse(_opening.text.isEmpty ? '0' : _opening.text);
     if (name.isEmpty || opening == null) {
-      return say(ScaffoldMessenger.of(context), 'Enter a name and a balance');
+      return say(
+        ScaffoldMessenger.of(context),
+        tr('Enter a name and a balance'),
+      );
     }
     final spendable = _type != AccountType.card && _spendable;
     final ledger = widget.deps.ledger;
@@ -108,8 +111,8 @@ class _AccountFormState extends State<AccountForm> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: edit == null ? 'New account' : 'Edit account',
-    footer: BigButton('Save', key: const Key('save'), onPressed: _save),
+    title: edit == null ? tr('New account') : tr('Edit account'),
+    footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
       Choices<AccountType>(
         options: [
@@ -122,7 +125,11 @@ class _AccountFormState extends State<AccountForm> {
           _spendable = t != AccountType.savings && t != AccountType.card;
         }),
       ),
-      Field(key: const Key('account-name'), label: 'Name', controller: _name),
+      Field(
+        key: const Key('account-name'),
+        label: tr('Name'),
+        controller: _name,
+      ),
       // Fixed once made, so no past amount changes its meaning.
       if (edit == null && _rates.isNotEmpty && _type != AccountType.card) ...[
         SectionLabel(tr('Currency')),
@@ -138,8 +145,8 @@ class _AccountFormState extends State<AccountForm> {
       Field(
         key: const Key('account-opening'),
         label: _type == AccountType.card
-            ? 'Amount you still owe'
-            : 'Starting balance',
+            ? tr('Amount you still owe')
+            : tr('Starting balance'),
         controller: _opening,
         number: true,
       ),
@@ -158,8 +165,8 @@ class _AccountFormState extends State<AccountForm> {
       ],
       if (_type != AccountType.card)
         SwitchListTile(
-          title: const Text('Count in safe to spend'),
-          subtitle: const Text('Turn off for money you keep aside'),
+          title: Text(tr('Count in safe to spend')),
+          subtitle: Text(tr('Turn off for money you keep aside')),
           value: _spendable,
           onChanged: (v) => setState(() => _spendable = v),
         ),

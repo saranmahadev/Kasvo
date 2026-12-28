@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import 'tokens.dart';
 
 /// The K mark on its white tile, as on the launcher icon.
@@ -10,7 +11,7 @@ class Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Kasvo logo',
+    label: tr('Kasvo logo'),
     child: CustomPaint(size: Size.square(size), painter: const _Mark()),
   );
 }

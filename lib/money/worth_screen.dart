@@ -47,13 +47,14 @@ class NetWorthScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Panel(
             children: [
-              line('Bank and cash', n.cash),
-              if (n.deposits.minor != 0) line('Deposits', n.deposits),
-              if (n.assets.minor != 0) line('Other assets', n.assets),
-              if (n.owedToYou.minor != 0) line('Owed to you', n.owedToYou),
-              if (n.youOwe.minor != 0) line('You owe', n.youOwe, owed: true),
-              if (n.cards.minor != 0) line('Cards', n.cards, owed: true),
-              if (n.loans.minor != 0) line('Loans', n.loans, owed: true),
+              line(tr('Bank and cash'), n.cash),
+              if (n.deposits.minor != 0) line(tr('Deposits'), n.deposits),
+              if (n.assets.minor != 0) line(tr('Other assets'), n.assets),
+              if (n.owedToYou.minor != 0) line(tr('Owed to you'), n.owedToYou),
+              if (n.youOwe.minor != 0)
+                line(tr('You owe'), n.youOwe, owed: true),
+              if (n.cards.minor != 0) line(tr('Cards'), n.cards, owed: true),
+              if (n.loans.minor != 0) line(tr('Loans'), n.loans, owed: true),
             ],
           ),
         ],
@@ -208,7 +209,7 @@ class _AssetFormState extends State<AssetForm> {
   Widget build(BuildContext context) {
     final deposit = _kind == AssetKind.deposit;
     return SubPage(
-      title: tr(edit == null ? 'New asset' : 'Edit asset'),
+      title: tr(edit == null ? tr('New asset') : tr('Edit asset')),
       footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
       children: [
         Choices<AssetKind>(
@@ -218,7 +219,7 @@ class _AssetFormState extends State<AssetForm> {
         ),
         Field(label: tr('Name'), controller: _name),
         Field(
-          label: tr(deposit ? 'Amount deposited' : 'What it is worth'),
+          label: tr(deposit ? tr('Amount deposited') : tr('What it is worth')),
           controller: _value,
           number: true,
         ),

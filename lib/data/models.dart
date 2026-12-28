@@ -1,4 +1,5 @@
 import '../domain/money.dart';
+import '../l10n/tr.dart';
 
 enum AccountType {
   bank('Bank'),
@@ -237,9 +238,11 @@ class TxnView {
   String get label => title.isNotEmpty
       ? title
       : switch (kind) {
-          TxnKind.transfer => 'Transfer to $toAccountName',
-          TxnKind.refund => 'Refund',
-          _ => categoryName ?? kind.label,
+          TxnKind.transfer => trf('Transfer to {name}', {
+            'name': toAccountName ?? '',
+          }),
+          TxnKind.refund => tr('Refund'),
+          _ => categoryName ?? tr(kind.label),
         };
 
   TxnDraft toDraft({DateTime? at}) => TxnDraft(

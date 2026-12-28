@@ -1,4 +1,5 @@
 import '../domain/day.dart';
+import '../l10n/tr.dart';
 import '../domain/money.dart';
 import '../domain/period.dart';
 import '../domain/reminders.dart';
@@ -113,7 +114,7 @@ extension Insights on Ledger {
           kind: TxnKind.adjustment,
           amount: difference,
           accountId: accountId,
-          title: 'Balance fix',
+          title: tr('Balance fix'),
         ),
       );
     }

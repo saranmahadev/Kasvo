@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../data/insights.dart';
@@ -30,12 +31,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
       title: monthLabel(_month),
       actions: [
         IconButton(
-          tooltip: 'Previous month',
+          tooltip: tr('Previous month'),
           onPressed: () => _step(-1),
           icon: const Icon(Icons.chevron_left),
         ),
         IconButton(
-          tooltip: 'Next month',
+          tooltip: tr('Next month'),
           onPressed: () => _step(1),
           icon: const Icon(Icons.chevron_right),
         ),
@@ -50,15 +51,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Figure(
-                  caption: 'Spent',
+                  caption: tr('Spent'),
                   value: deps.money(r.total),
                   note: change.isNegative
-                      ? '${deps.money(-change)} less than the month before'
-                      : '${deps.money(change)} more than the month before',
+                      ? trf('{money} less than the month before', {
+                          'money': deps.money(-change),
+                        })
+                      : trf('{money} more than the month before', {
+                          'money': deps.money(change),
+                        }),
                 ),
-                const SectionLabel('By category'),
+                SectionLabel(tr('By category')),
                 if (r.categories.isEmpty)
-                  const Text('Nothing to compare yet')
+                  Text(tr('Nothing to compare yet'))
                 else
                   Panel(
                     children: [
@@ -67,9 +72,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           title: c.name,
                           icon: categoryIcon(c.icon),
                           subtitle: [
-                            'Before ${deps.money(c.before)}',
+                            trf('Before {money}', {
+                              'money': deps.money(c.before),
+                            }),
                             if (c.limit != null)
-                              'budget ${deps.money(c.limit!)}',
+                              trf('budget {money}', {
+                                'money': deps.money(c.limit!),
+                              }),
                           ].join(' · '),
                           value: deps.money(c.spent),
                         ),
@@ -84,7 +93,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ],
                   ),
                 if (r.regrets.isNotEmpty) ...[
-                  const SectionLabel('Not worth it'),
+                  SectionLabel(tr('Not worth it')),
                   Panel(
                     children: [
                       for (final t in r.regrets)

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
@@ -54,22 +55,29 @@ class _RefundFormState extends State<RefundForm> {
         amount.minor <= 0 ||
         amount.minor > _left.minor ||
         _account == null) {
-      return say(messenger, 'Enter up to ${widget.deps.money(_left)}');
+      return say(
+        messenger,
+        trf('Enter up to {money}', {'money': widget.deps.money(_left)}),
+      );
     }
     final ledger = widget.deps.ledger;
     Navigator.of(context).pop();
     await ledger.refund(widget.txn.id, amount, accountId: _account!);
-    say(messenger, 'Refund recorded');
+    say(messenger, tr('Refund recorded'));
   }
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: 'Refund',
-    footer: BigButton('Save', key: const Key('save'), onPressed: _save),
+    title: tr('Refund'),
+    footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
-      Text('For ${widget.txn.label}. It lowers that expense, not your income.'),
-      Field(label: 'Amount', controller: _amount, number: true),
-      const SectionLabel('Into'),
+      Text(
+        trf('For {label}. It lowers that expense, not your income.', {
+          'label': widget.txn.label,
+        }),
+      ),
+      Field(label: tr('Amount'), controller: _amount, number: true),
+      SectionLabel(tr('Into')),
       Choices<String>(
         options: [for (final a in _accounts) (a.id, a.name)],
         value: _account,

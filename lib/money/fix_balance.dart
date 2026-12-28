@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
@@ -33,7 +34,7 @@ class _FixBalanceState extends State<FixBalance> {
   Future<void> _save() async {
     final typed = Money.tryParse(_actual.text);
     if (typed == null) {
-      return say(ScaffoldMessenger.of(context), 'Enter the amount');
+      return say(ScaffoldMessenger.of(context), tr('Enter the amount'));
     }
     Navigator.of(context).pop();
     await widget.deps.ledger.checkBalance(
@@ -44,16 +45,23 @@ class _FixBalanceState extends State<FixBalance> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: 'Check balance',
-    footer: BigButton('Save', key: const Key('save'), onPressed: _save),
+    title: tr('Check balance'),
+    footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
       Text(
-        'Kasvo has ${widget.deps.money(widget.account.balance, widget.account.currency)} in '
-        '${widget.account.name}. A difference is saved as a balance fix, not '
-        'as spending.',
+        trf(
+          'Kasvo has {money} in {name}. A difference is saved as a balance fix, not as spending.',
+          {
+            'money': widget.deps.money(
+              widget.account.balance,
+              widget.account.currency,
+            ),
+            'name': widget.account.name,
+          },
+        ),
       ),
       Field(
-        label: _card ? 'What you owe now' : 'What it really holds',
+        label: _card ? tr('What you owe now') : tr('What it really holds'),
         controller: _actual,
         number: true,
       ),

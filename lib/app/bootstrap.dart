@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../design/logo.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
@@ -58,7 +59,7 @@ class _BootstrapState extends State<Bootstrap> {
                     const Logo(size: 112),
                     const SizedBox(height: 18),
                     Text(
-                      'Kasvo',
+                      tr('Kasvo'),
                       style: TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.w800,
@@ -68,8 +69,8 @@ class _BootstrapState extends State<Bootstrap> {
                     const SizedBox(height: 12),
                     Text(
                       _failed
-                          ? 'Kasvo could not open your data'
-                          : 'Unlocking your data…',
+                          ? tr('Kasvo could not open your data')
+                          : tr('Unlocking your data…'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: t.onHero),
                     ),

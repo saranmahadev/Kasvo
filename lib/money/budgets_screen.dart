@@ -63,7 +63,7 @@ class BudgetMeter extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    trf(over ? '{amount} over' : '{amount} left', {
+                    trf(over ? tr('{amount} over') : tr('{amount} left'), {
                       'amount': deps.money(over ? -b.left : b.left),
                     }),
                     style: TextStyle(
@@ -142,7 +142,7 @@ class BudgetDetailScreen extends StatelessWidget {
         ],
         children: [
           Figure(
-            caption: tr(b.left.isNegative ? 'Over by' : 'Left'),
+            caption: tr(b.left.isNegative ? tr('Over by') : tr('Left')),
             value: deps.money(b.left.isNegative ? -b.left : b.left),
             note: '${shortDay(dayOf(b.from))} – ${shortDay(dayOf(b.to))}',
             hero: true,
@@ -265,7 +265,7 @@ class _BudgetFormState extends State<BudgetForm> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: tr(edit == null ? 'New budget' : 'Edit budget'),
+    title: tr(edit == null ? tr('New budget') : tr('Edit budget')),
     footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
       Field(

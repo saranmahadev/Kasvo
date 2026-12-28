@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../data/plan.dart';
@@ -19,21 +20,25 @@ class Intro extends StatefulWidget {
 }
 
 class _IntroState extends State<Intro> {
-  static const _pages = [
+  static final _pages = [
     (
       Icons.group_outlined,
-      'Count your share, not the whole bill',
-      'Splits, refunds and repayments stay out of your spending.',
+      tr('Count your share, not the whole bill'),
+      tr('Splits, refunds and repayments stay out of your spending.'),
     ),
     (
       Icons.today_outlined,
-      'One number for today',
-      'Bills and savings are held back first. The rest is split until payday.',
+      tr('One number for today'),
+      tr(
+        'Bills and savings are held back first. The rest is split until payday.',
+      ),
     ),
     (
       Icons.lock_outline,
-      'Your money stays on your phone',
-      'No account, ads or tracking, and Kasvo never asks for network access.',
+      tr('Your money stays on your phone'),
+      tr(
+        'No account, ads or tracking, and Kasvo never asks for network access.',
+      ),
     ),
   ];
   int _page = 0;
@@ -54,7 +59,7 @@ class _IntroState extends State<Intro> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: widget.onDone,
-                  child: const Text('Skip intro'),
+                  child: Text(tr('Skip intro')),
                 ),
               ),
               const Spacer(),
@@ -71,10 +76,13 @@ class _IntroState extends State<Intro> {
               const SizedBox(height: 12),
               Text(body, textAlign: TextAlign.center),
               const Spacer(),
-              Text('${_page + 1} of 3', textAlign: TextAlign.center),
+              Text(
+                trf('{page} of 3', {'page': _page + 1}),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 12),
               BigButton(
-                last ? 'Set up Kasvo' : 'Next',
+                last ? tr('Set up Kasvo') : tr('Next'),
                 onPressed: last ? widget.onDone : () => setState(() => _page++),
               ),
             ],
@@ -101,35 +109,37 @@ class SetupStart extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const TabTitle('How do you want to start?'),
-          const Text(
-            'Setup takes about two minutes. Every step can be changed later.',
+          TabTitle(tr('How do you want to start?')),
+          Text(
+            tr(
+              'Setup takes about two minutes. Every step can be changed later.',
+            ),
           ),
           const SizedBox(height: 16),
           Panel(
             children: [
               ItemRow(
-                title: 'Set up my money',
-                subtitle: 'Five short steps',
+                title: tr('Set up my money'),
+                subtitle: tr('Five short steps'),
                 icon: Icons.tune,
                 onTap: onSetUp,
               ),
               ItemRow(
-                title: 'Restore a backup',
-                subtitle: 'I have used Kasvo before',
+                title: tr('Restore a backup'),
+                subtitle: tr('I have used Kasvo before'),
                 icon: Icons.restore,
                 onTap: onRestore,
               ),
               ItemRow(
-                title: 'Explore with sample data',
-                subtitle: 'Look around first, erase any time',
+                title: tr('Explore with sample data'),
+                subtitle: tr('Look around first, erase any time'),
                 icon: Icons.visibility_outlined,
                 onTap: onSample,
               ),
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Nothing you enter leaves this phone.'),
+          Text(tr('Nothing you enter leaves this phone.')),
         ],
       ),
     ),
@@ -163,7 +173,7 @@ class SetupStep extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                Text('$number of 7'),
+                Text(trf('{number} of 7', {'number': number})),
                 TabTitle(title),
                 Text(why),
                 ...children,
@@ -176,11 +186,11 @@ class SetupStep extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (onContinue != null)
-                  BigButton('Continue', onPressed: onContinue),
+                  BigButton(tr('Continue'), onPressed: onContinue),
                 if (onSkip != null)
                   TextButton(
                     onPressed: onSkip,
-                    child: const Text('Skip for now'),
+                    child: Text(tr('Skip for now')),
                   ),
               ],
             ),
@@ -229,11 +239,11 @@ class _CurrencyStepState extends State<CurrencyStep> {
   @override
   Widget build(BuildContext context) => SetupStep(
     number: 1,
-    title: 'When does money come in?',
-    why: 'This sets the cycle behind your daily safe-to-spend number.',
+    title: tr('When does money come in?'),
+    why: tr('This sets the cycle behind your daily safe-to-spend number.'),
     onContinue: _continue,
     children: [
-      const SectionLabel('Currency'),
+      SectionLabel(tr('Currency')),
       Choices<String>(
         options: const [
           ('INR', 'INR'),
@@ -244,9 +254,9 @@ class _CurrencyStepState extends State<CurrencyStep> {
         value: _currency,
         onChanged: (c) => setState(() => _currency = c),
       ),
-      const SectionLabel('I get paid'),
+      SectionLabel(tr('I get paid')),
       Choices<Cycle>(
-        options: [for (final c in Cycle.values) (c, c.label)],
+        options: [for (final c in Cycle.values) (c, tr(c.label))],
         value: _cycle,
         onChanged: (c) => setState(() => _cycle = c),
       ),
@@ -254,7 +264,7 @@ class _CurrencyStepState extends State<CurrencyStep> {
         Panel(
           children: [
             ItemRow(
-              title: 'Next payday',
+              title: tr('Next payday'),
               value: shortDay(dayOf(_payday)),
               onTap: _pick,
             ),
@@ -297,11 +307,11 @@ class AccountsStep extends StatefulWidget {
 }
 
 class _AccountsStepState extends State<AccountsStep> with _Inputs {
-  static const _kinds = [
-    ('Bank', AccountType.bank),
-    ('Cash', AccountType.cash),
-    ('Savings', AccountType.savings),
-    ('Credit card', AccountType.card),
+  static final _kinds = [
+    (tr('Bank'), AccountType.bank),
+    (tr('Cash'), AccountType.cash),
+    (tr('Savings'), AccountType.savings),
+    (tr('Credit card'), AccountType.card),
   ];
 
   Future<void> _continue() async {
@@ -313,7 +323,7 @@ class _AccountsStepState extends State<AccountsStep> with _Inputs {
     if (filled.isEmpty) {
       return say(
         ScaffoldMessenger.of(context),
-        'Fill at least one balance. Zero is fine.',
+        tr('Fill at least one balance. Zero is fine.'),
       );
     }
     for (final (name, type, opening) in filled) {
@@ -329,17 +339,17 @@ class _AccountsStepState extends State<AccountsStep> with _Inputs {
   @override
   Widget build(BuildContext context) => SetupStep(
     number: 2,
-    title: 'Where is your money now?',
-    why: 'A rough balance is fine. Leave blank what you do not have.',
+    title: tr('Where is your money now?'),
+    why: tr('A rough balance is fine. Leave blank what you do not have.'),
     onContinue: _continue,
     children: [
       for (final (name, type) in _kinds)
         Field(
           key: Key('balance-$name'),
           label: switch (type) {
-            AccountType.card => '$name: amount you owe',
-            AccountType.savings => '$name: kept aside',
-            _ => '$name: balance',
+            AccountType.card => trf('{name}: amount you owe', {'name': name}),
+            AccountType.savings => trf('{name}: kept aside', {'name': name}),
+            _ => trf('{name}: balance', {'name': name}),
           },
           controller: input(name),
           number: true,
@@ -359,7 +369,13 @@ class BillsStep extends StatefulWidget {
 }
 
 class _BillsStepState extends State<BillsStep> with _Inputs {
-  static const _names = ['Rent', 'Internet', 'Phone', 'Electricity', 'Music'];
+  static final _names = [
+    tr('Rent'),
+    tr('Internet'),
+    tr('Phone'),
+    tr('Electricity'),
+    tr('Music'),
+  ];
 
   /// The next date falling on [day] of a month, today included.
   DateTime _next(int day) {
@@ -401,8 +417,8 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
   @override
   Widget build(BuildContext context) => SetupStep(
     number: 3,
-    title: 'Which bills repeat?',
-    why: 'They are held back so you never spend rent by accident.',
+    title: tr('Which bills repeat?'),
+    why: tr('They are held back so you never spend rent by accident.'),
     onContinue: _continue,
     onSkip: widget.onNext,
     children: [
@@ -413,7 +429,7 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
               flex: 3,
               child: Field(
                 key: Key('bill-$name'),
-                label: '$name a month',
+                label: trf('{name} a month', {'name': name}),
                 controller: input(name),
                 number: true,
               ),
@@ -421,7 +437,7 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
             const SizedBox(width: 8),
             Expanded(
               child: Field(
-                label: 'Day',
+                label: tr('Day'),
                 controller: input('day $name'),
                 number: true,
               ),
@@ -464,12 +480,12 @@ class _AsideStepState extends State<AsideStep> with _Inputs {
     final value = amount('aside') ?? Money.zero;
     return SetupStep(
       number: 4,
-      title: 'Put something aside?',
-      why: 'Kasvo keeps this out of your daily number.',
+      title: tr('Put something aside?'),
+      why: tr('Kasvo keeps this out of your daily number.'),
       onContinue: () async {
         final typed = amount('aside');
         if (typed != null) {
-          await widget.deps.ledger.addSetAside('Savings goal', typed);
+          await widget.deps.ledger.addSetAside(tr('Savings goal'), typed);
         }
         widget.onNext();
       },
@@ -477,7 +493,7 @@ class _AsideStepState extends State<AsideStep> with _Inputs {
       children: [
         Field(
           key: const Key('set-aside'),
-          label: 'Amount',
+          label: tr('Amount'),
           controller: input('aside'),
           number: true,
           onChanged: (_) => setState(() {}),
@@ -485,11 +501,14 @@ class _AsideStepState extends State<AsideStep> with _Inputs {
         if (plan != null) ...[
           const SizedBox(height: 16),
           Text(
-            'Daily number without this: '
-            '${widget.deps.money(_daily(plan, Money.zero))}',
+            trf('Daily number without this: {daily}', {
+              'daily': widget.deps.money(_daily(plan, Money.zero)),
+            }),
           ),
           Text(
-            'With it set aside: ${widget.deps.money(_daily(plan, value))}',
+            trf('With it set aside: {daily}', {
+              'daily': widget.deps.money(_daily(plan, value)),
+            }),
             style: TextStyle(
               color: context.tokens.link,
               fontWeight: FontWeight.w700,

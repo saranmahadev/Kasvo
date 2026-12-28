@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
@@ -35,20 +36,20 @@ class _NameDialogState extends State<_NameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Add person'),
+    title: Text(tr('Add person')),
     content: Field(
       key: const Key('person-name'),
-      label: 'Name',
+      label: tr('Name'),
       controller: _name,
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(tr('Cancel')),
       ),
       TextButton(
         onPressed: () => Navigator.pop(context, _name.text.trim()),
-        child: const Text('Add'),
+        child: Text(tr('Add')),
       ),
     ],
   );
@@ -67,82 +68,81 @@ class PersonScreen extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) =>
-      Watch<(PersonView, List<TxnView>, List<SettlementView>)>(
-        on: deps.ledger,
-        load: _load,
-        builder: (context, data) {
-          final (person, txns, settlements) = data;
-          final owes = !person.balance.isNegative;
-          final open = owes ? person.balance : -person.balance;
-          return SubPage(
-            title: person.name,
-            children: [
-              Figure(
-                caption: person.balance.minor == 0
-                    ? 'Settled up'
-                    : owes
-                    ? '${person.name} owes you'
-                    : 'You owe ${person.name}',
-                value: deps.money(open),
-              ),
-              if (open.minor > 0) ...[
-                const SizedBox(height: 12),
-                BigButton(
-                  owes ? 'Record payment received' : 'Record payment made',
-                  key: const Key('settle'),
-                  onPressed: () =>
-                      push(context, SettleForm(deps: deps, person: person)),
+  Widget build(
+    BuildContext context,
+  ) => Watch<(PersonView, List<TxnView>, List<SettlementView>)>(
+    on: deps.ledger,
+    load: _load,
+    builder: (context, data) {
+      final (person, txns, settlements) = data;
+      final owes = !person.balance.isNegative;
+      final open = owes ? person.balance : -person.balance;
+      return SubPage(
+        title: person.name,
+        children: [
+          Figure(
+            caption: person.balance.minor == 0
+                ? tr('Settled up')
+                : owes
+                ? trf('{name} owes you', {'name': person.name})
+                : trf('You owe {name}', {'name': person.name}),
+            value: deps.money(open),
+          ),
+          if (open.minor > 0) ...[
+            const SizedBox(height: 12),
+            BigButton(
+              owes ? tr('Record payment received') : tr('Record payment made'),
+              key: const Key('settle'),
+              onPressed: () =>
+                  push(context, SettleForm(deps: deps, person: person)),
+            ),
+          ],
+          if (owes && open.minor > 0) ...[
+            const SizedBox(height: 8),
+            BigButton(
+              tr('Send a reminder'),
+              key: const Key('remind'),
+              quiet: true,
+              onPressed: () => push(
+                context,
+                RemindScreen(
+                  deps: deps,
+                  name: person.name,
+                  amount: deps.money(open),
                 ),
-              ],
-              if (owes && open.minor > 0) ...[
-                const SizedBox(height: 8),
-                BigButton(
-                  'Send a reminder',
-                  key: const Key('remind'),
-                  quiet: true,
-                  onPressed: () => push(
-                    context,
-                    RemindScreen(
-                      deps: deps,
-                      name: person.name,
-                      amount: deps.money(open),
+              ),
+            ),
+          ],
+          if (settlements.isNotEmpty) ...[
+            SectionLabel(tr('Payments')),
+            Panel(
+              children: [
+                for (final s in settlements)
+                  ItemRow(
+                    title: s.amount.isNegative
+                        ? tr('You paid')
+                        : trf('{name} paid', {'name': person.name}),
+                    subtitle: shortDay(s.day),
+                    value: deps.money(
+                      s.amount.isNegative ? -s.amount : s.amount,
                     ),
+                    onTap: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      await deps.ledger.deleteSettlement(s.id);
+                      say(messenger, tr('Payment removed'));
+                    },
                   ),
-                ),
               ],
-              if (settlements.isNotEmpty) ...[
-                const SectionLabel('Payments'),
-                Panel(
-                  children: [
-                    for (final s in settlements)
-                      ItemRow(
-                        title: s.amount.isNegative
-                            ? 'You paid'
-                            : '${person.name} paid',
-                        subtitle: shortDay(s.day),
-                        value: deps.money(
-                          s.amount.isNegative ? -s.amount : s.amount,
-                        ),
-                        onTap: () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          await deps.ledger.deleteSettlement(s.id);
-                          say(messenger, 'Payment removed');
-                        },
-                      ),
-                  ],
-                ),
-              ],
-              const SectionLabel('Shared expenses'),
-              Panel(
-                children: [
-                  for (final t in txns) TxnTile(deps, t, showDay: true),
-                ],
-              ),
-            ],
-          );
-        },
+            ),
+          ],
+          SectionLabel(tr('Shared expenses')),
+          Panel(
+            children: [for (final t in txns) TxnTile(deps, t, showDay: true)],
+          ),
+        ],
       );
+    },
+  );
 }
 
 enum _Tone { friendly, short, formal }
@@ -167,29 +167,34 @@ class _RemindScreenState extends State<RemindScreen> {
   _Tone _tone = _Tone.friendly;
 
   String get _message => switch (_tone) {
-    _Tone.friendly =>
-      'Hi ${widget.name}, a gentle reminder: ${widget.amount} is pending '
-          'between us. Thanks!',
-    _Tone.short => '${widget.name}: ${widget.amount} pending.',
-    _Tone.formal =>
-      'Dear ${widget.name}, ${widget.amount} remains outstanding. Please '
-          'settle it at your convenience.',
+    _Tone.friendly => trf(
+      'Hi {name}, a gentle reminder: {amount} is pending between us. Thanks!',
+      {'name': widget.name, 'amount': widget.amount},
+    ),
+    _Tone.short => trf('{name}: {amount} pending.', {
+      'name': widget.name,
+      'amount': widget.amount,
+    }),
+    _Tone.formal => trf(
+      'Dear {name}, {amount} remains outstanding. Please settle it at your convenience.',
+      {'name': widget.name, 'amount': widget.amount},
+    ),
   };
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: 'Send a reminder',
+    title: tr('Send a reminder'),
     footer: BigButton(
-      'Share message',
+      tr('Share message'),
       onPressed: () => widget.deps.device.shareText(_message),
     ),
     children: [
-      const SectionLabel('Tone'),
+      SectionLabel(tr('Tone')),
       Choices<_Tone>(
-        options: const [
-          (_Tone.friendly, 'Friendly'),
-          (_Tone.short, 'Short'),
-          (_Tone.formal, 'Formal'),
+        options: [
+          (_Tone.friendly, tr('Friendly')),
+          (_Tone.short, tr('Short')),
+          (_Tone.formal, tr('Formal')),
         ],
         value: _tone,
         onChanged: (v) => setState(() => _tone = v),
@@ -245,7 +250,10 @@ class _SettleFormState extends State<SettleForm> {
     final open = widget.person.balance.minor.abs();
     final messenger = ScaffoldMessenger.of(context);
     if (amount == null || amount.minor <= 0 || amount.minor > open) {
-      return say(messenger, 'Enter up to ${widget.deps.money(Money(open))}');
+      return say(
+        messenger,
+        trf('Enter up to {Money}', {'Money': widget.deps.money(Money(open))}),
+      );
     }
     final signed = widget.person.balance.isNegative ? -amount : amount;
     final ledger = widget.deps.ledger;
@@ -255,16 +263,16 @@ class _SettleFormState extends State<SettleForm> {
       signed,
       accountId: _account,
     );
-    say(messenger, 'Recorded', undo: () => ledger.deleteSettlement(id));
+    say(messenger, tr('Recorded'), undo: () => ledger.deleteSettlement(id));
   }
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: 'Settle with ${widget.person.name}',
-    footer: BigButton('Save', key: const Key('save'), onPressed: _save),
+    title: trf('Settle with {name}', {'name': widget.person.name}),
+    footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
-      Field(label: 'Amount', controller: _amount, number: true),
-      SectionLabel(widget.person.balance.isNegative ? 'From' : 'Into'),
+      Field(label: tr('Amount'), controller: _amount, number: true),
+      SectionLabel(widget.person.balance.isNegative ? tr('From') : tr('Into')),
       Choices<String>(
         options: [for (final a in _accounts) (a.id, a.name)],
         value: _account,

@@ -223,7 +223,9 @@ extension Budgeting on Ledger {
         BudgetAlert(
           400 + i,
           level,
-          tr(level == 100 ? 'A budget is used up' : 'A budget is at 80%'),
+          tr(
+            level == 100 ? tr('A budget is used up') : tr('A budget is at 80%'),
+          ),
           tr('Open Kasvo to see which.'),
         ),
       );

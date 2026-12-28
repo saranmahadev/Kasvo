@@ -246,7 +246,7 @@ class _GoalFormState extends State<GoalForm> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: tr(edit == null ? 'New goal' : 'Edit goal'),
+    title: tr(edit == null ? tr('New goal') : tr('Edit goal')),
     footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
       Field(key: const Key('goal-name'), label: tr('Name'), controller: _name),

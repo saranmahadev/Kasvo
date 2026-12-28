@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
@@ -149,7 +150,9 @@ class _SplitScreenState extends State<SplitScreen> {
     if (result == null) {
       return say(
         ScaffoldMessenger.of(context),
-        'The split does not fit ${widget.deps.money(widget.total)}',
+        trf('The split does not fit {money}', {
+          'money': widget.deps.money(widget.total),
+        }),
       );
     }
     Navigator.of(context).pop(result);
@@ -168,20 +171,24 @@ class _SplitScreenState extends State<SplitScreen> {
               );
     Widget box(String id, String label) => Field(
       key: Key('split-input-$label'),
-      label: _mode == _Mode.weights ? '$label: parts' : '$label: amount',
+      label: _mode == _Mode.weights
+          ? trf('{label}: parts', {'label': label})
+          : trf('{label}: amount', {'label': label}),
       controller: _input(id),
       number: true,
       onChanged: (_) => setState(() {}),
     );
     return SubPage(
-      title: 'Split ${deps.money(widget.total)}',
+      title: trf('Split {money}', {'money': deps.money(widget.total)}),
       footer: BigButton(
-        mine == null ? 'Done' : 'Done · your share ${deps.money(mine)}',
+        mine == null
+            ? tr('Done')
+            : trf('Done · your share {money}', {'money': deps.money(mine)}),
         key: const Key('split-done'),
         onPressed: _done,
       ),
       children: [
-        const SectionLabel('With'),
+        SectionLabel(tr('With')),
         Wrap(
           spacing: 8,
           children: [
@@ -193,38 +200,38 @@ class _SplitScreenState extends State<SplitScreen> {
                 onSelected: (on) =>
                     setState(() => on ? _with.add(p.id) : _with.remove(p.id)),
               ),
-            ActionChip(label: const Text('+ Person'), onPressed: _add),
+            ActionChip(label: Text(tr('+ Person')), onPressed: _add),
           ],
         ),
-        const SectionLabel('Paid by'),
+        SectionLabel(tr('Paid by')),
         Choices<String>(
-          options: [('', 'You'), for (final p in _people) (p.id, p.name)],
+          options: [('', tr('You')), for (final p in _people) (p.id, p.name)],
           value: _paidBy ?? '',
           onChanged: (id) => setState(() {
             _paidBy = id.isEmpty ? null : id;
             if (_paidBy != null && _mode == _Mode.weights) _mode = _Mode.equal;
           }),
         ),
-        const SectionLabel('How'),
+        SectionLabel(tr('How')),
         Choices<_Mode>(
           options: [
-            (_Mode.equal, 'Equally'),
-            (_Mode.amounts, 'By amount'),
-            if (_paidBy == null) (_Mode.weights, 'By parts'),
+            (_Mode.equal, tr('Equally')),
+            (_Mode.amounts, tr('By amount')),
+            if (_paidBy == null) (_Mode.weights, tr('By parts')),
           ],
           value: _mode,
           onChanged: (m) => setState(() => _mode = m),
         ),
         if (_mode == _Mode.equal)
           SwitchListTile(
-            title: const Text('I am part of it'),
-            subtitle: const Text('Turn off if someone repays all of it'),
+            title: Text(tr('I am part of it')),
+            subtitle: Text(tr('Turn off if someone repays all of it')),
             value: _includeMe,
             onChanged: (v) => setState(() => _includeMe = v),
           ),
-        if (_mode == _Mode.amounts && _paidBy != null) box('', 'You'),
+        if (_mode == _Mode.amounts && _paidBy != null) box('', tr('You')),
         if (_mode != _Mode.equal && _paidBy == null) ...[
-          if (_mode == _Mode.weights) box('', 'You'),
+          if (_mode == _Mode.weights) box('', tr('You')),
           for (final p in _people)
             if (_with.contains(p.id)) box(p.id, p.name),
         ],

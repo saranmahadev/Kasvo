@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../design/widgets.dart';
 
@@ -13,10 +14,10 @@ class Appearance extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
     valueListenable: deps.themeMode,
     builder: (context, mode, _) => Choices<ThemeMode>(
-      options: const [
-        (ThemeMode.system, 'Match phone'),
-        (ThemeMode.light, 'Light'),
-        (ThemeMode.dark, 'Dark'),
+      options: [
+        (ThemeMode.system, tr('Match phone')),
+        (ThemeMode.light, tr('Light')),
+        (ThemeMode.dark, tr('Dark')),
       ],
       value: mode,
       onChanged: deps.setThemeMode,
@@ -33,7 +34,7 @@ Future<void> setReminder(
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   if (value.isNotEmpty && !await deps.device.requestNotifications()) {
-    return say(messenger, 'Allow notifications for Kasvo to use reminders');
+    return say(messenger, tr('Allow notifications for Kasvo to use reminders'));
   }
   await deps.ledger.setSetting(key, value);
 }

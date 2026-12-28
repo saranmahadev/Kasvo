@@ -1,4 +1,7 @@
 import 'dart:convert';
+
+import '../l10n/tr.dart';
+
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -23,10 +26,10 @@ Future<bool> _saveFile(
   try {
     if (!await deps.device.saveFile(name, bytes)) return false;
   } catch (_) {
-    say(messenger, 'The file could not be saved');
+    say(messenger, tr('The file could not be saved'));
     return false;
   }
-  say(messenger, 'Saved $name');
+  say(messenger, trf('Saved {name}', {'name': name}));
   return true;
 }
 
@@ -67,10 +70,15 @@ class _BackupFormState extends State<BackupForm> {
     final deps = widget.deps;
     final messenger = ScaffoldMessenger.of(context);
     if (_pass.text.length < _minPassphrase) {
-      return say(messenger, 'Use at least $_minPassphrase characters');
+      return say(
+        messenger,
+        trf('Use at least {minPassphrase} characters', {
+          'minPassphrase': _minPassphrase,
+        }),
+      );
     }
     if (_pass.text != _again.text) {
-      return say(messenger, 'The passphrases do not match');
+      return say(messenger, tr('The passphrases do not match'));
     }
     setState(() => _busy = true);
     final bytes = widget.all
@@ -95,18 +103,18 @@ class _BackupFormState extends State<BackupForm> {
     children: [
       Field(
         key: const Key('passphrase'),
-        label: 'Passphrase',
+        label: tr('Passphrase'),
         controller: _pass,
         obscure: true,
       ),
       Field(
         key: const Key('passphrase-again'),
-        label: 'Passphrase again',
+        label: tr('Passphrase again'),
         controller: _again,
         obscure: true,
       ),
       const SizedBox(height: 4),
-      const Text('Write it down somewhere safe. It cannot be reset.'),
+      Text(tr('Write it down somewhere safe. It cannot be reset.')),
       const SizedBox(height: 8),
       BigButton(widget.button, onPressed: _busy ? null : _backup),
     ],
@@ -146,19 +154,20 @@ class _ExportScreenState extends State<ExportScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete everything?'),
-        content: const Text(
-          'All accounts, expenses and settings are removed from this phone. '
-          'Only a backup can bring them back.',
+        title: Text(tr('Delete everything?')),
+        content: Text(
+          tr(
+            'All accounts, expenses and settings are removed from this phone. Only a backup can bring them back.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep'),
+            child: Text(tr('Keep')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr('Delete')),
           ),
         ],
       ),
@@ -170,33 +179,36 @@ class _ExportScreenState extends State<ExportScreen> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: 'Export and backup',
+    title: tr('Export and backup'),
     children: [
-      const SectionLabel('Spreadsheet'),
-      const Text('A CSV of transactions. It is not encrypted.'),
+      SectionLabel(tr('Spreadsheet')),
+      Text(tr('A CSV of transactions. It is not encrypted.')),
       const SizedBox(height: 8),
-      BigButton('Export CSV', quiet: true, onPressed: _csv),
+      BigButton(tr('Export CSV'), quiet: true, onPressed: _csv),
       SectionLabel(
-        'Encrypted backup',
-        trailing: _lastBackup == null ? null : 'Last ${shortDay(_lastBackup!)}',
+        tr('Encrypted backup'),
+        trailing: _lastBackup == null
+            ? null
+            : trf('Last {shortDay}', {'shortDay': shortDay(_lastBackup!)}),
       ),
-      const Text(
-        'Everything, locked with a passphrase. Without the passphrase the file '
-        'cannot be opened.',
+      Text(
+        tr(
+          'Everything, locked with a passphrase. Without the passphrase the file cannot be opened.',
+        ),
       ),
       BackupForm(
         deps: deps,
-        button: 'Save backup',
+        button: tr('Save backup'),
         onSaved: () => setState(() => _lastBackup = deps.ledger.today),
       ),
       const SizedBox(height: 8),
       BigButton(
-        'Restore a backup',
+        tr('Restore a backup'),
         quiet: true,
         onPressed: () => push(context, RestoreScreen(deps: deps)),
       ),
       const SizedBox(height: 32),
-      TextButton(onPressed: _deleteAll, child: const Text('Delete everything')),
+      TextButton(onPressed: _deleteAll, child: Text(tr('Delete everything'))),
     ],
   );
 }
@@ -227,7 +239,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
       final file = await widget.deps.device.openFile();
       if (file != null && mounted) setState(() => _file = file);
     } catch (_) {
-      say(messenger, 'The file could not be read');
+      say(messenger, tr('The file could not be read'));
     }
   }
 
@@ -240,25 +252,25 @@ class _RestoreScreenState extends State<RestoreScreen> {
       await deps.restore(_file!, _pass.text);
     } on BackupError catch (e) {
       if (mounted) setState(() => _busy = false);
-      return say(messenger, e.message);
+      return say(messenger, tr(e.message));
     }
     await deps.load();
     await deps.device.setSecure(deps.secureScreen);
     navigator.popUntil((r) => r.isFirst);
     await deps.ledger.setSetting('setup.done', 'yes');
-    say(messenger, 'Backup restored');
+    say(messenger, tr('Backup restored'));
   }
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: 'Restore a backup',
+    title: tr('Restore a backup'),
     footer: _file == null
-        ? BigButton('Choose a backup file', onPressed: _choose)
-        : BigButton('Restore', onPressed: _busy ? null : _restore),
+        ? BigButton(tr('Choose a backup file'), onPressed: _choose)
+        : BigButton(tr('Restore'), onPressed: _busy ? null : _restore),
     children: [
-      const Text('Restoring replaces what is in the app now.'),
+      Text(tr('Restoring replaces what is in the app now.')),
       if (_file != null)
-        Field(label: 'Passphrase', controller: _pass, obscure: true),
+        Field(label: tr('Passphrase'), controller: _pass, obscure: true),
     ],
   );
 }

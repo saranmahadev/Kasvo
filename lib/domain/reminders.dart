@@ -1,3 +1,5 @@
+import '../l10n/tr.dart';
+
 /// A local notification. Its words reveal no names or amounts.
 class Reminder {
   const Reminder(this.id, this.at, this.title, this.body);
@@ -25,8 +27,8 @@ List<Reminder> reminderPlan({
           Reminder(
             100 + i,
             at,
-            'Anything to note today?',
-            'A few seconds in Kasvo keeps the picture true.',
+            tr('Anything to note today?'),
+            tr('A few seconds in Kasvo keeps the picture true.'),
           ),
         );
       }
@@ -37,7 +39,12 @@ List<Reminder> reminderPlan({
   }.where((at) => at.isAfter(now) && at.difference(now).inDays <= 60);
   for (final (i, at) in (days.toList()..sort()).indexed) {
     out.add(
-      Reminder(200 + i, at, 'A bill is due tomorrow', 'Open Kasvo to see it.'),
+      Reminder(
+        200 + i,
+        at,
+        tr('A bill is due tomorrow'),
+        tr('Open Kasvo to see it.'),
+      ),
     );
   }
   if (backupDue != null) {
@@ -47,8 +54,8 @@ List<Reminder> reminderPlan({
       Reminder(
         300,
         at,
-        'Time to back up',
-        'A recent backup is the only way back if this phone is lost.',
+        tr('Time to back up'),
+        tr('A recent backup is the only way back if this phone is lost.'),
       ),
     );
   }

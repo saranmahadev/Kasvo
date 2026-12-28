@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/icons.dart';
@@ -27,9 +28,11 @@ class TxnTile extends StatelessWidget {
       subtitle: [
         if (showDay) dayText(txn.day, deps),
         if (txn.title.isNotEmpty) ?txn.categoryName,
-        if (txn.paidByName != null) 'paid by ${txn.paidByName}',
+        if (txn.paidByName != null)
+          trf('paid by {paidByName}', {'paidByName': txn.paidByName!}),
         if (txn.paidByName == null) txn.accountName,
-        if (txn.isShared) 'your share ${deps.money(txn.share)}',
+        if (txn.isShared)
+          trf('your share {money}', {'money': deps.money(txn.share)}),
       ].join(' · '),
       icon: txnIcon(txn),
       value: '$sign${deps.money(txn.amount, txn.currency)}',

@@ -102,16 +102,16 @@ class HomeScreen extends StatelessWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Erase the sample data?'),
-        content: const Text('Everything in the app is removed.'),
+        title: Text(tr('Erase the sample data?')),
+        content: Text(tr('Everything in the app is removed.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep'),
+            child: Text(tr('Keep')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Erase'),
+            child: Text(tr('Erase')),
           ),
         ],
       ),
@@ -149,10 +149,10 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           TabTitle(
-            'Today',
+            tr('Today'),
             trailing: IconButton(
               key: const Key('settings'),
-              tooltip: 'Settings',
+              tooltip: tr('Settings'),
               onPressed: () => push(context, SettingsScreen(deps: deps)),
               icon: const Icon(Icons.settings_outlined),
             ),
@@ -194,25 +194,31 @@ class HomeScreen extends StatelessWidget {
               color: context.tokens.tint,
               padding: const EdgeInsets.all(12),
               children: [
-                const Text('You are looking at sample data.'),
+                Text(tr('You are looking at sample data.')),
                 TextButton(
                   onPressed: () => _erase(context),
-                  child: const Text('Erase and set up'),
+                  child: Text(tr('Erase and set up')),
                 ),
               ],
             ),
             const SizedBox(height: 12),
           ],
           Figure(
-            caption: over ? 'Over today by' : 'Left to spend today',
+            caption: over ? tr('Over today by') : tr('Left to spend today'),
             value: deps.money(over ? -r.leftToday : r.leftToday),
             note: r.free.isNegative
-                ? 'Short by ${deps.money(-r.free)} before payday'
+                ? trf('Short by {money} before payday', {
+                    'money': deps.money(-r.free),
+                  })
                 : over
-                ? '${deps.money(later)} a day for the next $rest days keeps '
-                      'you on track'
-                : '${deps.money(r.daily)} a day until '
-                      '${shortDay(dayOf(data.plan.payday))}',
+                ? trf(
+                    '{money} a day for the next {rest} days keeps you on track',
+                    {'money': deps.money(later), 'rest': rest},
+                  )
+                : trf('{money} a day until {dayOf}', {
+                    'money': deps.money(r.daily),
+                    'dayOf': shortDay(dayOf(data.plan.payday)),
+                  }),
             hero: true,
           ),
           if (over && data.plan.setAside.minor > 0)
@@ -220,37 +226,41 @@ class HomeScreen extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => push(context, PaydayScreen(deps: deps)),
-                child: const Text('Use a set-aside'),
+                child: Text(tr('Use a set-aside')),
               ),
             ),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => push(context, SafeToSpendScreen(deps: deps)),
-              child: const Text('See how'),
+              child: Text(tr('See how')),
             ),
           ),
           Panel(
             children: [
-              ItemRow(title: 'Spent today', value: deps.money(data.today)),
+              ItemRow(title: tr('Spent today'), value: deps.money(data.today)),
               ItemRow(
-                title: 'Spent in ${monthNames[now.month - 1]}',
+                title: trf('Spent in {month}', {
+                  'month': tr(monthNames[now.month - 1]),
+                }),
                 value: deps.money(data.month),
               ),
               if (data.owed.minor > 0)
-                ItemRow(title: 'Owed to you', value: deps.money(data.owed)),
+                ItemRow(title: tr('Owed to you'), value: deps.money(data.owed)),
             ],
           ),
           if (data.due.isNotEmpty) ...[
-            const SectionLabel('Needs you'),
+            SectionLabel(tr('Needs you')),
             Panel(
               children: [
                 for (final b in data.due)
                   ItemRow(
                     title: '${b.name} · ${deps.money(b.amount)}',
                     subtitle: b.due.compareTo(deps.ledger.today) < 0
-                        ? 'Overdue since ${shortDay(b.due)}'
-                        : 'Due ${shortDay(b.due)}',
+                        ? trf('Overdue since {shortDay}', {
+                            'shortDay': shortDay(b.due),
+                          })
+                        : trf('Due {shortDay}', {'shortDay': shortDay(b.due)}),
                     trailing: FilledButton.tonal(
                       onPressed: () => quickPay(context, deps, b),
                       child: Text(doneWord(b.kind)),
@@ -274,24 +284,26 @@ class HomeScreen extends StatelessWidget {
             children: [
               if (data.pending > 0)
                 ItemRow(
-                  title: 'To review (${data.pending})',
+                  title: trf('To review ({pending})', {
+                    'pending': data.pending,
+                  }),
                   icon: Icons.inbox_outlined,
                   onTap: () => push(context, InboxScreen(deps: deps)),
                 ),
               ItemRow(
-                title: 'Month review',
+                title: tr('Month review'),
                 icon: Icons.insights_outlined,
                 onTap: () => push(context, ReviewScreen(deps: deps)),
               ),
             ],
           ),
-          const SectionLabel('Recent'),
+          SectionLabel(tr('Recent')),
           if (data.recent.isEmpty)
-            const Panel(
+            Panel(
               padding: EdgeInsets.all(20),
               children: [
-                Text('No expenses yet'),
-                Text('Tap + and log the last thing you bought.'),
+                Text(tr('No expenses yet')),
+                Text(tr('Tap + and log the last thing you bought.')),
               ],
             )
           else

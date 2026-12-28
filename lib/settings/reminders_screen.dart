@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../design/widgets.dart';
 import 'habits_choices.dart';
@@ -20,18 +21,19 @@ class RemindersScreen extends StatelessWidget {
     builder: (context, data) {
       final (checkIn, bills, backup) = data;
       return SubPage(
-        title: 'Reminders',
+        title: tr('Reminders'),
         children: [
-          const Text(
-            'Made on this phone. They never show names or amounts on the lock '
-            'screen.',
+          Text(
+            tr(
+              'Made on this phone. They never show names or amounts on the lock screen.',
+            ),
           ),
           const SizedBox(height: 12),
           Panel(
             children: [
               SwitchListTile(
-                title: const Text('Evening check-in'),
-                subtitle: const Text('Skipped once you have logged something'),
+                title: Text(tr('Evening check-in')),
+                subtitle: Text(tr('Skipped once you have logged something')),
                 value: checkIn.isNotEmpty,
                 onChanged: (on) => setReminder(
                   context,
@@ -41,15 +43,15 @@ class RemindersScreen extends StatelessWidget {
                 ),
               ),
               SwitchListTile(
-                title: const Text('Bills'),
-                subtitle: const Text('The morning before one is due'),
+                title: Text(tr('Bills')),
+                subtitle: Text(tr('The morning before one is due')),
                 value: bills,
                 onChanged: (on) =>
                     setReminder(context, deps, 'remind.bills', on ? 'yes' : ''),
               ),
               SwitchListTile(
-                title: const Text('Backup'),
-                subtitle: const Text('A month after the last one'),
+                title: Text(tr('Backup')),
+                subtitle: Text(tr('A month after the last one')),
                 value: backup,
                 onChanged: (on) => setReminder(
                   context,
@@ -61,12 +63,12 @@ class RemindersScreen extends StatelessWidget {
             ],
           ),
           if (checkIn.isNotEmpty) ...[
-            const SectionLabel('Check in at'),
+            SectionLabel(tr('Check in at')),
             Choices<String>(
-              options: const [
-                ('1200', '8 pm'),
-                ('1260', '9 pm'),
-                ('1320', '10 pm'),
+              options: [
+                ('1200', tr('8 pm')),
+                ('1260', tr('9 pm')),
+                ('1320', tr('10 pm')),
               ],
               value: checkIn,
               onChanged: (v) => setReminder(context, deps, 'remind.checkin', v),

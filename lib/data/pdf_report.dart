@@ -21,7 +21,7 @@ Future<List<Map<String, Object?>>> pdfBlocks(
   };
   final flow = await ledger.flow(from, to);
   final out = [
-    line('title', 'Kasvo'),
+    line('title', tr('Kasvo')),
     line(
       'note',
       '${shortDay(from)} ${parseDay(from).year} – '

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
@@ -28,15 +29,15 @@ class SharedScreen extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const TabTitle('Shared'),
+          TabTitle(tr('Shared')),
           Figure(
-            caption: 'Owed to you',
+            caption: tr('Owed to you'),
             value: deps.money(owedToYou),
-            note: 'You owe ${deps.money(youOwe)}',
+            note: trf('You owe {money}', {'money': deps.money(youOwe)}),
           ),
-          const SectionLabel('People'),
+          SectionLabel(tr('People')),
           if (people.isEmpty)
-            const Text('Nobody owes anybody yet. Split an expense to start.')
+            Text(tr('Nobody owes anybody yet. Split an expense to start.'))
           else
             Panel(
               children: [
@@ -44,10 +45,10 @@ class SharedScreen extends StatelessWidget {
                   ItemRow(
                     title: p.name,
                     subtitle: p.balance.minor == 0
-                        ? 'Settled up'
+                        ? tr('Settled up')
                         : p.balance.isNegative
-                        ? 'You owe'
-                        : 'Owes you',
+                        ? tr('You owe')
+                        : tr('Owes you'),
                     icon: Icons.person_outline,
                     value: deps.money(
                       p.balance.isNegative ? -p.balance : p.balance,
@@ -59,7 +60,7 @@ class SharedScreen extends StatelessWidget {
             ),
           const SizedBox(height: 16),
           BigButton(
-            'Add person',
+            tr('Add person'),
             quiet: true,
             onPressed: () => askPerson(context, deps),
           ),

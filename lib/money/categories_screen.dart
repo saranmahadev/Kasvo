@@ -36,9 +36,9 @@ class CategoriesScreen extends StatelessWidget {
     load: () async =>
         (await deps.ledger.categories(), await monthlyLimits(deps.ledger)),
     builder: (context, data) => SubPage(
-      title: 'Categories',
+      title: tr('Categories'),
       footer: BigButton(
-        'Add category',
+        tr('Add category'),
         onPressed: () => push(context, CategoryForm(deps: deps)),
       ),
       children: [
@@ -50,7 +50,9 @@ class CategoriesScreen extends StatelessWidget {
                 icon: categoryIcon(c.icon),
                 subtitle: data.$2[c.id] == null
                     ? null
-                    : 'Budget ${deps.money(data.$2[c.id]!)} a month',
+                    : trf('Budget {money} a month', {
+                        'money': deps.money(data.$2[c.id]!),
+                      }),
                 onTap: () => push(
                   context,
                   CategoryForm(deps: deps, edit: c, limit: data.$2[c.id]),
@@ -107,11 +109,11 @@ class _CategoryFormState extends State<CategoryForm> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      return say(ScaffoldMessenger.of(context), 'Enter a name');
+      return say(ScaffoldMessenger.of(context), tr('Enter a name'));
     }
     final limit = Money.tryParse(_limit.text.isEmpty ? '0' : _limit.text);
     if (limit == null) {
-      return say(ScaffoldMessenger.of(context), 'Check the limit');
+      return say(ScaffoldMessenger.of(context), tr('Check the limit'));
     }
     final ledger = widget.deps.ledger;
     final parent = _parent.isEmpty ? null : _parent;
@@ -140,12 +142,12 @@ class _CategoryFormState extends State<CategoryForm> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: edit == null ? 'New category' : 'Edit category',
-    footer: BigButton('Save', key: const Key('save'), onPressed: _save),
+    title: edit == null ? tr('New category') : tr('Edit category'),
+    footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
-      Field(label: 'Name', controller: _name),
+      Field(label: tr('Name'), controller: _name),
       Field(
-        label: 'Monthly budget (optional)',
+        label: tr('Monthly budget (optional)'),
         controller: _limit,
         number: true,
       ),
@@ -165,11 +167,11 @@ class _CategoryFormState extends State<CategoryForm> {
         ),
       ],
       SwitchListTile(
-        title: const Text('Count in safe to spend'),
+        title: Text(tr('Count in safe to spend')),
         value: _countsSafe,
         onChanged: (v) => setState(() => _countsSafe = v),
       ),
-      const SectionLabel('Icon'),
+      SectionLabel(tr('Icon')),
       Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -185,7 +187,11 @@ class _CategoryFormState extends State<CategoryForm> {
       ),
       if (edit != null && edit!.icon != Ledger.otherIcon) ...[
         const SizedBox(height: 24),
-        BigButton('Delete and move to Other', quiet: true, onPressed: _remove),
+        BigButton(
+          tr('Delete and move to Other'),
+          quiet: true,
+          onPressed: _remove,
+        ),
       ],
     ],
   );

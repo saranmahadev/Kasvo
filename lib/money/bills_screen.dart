@@ -11,9 +11,9 @@ import '../l10n/tr.dart';
 
 /// The word for marking one of these done.
 String doneWord(TxnKind kind) => tr(switch (kind) {
-  TxnKind.income => 'Received',
-  TxnKind.transfer => 'Moved',
-  _ => 'Paid',
+  TxnKind.income => tr('Received'),
+  TxnKind.transfer => tr('Moved'),
+  _ => tr('Paid'),
 });
 
 /// Marks one done on its account, with Undo.
@@ -23,7 +23,7 @@ Future<void> quickPay(BuildContext context, Deps deps, BillView bill) async {
       bill.accountId ??
       await deps.ledger.lastAccountId() ??
       (await deps.ledger.accounts(homeOnly: true)).firstOrNull?.id;
-  if (account == null) return say(messenger, 'Add an account first');
+  if (account == null) return say(messenger, tr('Add an account first'));
   final payment = await deps.ledger.payBill(bill.id, accountId: account);
   say(
     messenger,
@@ -53,9 +53,9 @@ class BillsScreen extends StatelessWidget {
           Text(tr('Add rent, subscriptions, salary and savings here.'))
         else
           for (final (kind, heading) in [
-            (TxnKind.income, 'Income'),
-            (TxnKind.expense, 'Bills'),
-            (TxnKind.transfer, 'Transfers'),
+            (TxnKind.income, tr('Income')),
+            (TxnKind.expense, tr('Bills')),
+            (TxnKind.transfer, tr('Transfers')),
           ])
             if (bills.any((b) => b.kind == kind)) ...[
               SectionLabel(tr(heading)),
@@ -142,7 +142,7 @@ class _BillFormState extends State<BillForm> {
   Money? _valid(ScaffoldMessengerState messenger) {
     final amount = Money.tryParse(_amount.text);
     if (_name.text.trim().isEmpty || amount == null || amount.minor <= 0) {
-      say(messenger, 'Enter a name and an amount');
+      say(messenger, tr('Enter a name and an amount'));
       return null;
     }
     if (_kind == TxnKind.transfer && (_to == null || _to == _account)) {
@@ -206,8 +206,8 @@ class _BillFormState extends State<BillForm> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: tr(edit == null ? 'New repeating' : 'Edit repeating'),
-    footer: BigButton('Save', key: const Key('save'), onPressed: _save),
+    title: tr(edit == null ? tr('New repeating') : tr('Edit repeating')),
+    footer: BigButton(tr('Save'), key: const Key('save'), onPressed: _save),
     children: [
       Choices<TxnKind>(
         options: [
@@ -218,16 +218,16 @@ class _BillFormState extends State<BillForm> {
         value: _kind,
         onChanged: (k) => setState(() => _kind = k),
       ),
-      Field(key: const Key('bill-name'), label: 'Name', controller: _name),
+      Field(key: const Key('bill-name'), label: tr('Name'), controller: _name),
       Field(
         key: const Key('bill-amount'),
-        label: 'Amount',
+        label: tr('Amount'),
         controller: _amount,
         number: true,
       ),
-      const SectionLabel('Repeats'),
+      SectionLabel(tr('Repeats')),
       Choices<Frequency>(
-        options: [for (final f in Frequency.values) (f, f.label)],
+        options: [for (final f in Frequency.values) (f, tr(f.label))],
         value: _frequency,
         onChanged: (f) => setState(() => _frequency = f),
       ),
@@ -235,13 +235,13 @@ class _BillFormState extends State<BillForm> {
       Panel(
         children: [
           ItemRow(
-            title: 'Next due',
+            title: tr('Next due'),
             value: shortDay(dayOf(_due)),
             onTap: _pickDue,
           ),
         ],
       ),
-      SectionLabel(tr(_kind == TxnKind.income ? 'Into' : 'Paid from')),
+      SectionLabel(tr(_kind == TxnKind.income ? tr('Into') : tr('Paid from'))),
       Choices<String>(
         options: [for (final a in _accounts) (a.id, a.name)],
         value: _account,
