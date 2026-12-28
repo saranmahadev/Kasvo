@@ -6,6 +6,8 @@ import 'package:kasvo/data/database.dart';
 import 'package:kasvo/data/ledger.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_device.dart';
+
 /// Monday, 12 January 2026, as on the design boards.
 final testNow = DateTime(2026, 1, 12, 14, 30);
 
@@ -14,10 +16,11 @@ class Harness {
     var n = 0;
     db = AppDatabase(NativeDatabase.memory());
     ledger = Ledger(db, clock: () => this.now, newId: () => 'id${n++}');
-    deps = Deps(ledger: ledger);
+    deps = Deps(ledger: ledger, device: device);
   }
 
   DateTime now;
+  final device = FakeDevice();
   late final AppDatabase db;
   late final Ledger ledger;
   late final Deps deps;
