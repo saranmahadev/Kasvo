@@ -231,14 +231,45 @@ class Ledger extends ChangeNotifier {
       CategoriesCompanion(
         name: Value(name),
         icon: Value(icon),
-        // A zero limit removes it.
-        limitMinor: limit == null
-            ? const Value.absent()
-            : Value(limit.minor > 0 ? limit.minor : null),
         countsSafe: Value.absentIfNull(countsSafe),
       ),
     );
+    if (limit != null) await _setMonthlyBudget(id, limit);
     notifyListeners();
+  }
+
+  /// The category form's shortcut to a monthly budget; zero removes it.
+  Future<void> _setMonthlyBudget(String categoryId, Money limit) async {
+    final row =
+        await (db.select(db.budgets)
+              ..where(
+                (b) =>
+                    b.categoryId.equals(categoryId) &
+                    b.period.equals('month') &
+                    b.deletedAt.isNull(),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (row == null) {
+      if (limit.minor <= 0) return;
+      await db
+          .into(db.budgets)
+          .insert(
+            BudgetsCompanion.insert(
+              id: newId(),
+              amount: limit.minor,
+              period: 'month',
+              categoryId: Value(categoryId),
+              createdDay: today,
+            ),
+          );
+    } else {
+      await (db.update(db.budgets)..where((b) => b.id.equals(row.id))).write(
+        limit.minor > 0
+            ? BudgetsCompanion(amount: Value(limit.minor))
+            : BudgetsCompanion(deletedAt: Value(_nowMs)),
+      );
+    }
   }
 
   Future<void> removeCategory(String id, {required String moveTo}) async {

@@ -4,6 +4,7 @@ import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../daily/inbox_screen.dart';
 import '../daily/review_screen.dart';
+import '../data/budgets.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
 import '../data/plan.dart';
@@ -12,7 +13,9 @@ import '../design/widgets.dart';
 import '../settings/settings_screen.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
+import '../l10n/tr.dart';
 import '../money/bills_screen.dart';
+import '../money/budgets_screen.dart';
 import 'safe_screen.dart';
 
 class HomeData {
@@ -25,7 +28,10 @@ class HomeData {
     required this.recent,
     required this.sample,
     required this.pending,
+    required this.near,
   });
+
+  final List<BudgetView> near;
 
   final int pending;
 
@@ -58,6 +64,10 @@ class HomeData {
       recent: await ledger.txns(limit: 5),
       sample: await ledger.setting('sample') == 'yes',
       pending: (await ledger.inbox()).count,
+      near: [
+        for (final b in await ledger.budgets())
+          if (b.percent >= 80) b,
+      ],
     );
   }
 }
@@ -178,11 +188,15 @@ class HomeScreen extends StatelessWidget {
                         : 'Due ${shortDay(b.due)}',
                     trailing: FilledButton.tonal(
                       onPressed: () => quickPay(context, deps, b),
-                      child: const Text('Paid'),
+                      child: Text(doneWord(b.kind)),
                     ),
                   ),
               ],
             ),
+          ],
+          if (data.near.isNotEmpty) ...[
+            SectionLabel(tr('Budgets near the limit')),
+            for (final b in data.near) BudgetMeter(deps, b),
           ],
           const SizedBox(height: 12),
           Panel(

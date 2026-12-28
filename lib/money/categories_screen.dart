@@ -1,10 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
+import '../data/budgets.dart';
 import '../data/ledger.dart';
 import '../design/icons.dart';
 import '../design/widgets.dart';
 import '../domain/money.dart';
+import '../domain/period.dart';
+
+typedef Limits = Map<String, Money>;
+
+/// Each category's monthly budget.
+Future<Limits> monthlyLimits(Ledger ledger) async => {
+  for (final b in await ledger.budgets())
+    if (b.period == BudgetPeriod.month && b.categoryId != null)
+      b.categoryId!: b.amount,
+};
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key, required this.deps});
@@ -12,10 +23,11 @@ class CategoriesScreen extends StatelessWidget {
   final Deps deps;
 
   @override
-  Widget build(BuildContext context) => Watch<List<CategoryRow>>(
+  Widget build(BuildContext context) => Watch<(List<CategoryRow>, Limits)>(
     on: deps.ledger,
-    load: deps.ledger.categories,
-    builder: (context, categories) => SubPage(
+    load: () async =>
+        (await deps.ledger.categories(), await monthlyLimits(deps.ledger)),
+    builder: (context, data) => SubPage(
       title: 'Categories',
       footer: BigButton(
         'Add category',
@@ -24,14 +36,17 @@ class CategoriesScreen extends StatelessWidget {
       children: [
         Panel(
           children: [
-            for (final c in categories)
+            for (final c in data.$1)
               ItemRow(
                 title: c.name,
                 icon: categoryIcon(c.icon),
-                subtitle: c.limitMinor == null
+                subtitle: data.$2[c.id] == null
                     ? null
-                    : 'Limit ${deps.money(Money(c.limitMinor!))} a month',
-                onTap: () => push(context, CategoryForm(deps: deps, edit: c)),
+                    : 'Budget ${deps.money(data.$2[c.id]!)} a month',
+                onTap: () => push(
+                  context,
+                  CategoryForm(deps: deps, edit: c, limit: data.$2[c.id]),
+                ),
               ),
           ],
         ),
@@ -41,7 +56,9 @@ class CategoriesScreen extends StatelessWidget {
 }
 
 class CategoryForm extends StatefulWidget {
-  const CategoryForm({super.key, required this.deps, this.edit});
+  const CategoryForm({super.key, required this.deps, this.edit, this.limit});
+
+  final Money? limit;
 
   final Deps deps;
   final CategoryRow? edit;
@@ -54,9 +71,7 @@ class _CategoryFormState extends State<CategoryForm> {
   late final edit = widget.edit;
   late final _name = TextEditingController(text: edit?.name);
   late String _icon = edit?.icon ?? 'home';
-  late final _limit = TextEditingController(
-    text: edit?.limitMinor == null ? '' : Money(edit!.limitMinor!).plain,
-  );
+  late final _limit = TextEditingController(text: widget.limit?.plain ?? '');
   late bool _countsSafe = edit?.countsSafe ?? true;
 
   @override
@@ -104,7 +119,7 @@ class _CategoryFormState extends State<CategoryForm> {
     children: [
       Field(label: 'Name', controller: _name),
       Field(
-        label: 'Monthly limit (optional)',
+        label: 'Monthly budget (optional)',
         controller: _limit,
         number: true,
       ),

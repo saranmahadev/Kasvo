@@ -9,7 +9,9 @@ import '../entry/txn_form.dart';
 import 'account_detail.dart';
 import '../home/safe_screen.dart';
 import 'account_form.dart';
+import '../l10n/tr.dart';
 import 'bills_screen.dart';
+import 'budgets_screen.dart';
 import 'categories_screen.dart';
 
 class MoneyScreen extends StatelessWidget {
@@ -41,6 +43,21 @@ class MoneyScreen extends StatelessWidget {
             caption: 'Net balance',
             value: deps.money(net),
             note: 'All accounts, minus card dues',
+          ),
+          const SizedBox(height: 12),
+          Panel(
+            children: [
+              ItemRow(
+                title: tr('Budgets'),
+                icon: Icons.track_changes,
+                onTap: () => push(context, BudgetsScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Repeating'),
+                icon: Icons.event_repeat,
+                onTap: () => push(context, BillsScreen(deps: deps)),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           BigButton(
@@ -77,11 +94,6 @@ class MoneyScreen extends StatelessWidget {
           const SectionLabel('Organise'),
           Panel(
             children: [
-              ItemRow(
-                title: 'Recurring bills',
-                icon: Icons.event_repeat,
-                onTap: () => push(context, BillsScreen(deps: deps)),
-              ),
               ItemRow(
                 title: 'Payday and set-asides',
                 icon: Icons.savings_outlined,

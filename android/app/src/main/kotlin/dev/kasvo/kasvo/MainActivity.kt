@@ -101,6 +101,15 @@ class MainActivity : FlutterActivity() {
                             )
                         }
                     }
+                    "notify" -> {
+                        sendBroadcast(
+                            Intent(this, ReminderReceiver::class.java)
+                                .putExtra("id", call.argument<Int>("id") ?: 0)
+                                .putExtra("title", call.argument<String>("title"))
+                                .putExtra("body", call.argument<String>("body")),
+                        )
+                        result.success(null)
+                    }
                     "scheduleReminders" -> {
                         Reminders.replace(
                             this,

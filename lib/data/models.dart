@@ -79,6 +79,7 @@ class TxnDraft {
     this.title = '',
     this.note = '',
     this.at,
+    this.billId,
   }) : kind = TxnKind.income,
        categoryId = null,
        toAccountId = null,
@@ -86,8 +87,7 @@ class TxnDraft {
        myShare = null,
        paidBy = null,
        shares = const {},
-       refundOf = null,
-       billId = null;
+       refundOf = null;
 
   const TxnDraft.transfer(
     this.amount,
@@ -97,13 +97,13 @@ class TxnDraft {
     this.title = '',
     this.note = '',
     this.at,
+    this.billId,
   }) : kind = TxnKind.transfer,
        categoryId = null,
        myShare = null,
        paidBy = null,
        shares = const {},
-       refundOf = null,
-       billId = null;
+       refundOf = null;
 
   final TxnKind kind;
   final Money amount, fee;

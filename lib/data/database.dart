@@ -143,6 +143,33 @@ class Bills extends Table {
   TextColumn get categoryId => text().nullable()();
   IntColumn get deletedAt => integer().nullable()();
 
+  /// expense, income or transfer.
+  TextColumn get kind => text().withDefault(const Constant('expense'))();
+  TextColumn get toAccountId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('BudgetRow')
+class Budgets extends Table {
+  @override
+  String get tableName => 'budget';
+
+  TextColumn get id => text()();
+  IntColumn get amount => integer()();
+  TextColumn get period => text()();
+
+  /// Null means everything.
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get fromDay => text().nullable()();
+  TextColumn get toDay => text().nullable()();
+  BoolColumn get carry => boolean().withDefault(const Constant(false))();
+  BoolColumn get alerts => boolean().withDefault(const Constant(true))();
+  BoolColumn get onPayday => boolean().withDefault(const Constant(false))();
+  TextColumn get createdDay => text()();
+  IntColumn get deletedAt => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -172,13 +199,14 @@ class SetAsides extends Table {
     Settlements,
     Bills,
     SetAsides,
+    Budgets,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -209,6 +237,15 @@ class AppDatabase extends _$AppDatabase {
         if (from >= 2) await m.addColumn(txns, txns.billId);
       }
       if (from < 5 && from >= 2) await m.addColumn(txns, txns.worth);
+      if (from < 6) {
+        await m.createTable(budgets);
+        // Older databases got the whole bill table above.
+        if (from >= 4) {
+          await m.addColumn(bills, bills.kind);
+          await m.addColumn(bills, bills.toAccountId);
+        }
+        await limitsToBudgets();
+      }
     },
     onCreate: (m) async {
       await m.createAll();
@@ -216,6 +253,14 @@ class AppDatabase extends _$AppDatabase {
         'CREATE INDEX IF NOT EXISTS txn_day ON txn (local_day)',
       );
     },
+  );
+
+  /// Category limits from before budgets become monthly budgets.
+  Future<void> limitsToBudgets() => customStatement(
+    "INSERT OR IGNORE INTO budget (id, amount, period, category_id, carry, "
+    "alerts, on_payday, created_day) SELECT 'limit-' || id, limit_minor, "
+    "'month', id, 0, 1, 0, date('now', 'localtime') FROM category "
+    'WHERE limit_minor > 0 AND deleted_at IS NULL',
   );
 
   Future<void> putSetting(String key, String value) => into(settings)

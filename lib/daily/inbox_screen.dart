@@ -31,7 +31,7 @@ class InboxScreen extends StatelessWidget {
                   subtitle: 'Due ${shortDay(b.due)}',
                   trailing: FilledButton.tonal(
                     onPressed: () => quickPay(context, deps, b),
-                    child: const Text('Paid'),
+                    child: Text(doneWord(b.kind)),
                   ),
                 ),
             ],

@@ -1,6 +1,8 @@
 import '../domain/day.dart';
 import '../domain/money.dart';
+import '../domain/period.dart';
 import '../domain/reminders.dart';
+import 'budgets.dart';
 import 'ledger.dart';
 import 'plan.dart';
 
@@ -133,6 +135,11 @@ extension Insights on Ledger {
 
     final now = await byCategory(from, to);
     final then = await byCategory(before, beforeTo);
+    final limits = {
+      for (final b in await budgets())
+        if (b.period == BudgetPeriod.month && b.categoryId != null)
+          b.categoryId!: b.amount,
+    };
     final lines = [
       for (final c in await categories())
         if (now.containsKey(c.id) || then.containsKey(c.id))
@@ -141,7 +148,7 @@ extension Insights on Ledger {
             c.icon,
             now[c.id] ?? Money.zero,
             then[c.id] ?? Money.zero,
-            c.limitMinor == null ? null : Money(c.limitMinor!),
+            limits[c.id],
           ),
     ]..sort((a, b) => b.spent.compareTo(a.spent));
     return Review(await spent(from, to), await spent(before, beforeTo), lines, [
@@ -167,7 +174,8 @@ extension Insights on Ledger {
       loggedToday: logged,
       billDays: [
         if (billsOn)
-          for (final b in await bills()) parseDay(b.due),
+          for (final b in await bills())
+            if (b.kind == TxnKind.expense) parseDay(b.due),
       ],
     );
   }

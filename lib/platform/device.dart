@@ -21,6 +21,9 @@ abstract class Device {
   /// The chosen file's content, or null if they cancel.
   Future<Uint8List?> openFile();
 
+  /// Shows a notification now.
+  Future<void> notify(int id, String title, String body);
+
   /// Asks for permission to notify; true if allowed.
   Future<bool> requestNotifications();
 
@@ -62,6 +65,10 @@ class AndroidDevice implements Device {
 
   @override
   Future<Uint8List?> openFile() => _channel.invokeMethod<Uint8List>('openFile');
+
+  @override
+  Future<void> notify(int id, String title, String body) =>
+      _channel.invokeMethod('notify', {'id': id, 'title': title, 'body': body});
 
   @override
   Future<bool> requestNotifications() async =>

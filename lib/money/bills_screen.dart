@@ -7,8 +7,16 @@ import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
 import '../domain/schedule.dart';
+import '../l10n/tr.dart';
 
-/// Marks a bill paid from its account, with Undo.
+/// The word for marking one of these done.
+String doneWord(TxnKind kind) => tr(switch (kind) {
+  TxnKind.income => 'Received',
+  TxnKind.transfer => 'Moved',
+  _ => 'Paid',
+});
+
+/// Marks one done on its account, with Undo.
 Future<void> quickPay(BuildContext context, Deps deps, BillView bill) async {
   final messenger = ScaffoldMessenger.of(context);
   final account =
@@ -19,7 +27,7 @@ Future<void> quickPay(BuildContext context, Deps deps, BillView bill) async {
   final payment = await deps.ledger.payBill(bill.id, accountId: account);
   say(
     messenger,
-    '${bill.name} paid',
+    '${bill.name} · ${doneWord(bill.kind)}',
     undo: () => deps.ledger.undoPayment(payment),
   );
 }
@@ -34,29 +42,37 @@ class BillsScreen extends StatelessWidget {
     on: deps.ledger,
     load: deps.ledger.bills,
     builder: (context, bills) => SubPage(
-      title: 'Recurring bills',
+      title: tr('Repeating'),
       footer: BigButton(
-        'Add bill',
+        tr('Add repeating'),
         key: const Key('add-bill'),
         onPressed: () => push(context, BillForm(deps: deps)),
       ),
       children: [
         if (bills.isEmpty)
-          const Text('Add rent, subscriptions and loan payments here.')
+          Text(tr('Add rent, subscriptions, salary and savings here.'))
         else
-          Panel(
-            children: [
-              for (final b in bills)
-                ItemRow(
-                  title: b.name,
-                  subtitle:
-                      '${b.frequency.label}, due ${shortDay(b.due)}'
-                      '${b.due.compareTo(deps.ledger.today) < 0 ? ' (overdue)' : ''}',
-                  value: deps.money(b.amount),
-                  onTap: () => push(context, BillForm(deps: deps, edit: b)),
-                ),
+          for (final (kind, heading) in [
+            (TxnKind.income, 'Income'),
+            (TxnKind.expense, 'Bills'),
+            (TxnKind.transfer, 'Transfers'),
+          ])
+            if (bills.any((b) => b.kind == kind)) ...[
+              SectionLabel(tr(heading)),
+              Panel(
+                children: [
+                  for (final b in bills.where((b) => b.kind == kind))
+                    ItemRow(
+                      title: b.name,
+                      subtitle:
+                          '${tr(b.frequency.label)} · ${shortDay(b.due)}'
+                          '${b.due.compareTo(deps.ledger.today) < 0 ? ' · ${tr('Overdue')}' : ''}',
+                      value: deps.money(b.amount),
+                      onTap: () => push(context, BillForm(deps: deps, edit: b)),
+                    ),
+                ],
+              ),
             ],
-          ),
       ],
     ),
   );
@@ -82,6 +98,8 @@ class _BillFormState extends State<BillForm> {
       : parseDay(edit!.due);
   late String? _account = edit?.accountId;
   late String? _category = edit?.categoryId;
+  late TxnKind _kind = edit?.kind ?? TxnKind.expense;
+  late String? _to = edit?.toAccountId;
   List<AccountView> _accounts = [];
   List<CategoryRow> _categories = [];
 
@@ -100,6 +118,7 @@ class _BillFormState extends State<BillForm> {
       _categories = categories;
       _account ??= accounts.firstOrNull?.id;
       _category ??= categories.where((c) => c.icon == 'bills').firstOrNull?.id;
+      _to ??= accounts.where((a) => a.id != _account).firstOrNull?.id;
     });
   }
 
@@ -126,6 +145,10 @@ class _BillFormState extends State<BillForm> {
       say(messenger, 'Enter a name and an amount');
       return null;
     }
+    if (_kind == TxnKind.transfer && (_to == null || _to == _account)) {
+      say(messenger, tr('Choose two different accounts'));
+      return null;
+    }
     return amount;
   }
 
@@ -142,7 +165,9 @@ class _BillFormState extends State<BillForm> {
         frequency: _frequency,
         due: _due,
         accountId: _account,
-        categoryId: _category,
+        categoryId: _kind == TxnKind.expense ? _category : null,
+        kind: _kind,
+        toAccountId: _kind == TxnKind.transfer ? _to : null,
       );
     } else {
       await ledger.updateBill(
@@ -152,7 +177,9 @@ class _BillFormState extends State<BillForm> {
         frequency: _frequency,
         due: _due,
         accountId: _account,
-        categoryId: _category,
+        categoryId: _kind == TxnKind.expense ? _category : null,
+        kind: _kind,
+        toAccountId: _kind == TxnKind.transfer ? _to : null,
       );
     }
   }
@@ -170,14 +197,27 @@ class _BillFormState extends State<BillForm> {
       amount: amount,
       remember: true,
     );
-    say(messenger, 'Paid', undo: () => ledger.undoPayment(payment));
+    say(
+      messenger,
+      doneWord(edit!.kind),
+      undo: () => ledger.undoPayment(payment),
+    );
   }
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: edit == null ? 'New bill' : 'Edit bill',
+    title: tr(edit == null ? 'New repeating' : 'Edit repeating'),
     footer: BigButton('Save', key: const Key('save'), onPressed: _save),
     children: [
+      Choices<TxnKind>(
+        options: [
+          (TxnKind.expense, tr('Bill')),
+          (TxnKind.income, tr('Income')),
+          (TxnKind.transfer, tr('Transfer')),
+        ],
+        value: _kind,
+        onChanged: (k) => setState(() => _kind = k),
+      ),
       Field(key: const Key('bill-name'), label: 'Name', controller: _name),
       Field(
         key: const Key('bill-amount'),
@@ -201,24 +241,38 @@ class _BillFormState extends State<BillForm> {
           ),
         ],
       ),
-      const SectionLabel('Paid from'),
+      SectionLabel(tr(_kind == TxnKind.income ? 'Into' : 'Paid from')),
       Choices<String>(
         options: [for (final a in _accounts) (a.id, a.name)],
         value: _account,
         onChanged: (a) => setState(() => _account = a),
       ),
-      const SectionLabel('Category'),
-      Choices<String>(
-        options: [for (final c in _categories) (c.id, c.name)],
-        value: _category,
-        onChanged: (c) => setState(() => _category = c),
-      ),
+      if (_kind == TxnKind.expense) ...[
+        SectionLabel(tr('Category')),
+        Choices<String>(
+          options: [for (final c in _categories) (c.id, c.name)],
+          value: _category,
+          onChanged: (c) => setState(() => _category = c),
+        ),
+      ],
+      if (_kind == TxnKind.transfer) ...[
+        SectionLabel(tr('To')),
+        Choices<String>(
+          options: [for (final a in _accounts) (a.id, '→ ${a.name}')],
+          value: _to,
+          onChanged: (a) => setState(() => _to = a),
+        ),
+      ],
       if (edit != null) ...[
         const SizedBox(height: 16),
-        BigButton('Pay this amount now', quiet: true, onPressed: _payThis),
+        BigButton(
+          tr('Record this amount now'),
+          quiet: true,
+          onPressed: _payThis,
+        ),
         const SizedBox(height: 8),
         BigButton(
-          'Stop this bill',
+          tr('Stop repeating'),
           quiet: true,
           onPressed: () async {
             Navigator.of(context).pop();

@@ -69,7 +69,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           subtitle: [
                             'Before ${deps.money(c.before)}',
                             if (c.limit != null)
-                              'limit ${deps.money(c.limit!)}',
+                              'budget ${deps.money(c.limit!)}',
                           ].join(' · '),
                           value: deps.money(c.spent),
                         ),

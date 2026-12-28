@@ -17,3 +17,7 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 
 ## Settings keys
 `currency`, `theme`, `payday.cycle`, `payday.anchor`, `setup.step`, `setup.done`, `sample`, `secure.screen`, `hide.amounts`, `remind.checkin`, `remind.bills`, `remind.backup`, `backup.last`, `checked.<account id>`, and `lock.*` (never backed up).
+
+## Schema 6
+- `budget`: amount, period, category (null is everything), custom dates, carry, alerts, payday start, created day.
+- `bill` gains `kind` and `to_account_id`.

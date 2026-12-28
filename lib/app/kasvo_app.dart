@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/budgets.dart';
 import '../data/insights.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
@@ -33,9 +34,17 @@ class _KasvoAppState extends State<KasvoApp> {
     _remind();
   }
 
-  Future<void> _remind() async {
+  Future<void> _working = Future.value();
+
+  /// One at a time, so no alert is told twice.
+  void _remind() => _working = _working.then((_) => _tell());
+
+  Future<void> _tell() async {
     try {
       await deps.device.scheduleReminders(await deps.ledger.reminders());
+      for (final a in await deps.ledger.takeBudgetAlerts()) {
+        await deps.device.notify(a.id, a.title, a.body);
+      }
     } on Exception catch (_) {
       // A reminder that cannot be set must not stop the app.
     }

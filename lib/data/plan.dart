@@ -17,8 +17,12 @@ class BillView {
     required this.dayOfMonth,
     this.accountId,
     this.categoryId,
+    this.kind = TxnKind.expense,
+    this.toAccountId,
   });
 
+  final TxnKind kind;
+  final String? toAccountId;
   final String id, name, due;
   final Money amount;
   final Frequency frequency;
@@ -75,6 +79,8 @@ extension Planning on Ledger {
     required DateTime due,
     String? accountId,
     String? categoryId,
+    TxnKind kind = TxnKind.expense,
+    String? toAccountId,
   }) async {
     if (amount.minor <= 0) throw ArgumentError.value(amount, 'amount');
     final id = newId();
@@ -90,6 +96,8 @@ extension Planning on Ledger {
             dayOfMonth: due.day,
             accountId: Value(accountId),
             categoryId: Value(categoryId),
+            kind: Value(kind.name),
+            toAccountId: Value(toAccountId),
           ),
         );
     await changed();
@@ -109,6 +117,8 @@ extension Planning on Ledger {
     required DateTime due,
     String? accountId,
     String? categoryId,
+    TxnKind kind = TxnKind.expense,
+    String? toAccountId,
   }) => _writeBill(
     id,
     BillsCompanion(
@@ -119,6 +129,8 @@ extension Planning on Ledger {
       dayOfMonth: Value(due.day),
       accountId: Value(accountId),
       categoryId: Value(categoryId),
+      kind: Value(kind.name),
+      toAccountId: Value(toAccountId),
     ),
   );
 
@@ -144,6 +156,8 @@ extension Planning on Ledger {
           dayOfMonth: r.dayOfMonth,
           accountId: r.accountId,
           categoryId: r.categoryId,
+          kind: TxnKind.values.byName(r.kind),
+          toAccountId: r.toAccountId,
         ),
     ];
   }
@@ -158,15 +172,28 @@ extension Planning on Ledger {
   }) async {
     final bill = (await bills()).firstWhere((b) => b.id == id);
     final paid = amount ?? bill.amount;
-    final txnId = await addTxn(
-      TxnDraft.expense(
+    final txnId = await addTxn(switch (bill.kind) {
+      TxnKind.income => TxnDraft.income(
+        paid,
+        accountId,
+        title: bill.name,
+        billId: id,
+      ),
+      TxnKind.transfer => TxnDraft.transfer(
+        paid,
+        accountId,
+        bill.toAccountId,
+        title: bill.name,
+        billId: id,
+      ),
+      _ => TxnDraft.expense(
         paid,
         accountId,
         title: bill.name,
         categoryId: bill.categoryId,
         billId: id,
       ),
-    );
+    });
     await _writeBill(
       id,
       BillsCompanion(
@@ -236,7 +263,8 @@ extension Planning on Ledger {
     final end = dayOf(next);
 
     var spendable = 0, cardDue = 0;
-    for (final a in await accounts()) {
+    final all = await accounts();
+    for (final a in all) {
       if (a.type == AccountType.card) {
         if (a.balance.isNegative) cardDue -= a.balance.minor;
       } else if (a.spendable) {
@@ -244,7 +272,21 @@ extension Planning on Ledger {
       }
     }
     var due = 0;
+
+    /// Spendable money leaving for somewhere that is not. A card payment is
+    /// left out, as the card's due is already held back.
+    bool setsAside(BillView b) {
+      final from = all.where((a) => a.id == b.accountId).firstOrNull;
+      final to = all.where((a) => a.id == b.toAccountId).firstOrNull;
+      return (from?.spendable ?? false) &&
+          to != null &&
+          !to.spendable &&
+          to.type != AccountType.card;
+    }
+
     for (final b in await bills()) {
+      if (b.kind == TxnKind.income) continue;
+      if (b.kind == TxnKind.transfer && !setsAside(b)) continue;
       var date = parseDay(b.due);
       // Bounded, so a very old overdue bill cannot loop for long.
       for (var i = 0; i < 60 && dayOf(date).compareTo(end) < 0; i++) {
