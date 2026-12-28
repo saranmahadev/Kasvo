@@ -18,6 +18,7 @@ import 'categories_screen.dart';
 import 'goals_screen.dart';
 import 'worth_screen.dart';
 import 'loans_screen.dart';
+import '../data/database.dart';
 
 class MoneyScreen extends StatelessWidget {
   const MoneyScreen({super.key, required this.deps});
@@ -134,6 +135,32 @@ class MoneyScreen extends StatelessWidget {
             tr('Add account'),
             key: const Key('add-account'),
             onPressed: () => push(context, AccountForm(deps: deps)),
+          ),
+          Watch<List<AccountRow>>(
+            on: deps.ledger,
+            load: deps.ledger.hiddenAccounts,
+            builder: (context, hidden) => hidden.isEmpty
+                ? const SizedBox()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionLabel(tr('Hidden accounts')),
+                      Panel(
+                        children: [
+                          for (final a in hidden)
+                            ItemRow(
+                              title: a.name,
+                              trailing: TextButton(
+                                key: Key('restore-${a.name}'),
+                                onPressed: () =>
+                                    deps.ledger.unhideAccount(a.id),
+                                child: Text(tr('Restore')),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
           ),
           SectionLabel(tr('Organise')),
           Panel(

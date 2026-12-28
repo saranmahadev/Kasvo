@@ -127,7 +127,23 @@ class SettingsScreen extends StatelessWidget {
               ('GBP', 'GBP'),
             ],
             value: currency,
-            onChanged: deps.setCurrency,
+            onChanged: (code) async {
+              if (code == deps.currency) return;
+              final used = (await deps.ledger.accounts(loans: true)).isNotEmpty;
+              if (used) {
+                if (!context.mounted) return;
+                final yes = await confirm(
+                  context,
+                  title: tr('Change the currency?'),
+                  body: tr(
+                    'Your amounts are not converted. Only the symbol shown beside them changes.',
+                  ),
+                  action: tr('Change'),
+                );
+                if (!yes) return;
+              }
+              await deps.setCurrency(code);
+            },
           ),
         ],
       ),

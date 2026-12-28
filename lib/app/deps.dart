@@ -174,7 +174,15 @@ class Deps {
     for (final b in await books()) {
       await removeBook(b.id);
     }
+    // How the app looks and sounds is not a record of money.
+    final kept = {
+      for (final key in ['language', 'theme', 'cue.sound', 'cue.haptic'])
+        key: await ledger.setting(key),
+    };
     await ledger.eraseAll();
+    for (final MapEntry(:key, :value) in kept.entries) {
+      if (value != null) await ledger.setSetting(key, value);
+    }
     await ledger.setSetting('setup.step', 'start');
     await load();
     await device.setSecure(false);

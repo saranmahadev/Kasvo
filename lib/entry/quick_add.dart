@@ -91,7 +91,7 @@ class _QuickAddState extends State<QuickAdd> {
   void _use(Usual u) => setState(() {
     _keys = u.amount.plain;
     _title.text = u.title;
-    _account = u.accountId;
+    if (_accounts.any((a) => a.id == u.accountId)) _account = u.accountId;
     _category = u.categoryId;
     _pickedCategory = true;
   });
@@ -99,7 +99,7 @@ class _QuickAddState extends State<QuickAdd> {
   void _useTemplate(TemplateRow x) => setState(() {
     _keys = Money(x.amount).plain;
     _title.text = x.name;
-    _account = x.accountId;
+    if (_accounts.any((a) => a.id == x.accountId)) _account = x.accountId;
     _category = x.categoryId;
     _pickedCategory = true;
     _details = Details(

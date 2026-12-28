@@ -98,6 +98,9 @@ class _TxnFormState extends State<TxnForm> {
     if (amount.minor < others || amount.minor < mine) {
       return tr('Less than the split. Change the split first.');
     }
+    if (edit != null && amount.minor < edit!.refunded.minor) {
+      return tr('Less than the refund. Delete the refund first.');
+    }
     if (_kind == TxnKind.transfer && (_to == null || _to == _account)) {
       return tr('Choose two different accounts');
     }
@@ -127,6 +130,10 @@ class _TxnFormState extends State<TxnForm> {
       title: _title.text,
       note: _note.text,
       at: _at,
+      // The price in another currency still holds while the amount does.
+      orig: edit != null && edit!.amount == Money.tryParse(_amount.text)
+          ? edit!.orig
+          : null,
     );
     final ledger = widget.deps.ledger;
     Navigator.of(context).pop();

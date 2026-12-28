@@ -384,6 +384,55 @@ class Figure extends StatelessWidget {
 Future<T?> push<T>(BuildContext context, Widget screen) =>
     Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => screen));
 
+/// Asks before something that cannot easily be taken back.
+Future<bool> confirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String action,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr('Keep')),
+          ),
+          TextButton(
+            key: const Key('confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+final _running = <String>{};
+final _ran = <String, DateTime>{};
+
+/// Runs [action] once for a double tap: a second call for [key] while it runs,
+/// or just after, does nothing.
+Future<void> once(String key, Future<void> Function() action) async {
+  final last = _ran[key];
+  if (_running.contains(key) ||
+      (last != null &&
+          DateTime.now().difference(last) <
+              const Duration(milliseconds: 600))) {
+    return;
+  }
+  _running.add(key);
+  try {
+    await action();
+  } finally {
+    _running.remove(key);
+    _ran[key] = DateTime.now();
+  }
+}
+
 /// A short message with an optional Undo.
 void say(
   ScaffoldMessengerState messenger,

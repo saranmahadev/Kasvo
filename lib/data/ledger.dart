@@ -120,6 +120,16 @@ class Ledger extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> unhideAccount(String id) async {
+    await (db.update(db.accounts)..where((a) => a.id.equals(id))).write(
+      const AccountsCompanion(deletedAt: Value(null)),
+    );
+    notifyListeners();
+  }
+
+  Future<List<AccountRow>> hiddenAccounts() =>
+      (db.select(db.accounts)..where((a) => a.deletedAt.isNotNull())).get();
+
   /// Loans are left out unless asked for: nothing is paid from one. [asOf]
   /// counts only what happened up to that day.
   Future<List<AccountView>> accounts({
@@ -313,6 +323,11 @@ class Ledger extends ChangeNotifier {
       await (db.update(db.txns)..where((t) => t.categoryId.equals(id))).write(
         TxnsCompanion(categoryId: Value(moveTo)),
       );
+      await (db.update(db.bills)..where((b) => b.categoryId.equals(id))).write(
+        BillsCompanion(categoryId: Value(moveTo)),
+      );
+      await (db.update(db.templates)..where((t) => t.categoryId.equals(id)))
+          .write(TemplatesCompanion(categoryId: Value(moveTo)));
       await (db.update(db.categories)..where((c) => c.id.equals(id))).write(
         CategoriesCompanion(deletedAt: Value(_nowMs)),
       );
@@ -553,9 +568,22 @@ class Ledger extends ChangeNotifier {
   Future<void> deleteTxn(String id) => _setDeleted(id, _nowMs);
   Future<void> restoreTxn(String id) => _setDeleted(id, null);
 
+  /// Refunds go and come back with their expense, but one deleted on its own
+  /// stays deleted.
   Future<void> _setDeleted(String id, int? at) async {
-    await (db.update(db.txns)
-          ..where((t) => t.id.equals(id) | t.refundOf.equals(id)))
+    final row = await (db.select(
+      db.txns,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null) return;
+    final was = row.deletedAt;
+    await (db.update(db.txns)..where(
+          (t) =>
+              t.id.equals(id) |
+              (t.refundOf.equals(id) &
+                  (at != null || was == null
+                      ? t.deletedAt.isNull()
+                      : t.deletedAt.equals(was))),
+        ))
         .write(TxnsCompanion(deletedAt: Value(at)));
     notifyListeners();
   }
@@ -754,6 +782,24 @@ class Ledger extends ChangeNotifier {
         .insert(PeopleCompanion.insert(id: id, name: name, createdAt: _nowMs));
     notifyListeners();
     return id;
+  }
+
+  Future<void> renamePerson(String id, String name) async {
+    if (name.trim().isEmpty) throw ArgumentError.value(name, 'name');
+    await (db.update(db.people)..where((p) => p.id.equals(id))).write(
+      PeopleCompanion(name: Value(name.trim())),
+    );
+    notifyListeners();
+  }
+
+  /// Only someone settled up can be removed, so no money goes missing.
+  Future<void> removePerson(String id) async {
+    final person = (await people()).firstWhere((p) => p.id == id);
+    if (person.balance.minor != 0) throw StateError('not settled');
+    await (db.update(db.people)..where((p) => p.id.equals(id))).write(
+      PeopleCompanion(deletedAt: Value(_nowMs)),
+    );
+    notifyListeners();
   }
 
   Future<List<PersonView>> people({String? asOf}) async {

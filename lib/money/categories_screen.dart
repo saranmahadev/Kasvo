@@ -140,6 +140,14 @@ class _CategoryFormState extends State<CategoryForm> {
     final other = (await ledger.categories()).firstWhere(
       (c) => c.icon == Ledger.otherIcon,
     );
+    if (!mounted) return;
+    final yes = await confirm(
+      context,
+      title: tr('Remove this category?'),
+      body: trf('Its records and bills move to {name}.', {'name': other.name}),
+      action: tr('Remove'),
+    );
+    if (!yes) return;
     navigator.pop();
     await ledger.removeCategory(edit!.id, moveTo: other.id);
     cues.play(Cue.weighty);

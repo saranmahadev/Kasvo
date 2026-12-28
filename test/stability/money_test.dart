@@ -23,19 +23,18 @@ Future<(Harness, String)> set(
   return (h, bank);
 }
 
-Future<int> balance(Harness h, String id) async => (await h.ledger.accounts())
-    .firstWhere((a) => a.id == id)
-    .balance
-    .minor;
+Future<int> balance(Harness h, String id) async =>
+    (await h.ledger.accounts()).firstWhere((a) => a.id == id).balance.minor;
 
 Future<void> openAccount(WidgetTester t) async {
   await tapAndSettle(t, find.byKey(const Key('tab-money')));
+  final row = find.widgetWithText(ListTile, 'Bank').first;
   await t.scrollUntilVisible(
-    find.text('Bank'),
+    row,
     200,
     scrollable: find.byType(Scrollable).last,
   );
-  await tapAndSettle(t, find.text('Bank').last);
+  await tapAndSettle(t, row);
 }
 
 void main() {

@@ -126,11 +126,15 @@ extension Loans on Ledger {
     await changed();
   }
 
-  Future<String> _from(LoanView loan, String? given) async =>
-      given ??
-      loan.payFrom ??
-      await lastAccountId() ??
-      (await accounts()).first.id;
+  Future<String> _from(LoanView loan, String? given) async {
+    final open = [for (final a in await accounts()) a.id];
+    return given ??
+        [
+          loan.payFrom,
+          await lastAccountId(),
+        ].whereType<String>().where(open.contains).firstOrNull ??
+        open.first;
+  }
 
   /// The next instalment: principal to the loan, interest as its fee.
   Future<LoanPayment> payLoan(String id, {String? accountId}) async {

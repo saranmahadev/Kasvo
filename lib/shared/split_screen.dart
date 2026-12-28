@@ -110,10 +110,9 @@ class _SplitScreenState extends State<SplitScreen> {
     if (payer != null) {
       final mine = switch (_mode) {
         _Mode.amounts => Money.tryParse(_input('').text),
-        _ => splitEqually(
-          total,
-          {...others, payer}.length + (_includeMe ? 1 : 0),
-        ).last,
+        // Not part of it: nothing of this is yours.
+        _ when !_includeMe => Money.zero,
+        _ => splitEqually(total, {...others, payer}.length + 1).last,
       };
       if (mine == null || mine.minor > total.minor) return null;
       return SplitResult(paidBy: payer, myShare: mine);

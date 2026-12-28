@@ -122,20 +122,24 @@ extension Planning on Ledger {
     String? categoryId,
     TxnKind kind = TxnKind.expense,
     String? toAccountId,
-  }) => _writeBill(
-    id,
-    BillsCompanion(
-      name: Value(name),
-      amount: Value(amount.minor),
-      frequency: Value(frequency.name),
-      nextDue: Value(dayOf(due)),
-      dayOfMonth: Value(due.day),
-      accountId: Value(accountId),
-      categoryId: Value(categoryId),
-      kind: Value(kind.name),
-      toAccountId: Value(toAccountId),
-    ),
-  );
+  }) async {
+    final old = (await bills()).firstWhere((b) => b.id == id);
+    await _writeBill(
+      id,
+      BillsCompanion(
+        name: Value(name),
+        amount: Value(amount.minor),
+        frequency: Value(frequency.name),
+        nextDue: Value(dayOf(due)),
+        // An unchanged date keeps its day: 31 does not drift to 28.
+        dayOfMonth: Value(old.due == dayOf(due) ? old.dayOfMonth : due.day),
+        accountId: Value(accountId),
+        categoryId: Value(categoryId),
+        kind: Value(kind.name),
+        toAccountId: Value(toAccountId),
+      ),
+    );
+  }
 
   Future<void> removeBill(String id) => _writeBill(
     id,

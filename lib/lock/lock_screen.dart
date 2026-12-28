@@ -20,7 +20,7 @@ class LockScreen extends StatefulWidget {
 
 class _LockScreenState extends State<LockScreen> {
   String? _message;
-  bool _biometric = false, _forgot = false;
+  bool _biometric = false, _forgot = false, _sure = false;
 
   @override
   void initState() {
@@ -71,10 +71,23 @@ class _LockScreenState extends State<LockScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (_sure)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            tr(
+                              'All accounts, expenses and settings are removed from this phone. Only a backup can bring them back.',
+                            ),
+                          ),
+                        ),
                       BigButton(
-                        tr('Erase everything'),
+                        _sure ? tr('Yes, erase') : tr('Erase everything'),
+                        key: _sure ? const Key('confirm') : null,
                         quiet: true,
                         onPressed: () async {
+                          // The lock screen sits above the navigator, so it
+                          // asks here instead of in a dialog.
+                          if (!_sure) return setState(() => _sure = true);
                           cues.play(Cue.weighty);
                           await widget.deps.erase();
                           widget.onUnlocked();
@@ -83,7 +96,8 @@ class _LockScreenState extends State<LockScreen> {
                       const SizedBox(height: 8),
                       BigButton(
                         tr('Back'),
-                        onPressed: () => setState(() => _forgot = false),
+                        onPressed: () =>
+                            setState(() => _forgot = _sure = false),
                       ),
                     ],
                   )

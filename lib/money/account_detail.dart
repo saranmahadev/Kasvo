@@ -44,11 +44,28 @@ class AccountDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(
+            key: const Key('hide-account'),
             tooltip: tr('Hide account'),
             onPressed: () async {
-              Navigator.of(context).pop();
+              final navigator = Navigator.of(context);
+              final messenger = ScaffoldMessenger.of(context);
+              final yes = await confirm(
+                context,
+                title: tr('Hide this account?'),
+                body: tr(
+                  'It leaves your lists and totals. Its records stay, and you can restore it from the Money tab.',
+                ),
+                action: tr('Hide'),
+              );
+              if (!yes) return;
+              navigator.pop();
               await deps.ledger.hideAccount(id);
               cues.play(Cue.weighty);
+              say(
+                messenger,
+                tr('Account hidden'),
+                undo: () => deps.ledger.unhideAccount(id),
+              );
             },
             icon: const Icon(Icons.visibility_off_outlined),
           ),

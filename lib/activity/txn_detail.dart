@@ -35,15 +35,17 @@ class TxnDetailScreen extends StatelessWidget {
     say(messenger, tr('Deleted'), undo: () => deps.ledger.restoreTxn(id));
   }
 
-  Future<void> _repeat(BuildContext context, TxnView t) async {
+  Future<void> _repeat(BuildContext context, TxnView t) {
     final messenger = ScaffoldMessenger.of(context);
-    final copy = await deps.ledger.addTxn(t.toDraft());
-    cues.play(Cue.saved);
-    say(
-      messenger,
-      tr('Added again for today'),
-      undo: () => deps.ledger.deleteTxn(copy),
-    );
+    return once('repeat.${t.id}', () async {
+      final copy = await deps.ledger.addTxn(t.toDraft());
+      cues.play(Cue.saved);
+      say(
+        messenger,
+        tr('Added again for today'),
+        undo: () => deps.ledger.deleteTxn(copy),
+      );
+    });
   }
 
   Future<void> _split(BuildContext context, TxnView t) async {

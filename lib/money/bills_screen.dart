@@ -19,20 +19,27 @@ String doneWord(TxnKind kind) => tr(switch (kind) {
 });
 
 /// Marks one done on its account, with Undo.
-Future<void> quickPay(BuildContext context, Deps deps, BillView bill) async {
+Future<void> quickPay(BuildContext context, Deps deps, BillView bill) {
   final messenger = ScaffoldMessenger.of(context);
-  final account =
-      bill.accountId ??
-      await deps.ledger.lastAccountId() ??
-      (await deps.ledger.accounts(homeOnly: true)).firstOrNull?.id;
-  if (account == null) return refuse(messenger, tr('Add an account first'));
-  final payment = await deps.ledger.payBill(bill.id, accountId: account);
-  cues.play(bill.kind == TxnKind.expense ? Cue.cleared : Cue.saved);
-  say(
-    messenger,
-    '${bill.name} · ${doneWord(bill.kind)}',
-    undo: () => deps.ledger.undoPayment(payment),
-  );
+  return once('pay.${bill.id}', () async {
+    final open = [for (final a in await deps.ledger.accounts()) a.id];
+    final home = await deps.ledger.accounts(homeOnly: true);
+    // A hidden account is never paid from.
+    final account =
+        [
+          bill.accountId,
+          await deps.ledger.lastAccountId(),
+        ].where(open.contains).firstOrNull ??
+        home.firstOrNull?.id;
+    if (account == null) return refuse(messenger, tr('Add an account first'));
+    final payment = await deps.ledger.payBill(bill.id, accountId: account);
+    cues.play(bill.kind == TxnKind.expense ? Cue.cleared : Cue.saved);
+    say(
+      messenger,
+      '${bill.name} · ${doneWord(bill.kind)}',
+      undo: () => deps.ledger.undoPayment(payment),
+    );
+  });
 }
 
 class BillsScreen extends StatelessWidget {

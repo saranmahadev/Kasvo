@@ -69,6 +69,34 @@ class PersonScreen extends StatelessWidget {
     await deps.ledger.settlementsWith(id),
   );
 
+  Future<void> _rename(BuildContext context, PersonView person) async {
+    var name = person.name;
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Rename')),
+        content: TextFormField(
+          initialValue: name,
+          autofocus: true,
+          onChanged: (v) => name = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr('Keep')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(tr('Save')),
+          ),
+        ],
+      ),
+    );
+    if (save != true || name.trim().isEmpty) return;
+    await deps.ledger.renamePerson(person.id, name);
+    cues.play(Cue.saved);
+  }
+
   @override
   Widget build(
     BuildContext context,
@@ -115,6 +143,30 @@ class PersonScreen extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: 8),
+          TextButton(
+            key: const Key('rename-person'),
+            onPressed: () => _rename(context, person),
+            child: Text(tr('Rename')),
+          ),
+          if (person.balance.minor == 0)
+            TextButton(
+              key: const Key('remove-person'),
+              onPressed: () async {
+                final navigator = Navigator.of(context);
+                final yes = await confirm(
+                  context,
+                  title: trf('Remove {name}?', {'name': person.name}),
+                  body: tr('Past records stay as they are.'),
+                  action: tr('Remove'),
+                );
+                if (!yes) return;
+                navigator.pop();
+                await deps.ledger.removePerson(person.id);
+                cues.play(Cue.weighty);
+              },
+              child: Text(tr('Remove')),
+            ),
           if (settlements.isNotEmpty) ...[
             SectionLabel(tr('Payments')),
             Panel(

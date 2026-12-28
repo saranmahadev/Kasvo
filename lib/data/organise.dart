@@ -105,10 +105,11 @@ extension Organising on Ledger {
 
   Future<String> useTemplate(String id) async {
     final t = (await templates()).firstWhere((t) => t.id == id);
+    final open = [for (final a in await accounts()) a.id];
     return addTxn(
       TxnDraft.expense(
         Money(t.amount),
-        t.accountId,
+        open.contains(t.accountId) ? t.accountId : open.first,
         title: t.name,
         categoryId: t.categoryId,
         place: t.place,

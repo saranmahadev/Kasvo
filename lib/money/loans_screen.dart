@@ -20,15 +20,17 @@ Future<void> _paid(Deps deps, String id, Cue otherwise) async {
   await cues.rewardOnce(deps.ledger, 'loan.$id', otherwise: otherwise);
 }
 
-Future<void> _pay(BuildContext context, Deps deps, LoanView loan) async {
+Future<void> _pay(BuildContext context, Deps deps, LoanView loan) {
   final messenger = ScaffoldMessenger.of(context);
-  final done = await deps.ledger.payLoan(loan.id);
-  await _paid(deps, loan.id, Cue.cleared);
-  say(
-    messenger,
-    '${loan.name} · ${tr('Paid')}',
-    undo: () => deps.ledger.undoLoanPayment(done),
-  );
+  return once('loan.${loan.id}', () async {
+    final done = await deps.ledger.payLoan(loan.id);
+    await _paid(deps, loan.id, Cue.cleared);
+    say(
+      messenger,
+      '${loan.name} · ${tr('Paid')}',
+      undo: () => deps.ledger.undoLoanPayment(done),
+    );
+  });
 }
 
 /// An instalment due soon, with its Paid button.

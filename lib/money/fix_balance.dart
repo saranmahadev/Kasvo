@@ -7,6 +7,7 @@ import '../app/deps.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
+import '../feedback/cue_widgets.dart';
 import '../domain/money.dart';
 
 /// Compare with the bank or wallet and record the difference.
@@ -25,6 +26,11 @@ class _FixBalanceState extends State<FixBalance> {
     text: Money(widget.account.balance.minor.abs()).plain,
   );
 
+  /// Overdrawn for money, or paid ahead for a card.
+  late bool _flipped = _card
+      ? widget.account.balance.minor > 0
+      : widget.account.balance.isNegative;
+
   bool get _card => widget.account.type == AccountType.card;
 
   @override
@@ -42,7 +48,7 @@ class _FixBalanceState extends State<FixBalance> {
     cues.play(Cue.saved);
     await widget.deps.ledger.checkBalance(
       widget.account.id,
-      _card ? -typed : typed,
+      _card != _flipped ? -typed : typed,
     );
   }
 
@@ -67,6 +73,11 @@ class _FixBalanceState extends State<FixBalance> {
         label: _card ? tr('What you owe now') : tr('What it really holds'),
         controller: _actual,
         number: true,
+      ),
+      CueSwitch(
+        title: Text(_card ? tr('They owe me') : tr('Below zero (overdrawn)')),
+        value: _flipped,
+        onChanged: (v) => setState(() => _flipped = v),
       ),
     ],
   );
