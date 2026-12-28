@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Part payment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#1D6B53}a:hover{color:#123C32}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #55B89A;outline-offset:2px}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F5F7F2;color:#123C32;font-family:Inter,system-ui,sans-serif;overflow:hidden;color-scheme:light">
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:20px;overflow-x:hidden;overflow-y:auto"><div style="display:flex;align-items:center;gap:12px;min-height:48px;flex:none"><a href="Person.dc.html" aria-label="Back" style="width:48px;height:48px;border-radius:15px;border:0;background:#FFFFFF;color:#123C32;display:flex;align-items:center;justify-content:center;flex:none;padding:0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin:0;font-size:20px;font-weight:700;flex:1">Part payment</h1></div><div style="background:#FFFFFF;border-radius:18px;padding:20px;display:flex;flex-direction:column;flex:none;gap:6px;align-items:center"><div style="font-size:13px;font-weight:600;color:#4A6159;">Meera paid</div><div style="font-size:46px;font-weight:700;color:#123C32;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1;">₹500</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;flex:none"><sc-for list="{{ g0 }}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="flex:1;min-height:44px;padding:0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px #DDE5DF;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div><div style="display:flex;align-items:center;gap:8px;flex:none"><div style="font-size:13px;font-weight:600;color:#4A6159;flex:1">Received into</div><div style="font-size:13px;font-weight:500;color:#4A6159;"></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;flex:none"><sc-for list="{{ g1 }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height:44px;padding:0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px #DDE5DF;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div><div style="display:flex;align-items:center;gap:8px;flex:none"><div style="font-size:13px;font-weight:600;color:#4A6159;flex:1">Apply to</div><div style="font-size:13px;font-weight:500;color:#4A6159;"></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;flex:none"><sc-for list="{{ g2 }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height:44px;padding:0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px #DDE5DF;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div><div style="background:#FFFFFF;border-radius:18px;padding:10px 16px;display:flex;flex-direction:column;flex:none;"><div style="display:flex;align-items:center;gap:8px;min-height:40px"><div style="font-size:14px;font-weight:500;color:#4A6159;flex:1">Airport cab</div><div style="font-size:15px;font-weight:600;color:#123C32;">₹650 → ₹150 left</div></div><div style="display:flex;align-items:center;gap:8px;min-height:40px"><div style="font-size:14px;font-weight:600;color:#123C32;flex:1">Still owed in total</div><div style="font-size:18px;font-weight:700;color:#1D6B53;">₹650</div></div></div></main><div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:none"><a href="Owed.dc.html" style="background:#123C32;color:#FFFFFF;height:52px;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:0;flex:none;padding:0 14px;box-sizing:border-box;">Save payment</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = {"g0": {"opts": ["₹500", "₹650", "Half", "Other"], "on": [0], "multi": false}, "g1": {"opts": ["Salary bank", "Cash"], "on": [0], "multi": false}, "g2": {"opts": ["Oldest first", "I will choose"], "on": [0], "multi": false}}, TG = {}, ST = {"bg": "#123C32", "fg": "#FFFFFF", "obg": "#FFFFFF", "ofg": "#123C32", "ton": "#1D6B53", "toff": "#7D908A"};
+class Component extends DCLogic {
+state = { sel: {}, tg: {} };
+
+renderVals() {
+  const out = {};
+  Object.keys(G).forEach(k => {
+    const g = G[k], on = this.state.sel[k] || g.on;
+    out[k] = g.opts.map((name, i) => {
+      const is = on.includes(i);
+      const o = { name, on: is, bg: is ? ST.bg : ST.obg, fg: is ? ST.fg : ST.ofg, pick: () => this.setState(s => {
+        const cur = s.sel[k] || g.on;
+        const next = g.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]) : [i];
+        return { sel: { ...s.sel, [k]: next } };
+      }) };
+      if (g.icons) o[g.icons[i]] = true;
+      return o;
+    });
+  });
+  Object.keys(TG).forEach(k => {
+    const on = k in this.state.tg ? this.state.tg[k] : TG[k];
+    out[k] = { on, bg: on ? ST.ton : ST.toff, side: on ? 'flex-end' : 'flex-start', flip: () => this.setState(s => ({ tg: { ...s.tg, [k]: !on } })) };
+  });
+  
+  return out;
+}
+}
+</script>
+</body>
+</html>

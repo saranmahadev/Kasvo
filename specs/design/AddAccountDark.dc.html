@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add account, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#7FD0B5}a:hover{color:#E7F1EC}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #55B89A;outline-offset:2px}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0E1512;color:#E7F1EC;font-family:Inter,system-ui,sans-serif;overflow:hidden;color-scheme:dark">
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:20px;overflow-x:hidden;overflow-y:auto"><div style="display:flex;align-items:center;gap:12px;min-height:48px;flex:none"><a href="AccountsDark.dc.html" aria-label="Back" style="width:48px;height:48px;border-radius:15px;border:0;background:#17211D;color:#E7F1EC;display:flex;align-items:center;justify-content:center;flex:none;padding:0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin:0;font-size:20px;font-weight:700;flex:1">New account</h1></div><div style="display:flex;align-items:center;gap:8px;flex:none"><div style="font-size:13px;font-weight:600;color:#A3B8AF;flex:1">Type</div><div style="font-size:13px;font-weight:500;color:#A3B8AF;"></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;flex:none"><sc-for list="{{ g0 }}" as="o" hint-placeholder-count="5"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height:44px;padding:0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px #2C3D36;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div><div style="display:flex;flex-direction:column;gap:6px;flex:none;"><label for="f1" style="font-size:13px;font-weight:600;color:#A3B8AF">Name</label><input id="f1" placeholder="e.g. Travel wallet" style="height:52px;border-radius:14px;border:1px solid #2C3D36;background:#17211D;padding:0 16px;font-family:inherit;font-size:15px;color:#E7F1EC;width:100%;box-sizing:border-box"></div><div style="display:flex;flex-direction:column;gap:6px;flex:none;"><label for="f2" style="font-size:13px;font-weight:600;color:#A3B8AF">Balance right now</label><input id="f2" value="₹0" style="height:52px;border-radius:14px;border:1px solid #2C3D36;background:#17211D;padding:0 16px;font-family:inherit;font-size:15px;color:#E7F1EC;width:100%;box-sizing:border-box"></div><div style="background:#17211D;border-radius:18px;padding:4px 16px;display:flex;flex-direction:column;flex:none;"><div style="display:flex;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid #2C3D36;"><div style="display:flex;flex-direction:column;gap:2px;flex:1"><div style="font-size:15px;font-weight:600;color:#E7F1EC;">Count in safe to spend</div><div style="font-size:12px;font-weight:400;color:#A3B8AF;">Turn off for money you keep aside</div></div><button type="button" role="switch" onClick="{{ t0.flip }}" aria-checked="{{ t0.on }}" aria-label="Count in safe to spend" style="width:52px;height:48px;border:0;background:transparent;padding:0;flex:none;display:flex;align-items:center"><span style="width:52px;height:30px;border-radius:15px;background:{{ t0.bg }};display:flex;align-items:center;justify-content:{{ t0.side }};padding:3px;box-sizing:border-box"><span style="width:24px;height:24px;border-radius:12px;background:#FFFFFF"></span></span></button></div><div style="display:flex;align-items:center;gap:12px;min-height:62px;"><div style="display:flex;flex-direction:column;gap:2px;flex:1"><div style="font-size:15px;font-weight:600;color:#E7F1EC;">Card: remind me to pay</div><div style="font-size:12px;font-weight:400;color:#A3B8AF;">Uses the statement due date</div></div><button type="button" role="switch" onClick="{{ t1.flip }}" aria-checked="{{ t1.on }}" aria-label="Card: remind me to pay" style="width:52px;height:48px;border:0;background:transparent;padding:0;flex:none;display:flex;align-items:center"><span style="width:52px;height:30px;border-radius:15px;background:{{ t1.bg }};display:flex;align-items:center;justify-content:{{ t1.side }};padding:3px;box-sizing:border-box"><span style="width:24px;height:24px;border-radius:12px;background:#FFFFFF"></span></span></button></div></div><div style="display:flex;align-items:center;gap:10px;background:#1D382F;border-radius:14px;padding:12px 14px;flex:none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7F1EC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 10h18"/></svg><div style="font-size:13px;font-weight:500;color:#E7F1EC;line-height:1.45;flex:1">For cards, enter the amount you still owe.</div></div></main><div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:none"><a href="AccountsDark.dc.html" style="background:#55B89A;color:#08231C;height:52px;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:0;flex:none;padding:0 14px;box-sizing:border-box;">Add account</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = {"g0": {"opts": ["Bank", "Cash", "Card", "Wallet", "Savings"], "on": [0], "multi": false}}, TG = {"t0": true, "t1": false}, ST = {"bg": "#55B89A", "fg": "#08231C", "obg": "#17211D", "ofg": "#E7F1EC", "ton": "#55B89A", "toff": "#5B6F67"};
+class Component extends DCLogic {
+state = { sel: {}, tg: {} };
+
+renderVals() {
+  const out = {};
+  Object.keys(G).forEach(k => {
+    const g = G[k], on = this.state.sel[k] || g.on;
+    out[k] = g.opts.map((name, i) => {
+      const is = on.includes(i);
+      const o = { name, on: is, bg: is ? ST.bg : ST.obg, fg: is ? ST.fg : ST.ofg, pick: () => this.setState(s => {
+        const cur = s.sel[k] || g.on;
+        const next = g.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]) : [i];
+        return { sel: { ...s.sel, [k]: next } };
+      }) };
+      if (g.icons) o[g.icons[i]] = true;
+      return o;
+    });
+  });
+  Object.keys(TG).forEach(k => {
+    const on = k in this.state.tg ? this.state.tg[k] : TG[k];
+    out[k] = { on, bg: on ? ST.ton : ST.toff, side: on ? 'flex-end' : 'flex-start', flip: () => this.setState(s => ({ tg: { ...s.tg, [k]: !on } })) };
+  });
+  
+  return out;
+}
+}
+</script>
+</body>
+</html>

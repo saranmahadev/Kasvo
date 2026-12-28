@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intro: safe to spend</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#1D6B53}a:hover{color:#123C32}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #55B89A;outline-offset:2px}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F5F7F2;color:#123C32;font-family:Inter,system-ui,sans-serif;overflow:hidden;color-scheme:light">
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:20px;overflow-x:hidden;overflow-y:auto"><div style="display:flex;align-items:center;gap:0px;justify-content:flex-end;flex:none"><a href="SetupStart.dc.html" style="font-size:14px;font-weight:600;color:#1D6B53;text-decoration:none;height:44px;display:flex;align-items:center">Skip intro</a></div><div style="height:392px;border-radius:28px;background:#123C32;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:12px;flex:none"><div style="font-size:15px;font-weight:600;color:#CFE8DF;">Safe to spend today</div><div style="font-size:72px;font-weight:700;color:#FFFFFF;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1;">₹609</div><div style="font-size:15px;font-weight:400;color:#CFE8DF;">for the next 20 days</div><div style="height:1px;background:#1D6B53;margin:12px 0"></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:14px;font-weight:400;color:#CFE8DF;flex:1">In bank and cash</div><div style="font-size:14px;font-weight:600;color:#FFFFFF;">₹44,450</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:14px;font-weight:400;color:#CFE8DF;flex:1">Bills still due</div><div style="font-size:14px;font-weight:600;color:#FFFFFF;">− ₹21,017</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:14px;font-weight:400;color:#CFE8DF;flex:1">Card to pay</div><div style="font-size:14px;font-weight:600;color:#FFFFFF;">− ₹8,240</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:14px;font-weight:400;color:#CFE8DF;flex:1">Set aside</div><div style="font-size:14px;font-weight:600;color:#FFFFFF;">− ₹3,000</div></div></div><h1 style="margin:0;font-size:28px;line-height:1.2;letter-spacing:-.4px">One number for today</h1><div style="font-size:14px;font-weight:400;color:#4A6159;line-height:1.5;font-size:15px">Bills and savings are held back first. The rest is split until payday.</div></main><div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:none"><div style="display:flex;align-items:center;gap:6px;justify-content:center;padding-bottom:6px"><span style="width:8px;height:8px;border-radius:4px;background:#7D908A"></span><span style="width:24px;height:8px;border-radius:4px;background:#123C32"></span><span style="width:8px;height:8px;border-radius:4px;background:#7D908A"></span></div><a href="Onboard3.dc.html" style="background:#123C32;color:#FFFFFF;height:52px;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:0;flex:none;padding:0 14px;box-sizing:border-box;">Next</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = {}, TG = {}, ST = {"bg": "#123C32", "fg": "#FFFFFF", "obg": "#FFFFFF", "ofg": "#123C32", "ton": "#1D6B53", "toff": "#7D908A"};
+class Component extends DCLogic {
+state = { sel: {}, tg: {} };
+
+renderVals() {
+  const out = {};
+  Object.keys(G).forEach(k => {
+    const g = G[k], on = this.state.sel[k] || g.on;
+    out[k] = g.opts.map((name, i) => {
+      const is = on.includes(i);
+      const o = { name, on: is, bg: is ? ST.bg : ST.obg, fg: is ? ST.fg : ST.ofg, pick: () => this.setState(s => {
+        const cur = s.sel[k] || g.on;
+        const next = g.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]) : [i];
+        return { sel: { ...s.sel, [k]: next } };
+      }) };
+      if (g.icons) o[g.icons[i]] = true;
+      return o;
+    });
+  });
+  Object.keys(TG).forEach(k => {
+    const on = k in this.state.tg ? this.state.tg[k] : TG[k];
+    out[k] = { on, bg: on ? ST.ton : ST.toff, side: on ? 'flex-end' : 'flex-start', flip: () => this.setState(s => ({ tg: { ...s.tg, [k]: !on } })) };
+  });
+  
+  return out;
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe to spend</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#1D6B53}a:hover{color:#123C32}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #55B89A;outline-offset:2px}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F5F7F2;color:#123C32;font-family:Inter,system-ui,sans-serif;overflow:hidden;color-scheme:light">
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:20px;overflow-x:hidden;overflow-y:auto"><div style="display:flex;align-items:center;gap:12px;min-height:48px;flex:none"><a href="Home.dc.html" aria-label="Back" style="width:48px;height:48px;border-radius:15px;border:0;background:#FFFFFF;color:#123C32;display:flex;align-items:center;justify-content:center;flex:none;padding:0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin:0;font-size:20px;font-weight:700;flex:1">Safe to spend</h1></div><div style="background:#123C32;border-radius:18px;padding:16px;display:flex;flex-direction:column;flex:none;gap:4px;align-items:center"><div style="font-size:13px;font-weight:600;color:#CFE8DF;">Each day until 1 Feb</div><div style="font-size:52px;font-weight:700;color:#FFFFFF;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1;">₹609</div><div style="font-size:13px;font-weight:400;color:#CFE8DF;">20 days left</div></div><div style="background:#FFFFFF;border-radius:18px;padding:4px 16px;display:flex;flex-direction:column;flex:none;"><a href="Accounts.dc.html" style="display:flex;align-items:center;gap:8px;height:46px;border-bottom:1px solid #DDE5DF;text-decoration:none;color:#123C32"><span style="flex:1;font-size:14px;color:#4A6159">In bank and cash</span><span style="font-size:15px;font-weight:600">₹44,450</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A6159" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 5l7 7-7 7"/></svg></a><a href="Bills.dc.html" style="display:flex;align-items:center;gap:8px;height:46px;border-bottom:1px solid #DDE5DF;text-decoration:none;color:#123C32"><span style="flex:1;font-size:14px;color:#4A6159">Bills before payday</span><span style="font-size:15px;font-weight:600">− ₹21,017</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A6159" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 5l7 7-7 7"/></svg></a><a href="Transfer.dc.html" style="display:flex;align-items:center;gap:8px;height:46px;border-bottom:1px solid #DDE5DF;text-decoration:none;color:#123C32"><span style="flex:1;font-size:14px;color:#4A6159">Credit card to pay</span><span style="font-size:15px;font-weight:600">− ₹8,240</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A6159" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 5l7 7-7 7"/></svg></a><a href="SetupSave.dc.html" style="display:flex;align-items:center;gap:8px;height:46px;border-bottom:1px solid #DDE5DF;text-decoration:none;color:#123C32"><span style="flex:1;font-size:14px;color:#4A6159">Set aside for travel</span><span style="font-size:15px;font-weight:600">− ₹3,000</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A6159" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 5l7 7-7 7"/></svg></a><div style="display:flex;align-items:center;gap:8px;height:52px"><div style="font-size:15px;font-weight:700;color:#123C32;flex:1">Free until payday</div><div style="font-size:20px;font-weight:700;color:#123C32;">₹12,193</div></div></div><div style="display:flex;align-items:center;gap:8px;flex:none"><div style="font-size:13px;font-weight:600;color:#4A6159;flex:1">Can I afford it?</div><div style="font-size:13px;font-weight:500;color:#4A6159;"></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;flex:none"><sc-for list="{{ g0 }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="flex:1;min-height:44px;padding:0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px #DDE5DF;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div><div style="background:#E3F2EC;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;flex:none;"><div style="font-size:14px;font-weight:600;color:#123C32;line-height:1.5">{{ verdict }}</div></div><div style="display:flex;align-items:center;gap:10px;background:#E3F2EC;border-radius:14px;padding:12px 14px;flex:none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123C32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div style="font-size:13px;font-weight:500;color:#123C32;line-height:1.45;flex:1">Savings and the ₹2,150 owed to you are left out on purpose.</div></div></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = {"g0": {"opts": ["₹500", "₹2,000", "₹5,000"], "on": [1], "multi": false}}, TG = {}, ST = {"bg": "#123C32", "fg": "#FFFFFF", "obg": "#FFFFFF", "ofg": "#123C32", "ton": "#1D6B53", "toff": "#7D908A"};
+class Component extends DCLogic {
+state = { sel: {}, tg: {} };
+
+renderVals() {
+  const out = {};
+  Object.keys(G).forEach(k => {
+    const g = G[k], on = this.state.sel[k] || g.on;
+    out[k] = g.opts.map((name, i) => {
+      const is = on.includes(i);
+      const o = { name, on: is, bg: is ? ST.bg : ST.obg, fg: is ? ST.fg : ST.ofg, pick: () => this.setState(s => {
+        const cur = s.sel[k] || g.on;
+        const next = g.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]) : [i];
+        return { sel: { ...s.sel, [k]: next } };
+      }) };
+      if (g.icons) o[g.icons[i]] = true;
+      return o;
+    });
+  });
+  Object.keys(TG).forEach(k => {
+    const on = k in this.state.tg ? this.state.tg[k] : TG[k];
+    out[k] = { on, bg: on ? ST.ton : ST.toff, side: on ? 'flex-end' : 'flex-start', flip: () => this.setState(s => ({ tg: { ...s.tg, [k]: !on } })) };
+  });
+  const v = [500,2000,5000][(this.state.sel.g0 || [1])[0]]; const d = Math.floor((12193 - v) / 20); out.verdict = 'Yes. After ₹' + v.toLocaleString('en-IN') + ', your daily amount becomes ₹' + d + '.';
+  return out;
+}
+}
+</script>
+</body>
+</html>

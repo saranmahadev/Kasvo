@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Split</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#1D6B53}a:hover{color:#123C32}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #55B89A;outline-offset:2px}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F5F7F2;color:#123C32;font-family:Inter,system-ui,sans-serif;overflow:hidden;color-scheme:light">
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:20px;overflow-x:hidden;overflow-y:auto"><div style="display:flex;align-items:center;gap:12px;min-height:48px;flex:none"><a href="Detail.dc.html" aria-label="Back" style="width:48px;height:48px;border-radius:15px;border:0;background:#FFFFFF;color:#123C32;display:flex;align-items:center;justify-content:center;flex:none;padding:0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin:0;font-size:20px;font-weight:700;flex:1">Split expense</h1></div><div style="background:#FFFFFF;border-radius:18px;padding:12px;display:flex;flex-direction:column;flex:none;gap:4px;align-items:center"><div style="font-size:13px;font-weight:600;color:#4A6159;">Dinner at Olive · you paid</div><div style="font-size:36px;font-weight:700;color:#123C32;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1;">₹2,000</div></div><div style="display:flex;align-items:center;gap:8px;flex:none"><div style="font-size:13px;font-weight:600;color:#4A6159;flex:1">Who paid?</div><div style="font-size:13px;font-weight:500;color:#4A6159;"></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;flex:none"><sc-for list="{{ g0 }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="flex:1;min-height:44px;padding:0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px #DDE5DF;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div><div style="display:flex;flex-wrap:wrap;gap:8px;flex:none"><sc-for list="{{ g1 }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="flex:1;min-height:44px;padding:0 14px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px #DDE5DF;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div><div style="display:flex;align-items:center;gap:8px;flex:none"><div style="font-size:13px;font-weight:600;color:#4A6159;flex:1">Who was there</div><a href="Split.dc.html" style="font-size:13px;font-weight:600;color:#1D6B53;text-decoration:none;padding:4px 0">+ Person</a></div><div style="background:#FFFFFF;border-radius:18px;padding:4px 16px;display:flex;flex-direction:column;flex:none;"><sc-for list="{{ people }}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{ p.toggle }}" aria-pressed="{{ p.on }}" style="display:flex;align-items:center;gap:12px;min-height:52px;border:0;background:transparent;padding:0;font-family:inherit;color:#123C32;text-align:left"><span style="width:28px;height:28px;border-radius:9px;background:{{ p.bg }};box-shadow:inset 0 0 0 1.5px #1D6B53;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 13l4 4L19 7"/></svg></span><span style="flex:1;font-size:15px;font-weight:600">{{ p.name }}</span><span style="font-size:16px;font-weight:600">{{ p.amt }}</span></button></sc-for></div><div style="background:#E3F2EC;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;flex:none;gap:6px"><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:14px;font-weight:600;color:#123C32;flex:1">Your spending</div><div style="font-size:26px;font-weight:700;color:#123C32;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1;">{{ mine }}</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:14px;font-weight:500;color:#123C32;flex:1">Owed to you</div><div style="font-size:17px;font-weight:700;color:#123C32;">{{ owed }}</div></div></div></main><div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:none"><a href="Detail.dc.html" style="background:#123C32;color:#FFFFFF;height:52px;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:0;flex:none;padding:0 14px;box-sizing:border-box;">Save split</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = {"g0": {"opts": ["I paid", "Someone else"], "on": [0], "multi": false}, "g1": {"opts": ["Equally", "By amount", "By share"], "on": [0], "multi": false}}, TG = {}, ST = {"bg": "#123C32", "fg": "#FFFFFF", "obg": "#FFFFFF", "ofg": "#123C32", "ton": "#1D6B53", "toff": "#7D908A"};
+class Component extends DCLogic {
+state = { sel: {}, tg: {}, who: [true,true,true,true] };
+
+renderVals() {
+  const out = {};
+  Object.keys(G).forEach(k => {
+    const g = G[k], on = this.state.sel[k] || g.on;
+    out[k] = g.opts.map((name, i) => {
+      const is = on.includes(i);
+      const o = { name, on: is, bg: is ? ST.bg : ST.obg, fg: is ? ST.fg : ST.ofg, pick: () => this.setState(s => {
+        const cur = s.sel[k] || g.on;
+        const next = g.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]) : [i];
+        return { sel: { ...s.sel, [k]: next } };
+      }) };
+      if (g.icons) o[g.icons[i]] = true;
+      return o;
+    });
+  });
+  Object.keys(TG).forEach(k => {
+    const on = k in this.state.tg ? this.state.tg[k] : TG[k];
+    out[k] = { on, bg: on ? ST.ton : ST.toff, side: on ? 'flex-end' : 'flex-start', flip: () => this.setState(s => ({ tg: { ...s.tg, [k]: !on } })) };
+  });
+  const names = ['You','Arjun','Meera','Dev'];
+  const n = this.state.who.filter(Boolean).length || 1;
+  const each = Math.round(200000 / n) / 100;
+  const f = v => '₹' + v.toLocaleString('en-IN');
+  const mine = this.state.who[0] ? each : 0;
+  out.people = names.map((name, i) => ({ name, on: this.state.who[i], bg: this.state.who[i] ? '#123C32' : 'transparent', amt: this.state.who[i] ? f(each) : '—', toggle: () => this.setState(s => ({ who: s.who.map((v, j) => j === i ? !v : v) })) }));
+  out.mine = f(mine); out.owed = f(Math.round((2000 - mine) * 100) / 100);
+  return out;
+}
+}
+</script>
+</body>
+</html>
