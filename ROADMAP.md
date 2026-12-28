@@ -96,6 +96,7 @@ Scope and constraints: [`specs/decisions/0003-feature-parity.md`](specs/decision
 | 16 Languages | 1.8.0 ✅ | Bundled translations | Every screen works in each language at large text |
 | 17 Large screens | 1.9.0 ✅ | Tablet and foldable layouts | Every screen is usable at 1024 dp wide |
 | 18 Apple platforms (deferred) | 2.0.0 | iPhone, iPad, Mac | Needs a Mac and an Apple developer account |
+| 19 Sound and touch (planned) | 1.10.0 | Haptic and sound cues, two switches ([spec](specs/features/feedback.md)) | Every cue matches the table; browsing is silent |
 
 ## Not planned
 Bank sync, investment trading or price feeds, tax filing, AI features, accounts or cloud, Google Drive backup, extra themes and colours, reordering Home or navigation.
