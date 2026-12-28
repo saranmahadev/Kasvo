@@ -22,9 +22,6 @@ class Harness {
   late final Ledger ledger;
   late final Deps deps;
 
-  Future<void> enterAmount(WidgetTester tester, String amount) =>
-      tester.enterText(find.byKey(const Key('amount')), amount);
-
   Future<void> start(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
@@ -32,6 +29,12 @@ class Harness {
     await ledger.seedDefaults();
     await tester.pumpWidget(KasvoApp(deps: deps));
     await tester.pumpAndSettle();
+  }
+}
+
+Future<void> typeKeys(WidgetTester tester, String keys) async {
+  for (final k in keys.split('')) {
+    await tapAndSettle(tester, find.byKey(Key('key-$k')));
   }
 }
 

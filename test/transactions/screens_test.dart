@@ -50,7 +50,9 @@ void main() {
     );
     await h.start(t);
     await tapAndSettle(t, find.byKey(const Key('add')));
-    await h.enterAmount(t, '240');
+    for (final k in ['2', '4', '0']) {
+      await tapAndSettle(t, find.byKey(Key('key-$k')));
+    }
     await tapAndSettle(t, find.byKey(const Key('save')));
     expect((await h.ledger.txns()).single.amount, const Money(24000));
   });
