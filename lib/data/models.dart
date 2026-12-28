@@ -54,6 +54,7 @@ class TxnDraft {
     this.paidBy,
     this.shares = const {},
     this.refundOf,
+    this.billId,
   });
 
   const TxnDraft.expense(
@@ -66,6 +67,7 @@ class TxnDraft {
     this.myShare,
     this.paidBy,
     this.shares = const {},
+    this.billId,
   }) : kind = TxnKind.expense,
        toAccountId = null,
        fee = Money.zero,
@@ -84,7 +86,8 @@ class TxnDraft {
        myShare = null,
        paidBy = null,
        shares = const {},
-       refundOf = null;
+       refundOf = null,
+       billId = null;
 
   const TxnDraft.transfer(
     this.amount,
@@ -99,7 +102,8 @@ class TxnDraft {
        myShare = null,
        paidBy = null,
        shares = const {},
-       refundOf = null;
+       refundOf = null,
+       billId = null;
 
   final TxnKind kind;
   final Money amount, fee;
@@ -114,7 +118,7 @@ class TxnDraft {
 
   /// Your part when [paidBy] someone else; otherwise worked out from [shares].
   final Money? myShare;
-  final String? paidBy, refundOf;
+  final String? paidBy, refundOf, billId;
 }
 
 class TxnView {
@@ -140,12 +144,13 @@ class TxnView {
     this.paidByName,
     this.shares = const {},
     this.refundOf,
+    this.billId,
   });
 
   /// Your part before refunds; equals [amount] unless shared.
   final Money share;
   final Money refunded;
-  final String? paidBy, paidByName, refundOf;
+  final String? paidBy, paidByName, refundOf, billId;
   final Map<String, Money> shares;
 
   bool get isShared => paidBy != null || shares.isNotEmpty;
@@ -188,6 +193,7 @@ class TxnView {
     paidBy: paidBy,
     shares: shares,
     refundOf: refundOf,
+    billId: billId,
   );
 }
 

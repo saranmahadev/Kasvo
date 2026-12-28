@@ -53,6 +53,7 @@ class TxnDetailScreen extends StatelessWidget {
         title: t.title,
         note: t.note,
         at: t.at,
+        billId: t.billId,
         shares: result.shares,
         paidBy: result.paidBy,
         myShare: result.myShare,

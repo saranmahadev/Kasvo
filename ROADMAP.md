@@ -42,9 +42,9 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 4: Bills and safe to spend
 **Release 0.5.0. Exit gate:** Home shows a daily amount that can be explained line by line.
 
-- [ ] Recurring bills: upcoming, paid, amount changes
-- [ ] Payday cycle (monthly, two-weekly, weekly, irregular) and set-aside amounts
-- [ ] Safe-to-spend breakdown, "Can I afford it?", over-budget state
+- [x] Recurring bills: upcoming, paid, amount changes
+- [x] Payday cycle (monthly, two-weekly, weekly, irregular) and set-aside amounts
+- [x] Safe-to-spend breakdown, "Can I afford it?", over-budget state
 
 ## Phase 5: Setup and lock
 **Release 0.6.0. Exit gate:** a new install is set up step by step and reopens only with the PIN or fingerprint.

@@ -5,3 +5,4 @@
 - Phase 1: accounts, categories, expenses, income, transfers, monthly activity with search, edit, repeat and undo.
 - Phase 2: keypad quick entry with sums, usual purchases, remembered category and account, undo, Home with today and recent.
 - Phase 3: people, splits, someone else paid, owed and owing, part payments, refunds, reminder through the share sheet.
+- Phase 4: recurring bills with pay and undo, payday cycles, set-asides, daily amount with breakdown, affordability check, over-budget state.

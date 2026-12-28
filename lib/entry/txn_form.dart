@@ -114,6 +114,7 @@ class _TxnFormState extends State<TxnForm> {
       kind: _kind,
       amount: Money.tryParse(_amount.text)!,
       accountId: _account ?? '',
+      billId: edit?.billId,
       shares: edit?.shares ?? const {},
       paidBy: edit?.paidBy,
       myShare: edit?.paidBy == null ? null : edit!.share,

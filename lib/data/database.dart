@@ -73,6 +73,7 @@ class Txns extends Table {
   /// The person who paid, if not you.
   TextColumn get paidBy => text().nullable()();
   TextColumn get refundOf => text().nullable()();
+  TextColumn get billId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -124,14 +125,57 @@ class Settlements extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('BillRow')
+class Bills extends Table {
+  @override
+  String get tableName => 'bill';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get amount => integer()();
+  TextColumn get frequency => text()();
+  TextColumn get nextDue => text()();
+  IntColumn get dayOfMonth => integer()();
+  TextColumn get accountId => text().nullable()();
+  TextColumn get categoryId => text().nullable()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('SetAsideRow')
+class SetAsides extends Table {
+  @override
+  String get tableName => 'set_aside';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get amount => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
-  tables: [Settings, Accounts, Categories, Txns, People, Shares, Settlements],
+  tables: [
+    Settings,
+    Accounts,
+    Categories,
+    Txns,
+    People,
+    Shares,
+    Settlements,
+    Bills,
+    SetAsides,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -155,6 +199,11 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(txns, txns.paidBy);
           await m.addColumn(txns, txns.refundOf);
         }
+      }
+      if (from < 4) {
+        await m.createTable(bills);
+        await m.createTable(setAsides);
+        if (from >= 2) await m.addColumn(txns, txns.billId);
       }
     },
     onCreate: (m) async {

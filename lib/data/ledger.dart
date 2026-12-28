@@ -8,7 +8,7 @@ import '../domain/money.dart';
 import 'database.dart';
 import 'models.dart';
 
-export 'database.dart' show CategoryRow;
+export 'database.dart' show CategoryRow, SetAsideRow;
 export 'models.dart';
 
 /// The one way in to the records. Listeners reload after every change.
@@ -265,6 +265,7 @@ class Ledger extends ChangeNotifier {
     myShare: Value(_myShare(d)),
     paidBy: Value(d.kind == TxnKind.expense ? d.paidBy : null),
     refundOf: Value(d.refundOf),
+    billId: Value(d.billId),
     toAccountId: Value(d.kind == TxnKind.transfer ? d.toAccountId : null),
     fee: Value(d.kind == TxnKind.transfer ? d.fee.minor : 0),
     categoryId: Value(d.kind == TxnKind.expense ? d.categoryId : null),
@@ -410,6 +411,7 @@ class Ledger extends ChangeNotifier {
           paidBy: r.readNullable<String>('paid_by'),
           paidByName: r.readNullable<String>('payer'),
           refundOf: r.readNullable<String>('refund_of'),
+          billId: r.readNullable<String>('bill_id'),
           shares: shares[r.read<String>('id')] ?? const {},
         ),
     ];

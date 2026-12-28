@@ -3,27 +3,48 @@ import 'package:material_ui/material_ui.dart';
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
+import '../data/plan.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
+import '../money/bills_screen.dart';
+import 'safe_screen.dart';
 
 class HomeData {
-  const HomeData(this.today, this.month, this.owed, this.recent);
+  const HomeData({
+    required this.plan,
+    required this.today,
+    required this.month,
+    required this.owed,
+    required this.due,
+    required this.recent,
+  });
 
+  final Plan plan;
   final Money today, month, owed;
+
+  /// Bills due within a week, overdue ones included.
+  final List<BillView> due;
   final List<TxnView> recent;
 
   static Future<HomeData> load(Deps deps) async {
     final ledger = deps.ledger;
-    final (from, to) = monthRange(ledger.clock());
+    final now = ledger.clock();
+    final (from, to) = monthRange(now);
+    final soon = dayOf(DateTime(now.year, now.month, now.day + 7));
     return HomeData(
-      await ledger.spent(ledger.today, ledger.today),
-      await ledger.spent(from, to),
-      (await ledger.people()).fold<Money>(
+      plan: await ledger.plan(),
+      today: await ledger.spent(ledger.today, ledger.today),
+      month: await ledger.spent(from, to),
+      owed: (await ledger.people()).fold<Money>(
         Money.zero,
         (s, p) => p.balance.isNegative ? s : s + p.balance,
       ),
-      await ledger.txns(limit: 5),
+      due: [
+        for (final b in await ledger.bills())
+          if (b.due.compareTo(soon) <= 0) b,
+      ],
+      recent: await ledger.txns(limit: 5),
     );
   }
 }
@@ -40,21 +61,62 @@ class HomeScreen extends StatelessWidget {
     load: () => HomeData.load(deps),
     builder: (context, data) {
       final now = deps.ledger.clock();
+      final r = data.plan.result;
+      final over = r.leftToday.isNegative;
+      final rest = r.days - 1;
+      // What each later day gets after today's overspend.
+      final later = rest == 0 || r.free.isNegative
+          ? Money.zero
+          : Money(r.free.minor ~/ rest ~/ 100 * 100);
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const TabTitle('Today'),
           Figure(
-            caption: 'Spent today',
-            value: deps.money(data.today),
-            note: '${deps.money(data.month)} in ${monthNames[now.month - 1]}',
+            caption: over ? 'Over today by' : 'Left to spend today',
+            value: deps.money(over ? -r.leftToday : r.leftToday),
+            note: r.free.isNegative
+                ? 'Short by ${deps.money(-r.free)} before payday'
+                : over
+                ? '${deps.money(later)} a day for the next $rest days keeps '
+                      'you on track'
+                : '${deps.money(r.daily)} a day until '
+                      '${shortDay(dayOf(data.plan.payday))}',
             hero: true,
           ),
-          if (data.owed.minor > 0) ...[
-            const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => push(context, SafeToSpendScreen(deps: deps)),
+              child: const Text('See how'),
+            ),
+          ),
+          Panel(
+            children: [
+              ItemRow(title: 'Spent today', value: deps.money(data.today)),
+              ItemRow(
+                title: 'Spent in ${monthNames[now.month - 1]}',
+                value: deps.money(data.month),
+              ),
+              if (data.owed.minor > 0)
+                ItemRow(title: 'Owed to you', value: deps.money(data.owed)),
+            ],
+          ),
+          if (data.due.isNotEmpty) ...[
+            const SectionLabel('Needs you'),
             Panel(
               children: [
-                ItemRow(title: 'Owed to you', value: deps.money(data.owed)),
+                for (final b in data.due)
+                  ItemRow(
+                    title: '${b.name} · ${deps.money(b.amount)}',
+                    subtitle: b.due.compareTo(deps.ledger.today) < 0
+                        ? 'Overdue since ${shortDay(b.due)}'
+                        : 'Due ${shortDay(b.due)}',
+                    trailing: FilledButton.tonal(
+                      onPressed: () => quickPay(context, deps, b),
+                      child: const Text('Paid'),
+                    ),
+                  ),
               ],
             ),
           ],

@@ -7,7 +7,9 @@ import '../design/widgets.dart';
 import '../domain/money.dart';
 import '../entry/txn_form.dart';
 import 'account_detail.dart';
+import '../home/safe_screen.dart';
 import 'account_form.dart';
+import 'bills_screen.dart';
 import 'categories_screen.dart';
 
 class MoneyScreen extends StatelessWidget {
@@ -75,6 +77,16 @@ class MoneyScreen extends StatelessWidget {
           const SectionLabel('Organise'),
           Panel(
             children: [
+              ItemRow(
+                title: 'Recurring bills',
+                icon: Icons.event_repeat,
+                onTap: () => push(context, BillsScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: 'Payday and set-asides',
+                icon: Icons.savings_outlined,
+                onTap: () => push(context, PaydayScreen(deps: deps)),
+              ),
               ItemRow(
                 title: 'Categories',
                 icon: Icons.category_outlined,
