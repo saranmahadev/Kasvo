@@ -76,3 +76,8 @@ class KasvoTokens extends ThemeExtension<KasvoTokens> {
 extension TokensX on BuildContext {
   KasvoTokens get tokens => Theme.of(this).extension<KasvoTokens>()!;
 }
+
+/// The logo keeps its own colours in light and dark.
+const logoPaper = Color(0xFFFFFFFF);
+const logoInk = Color(0xFF123C32);
+const logoAccent = Color(0xFF55B89A);

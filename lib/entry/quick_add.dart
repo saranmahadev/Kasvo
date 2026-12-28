@@ -156,13 +156,21 @@ class _QuickAddState extends State<QuickAdd> {
         title: const Text('New expense'),
         backgroundColor: t.ground,
         actions: [
-          TextButton(
-            onPressed: () => _other(TxnKind.income),
-            child: const Text('Income'),
-          ),
-          TextButton(
-            onPressed: () => _other(TxnKind.transfer),
-            child: const Text('Transfer'),
+          // Capped like the bar's own title, so large text cannot overflow it.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.2,
+            child: Row(
+              children: [
+                TextButton(
+                  onPressed: () => _other(TxnKind.income),
+                  child: const Text('Income'),
+                ),
+                TextButton(
+                  onPressed: () => _other(TxnKind.transfer),
+                  child: const Text('Transfer'),
+                ),
+              ],
+            ),
           ),
         ],
       ),

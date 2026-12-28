@@ -78,7 +78,7 @@ class _ExportScreenState extends State<ExportScreen> {
     final bytes = await makeBackup(
       deps.ledger,
       _pass.text,
-      rounds: deps.pinRounds,
+      rounds: deps.pinRounds * 5,
     );
     await _save('kasvo-${deps.ledger.today}.kasvo', bytes, backup: true);
     if (mounted) setState(() => _busy = false);

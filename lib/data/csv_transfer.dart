@@ -199,7 +199,17 @@ Future<Imported> importRows(
     from: days.first,
     to: days.last,
   )) {
-    final k = key(t.day, t.amount, t.kind != TxnKind.expense);
+    // Money arriving, as a statement would show it.
+    final arrived = t.kind == TxnKind.transfer
+        ? t.toAccountId == accountId
+        : t.kind != TxnKind.expense;
+    final k = key(t.day, t.amount, arrived);
+    seen[k] = (seen[k] ?? 0) + 1;
+  }
+  for (final s in await ledger.allSettlements()) {
+    if (s.accountId != accountId) continue;
+    final amount = s.amount.isNegative ? -s.amount : s.amount;
+    final k = key(s.day, amount, !s.amount.isNegative);
     seen[k] = (seen[k] ?? 0) + 1;
   }
   final categories = <String, String?>{};

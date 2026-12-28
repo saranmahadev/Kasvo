@@ -18,16 +18,25 @@ class Deps {
   bool secureScreen = false;
   bool lockOn = false;
 
+  /// Seconds away before the app locks again.
+  int lockAfter = 60;
+
   Future<void> load() async {
     currency = await ledger.setting('currency') ?? 'INR';
     hideAmounts = await ledger.setting('hide.amounts') == 'yes';
     secureScreen = await ledger.setting('secure.screen') == 'yes';
     lockOn = await lock.enabled();
+    lockAfter = int.parse(await ledger.setting('lock.after') ?? '60');
   }
 
   Future<void> setCurrency(String code) async {
     currency = code;
     await ledger.setSetting('currency', code);
+  }
+
+  Future<void> setLockAfter(String seconds) async {
+    lockAfter = int.parse(seconds);
+    await ledger.setSetting('lock.after', seconds);
   }
 
   Future<void> setHideAmounts(bool on) async {

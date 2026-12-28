@@ -243,8 +243,10 @@ class SettlementRecord {
     required this.amount,
     required this.personName,
     required this.accountName,
+    this.accountId,
   });
 
   final String day, personName, accountName;
+  final String? accountId;
   final Money amount;
 }

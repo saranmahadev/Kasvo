@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design/logo.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import 'deps.dart';
@@ -54,6 +55,8 @@ class _BootstrapState extends State<Bootstrap> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    const Logo(size: 112),
+                    const SizedBox(height: 18),
                     Text(
                       'Kasvo',
                       style: TextStyle(

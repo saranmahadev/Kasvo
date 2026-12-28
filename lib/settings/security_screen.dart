@@ -86,7 +86,7 @@ class SecurityScreen extends StatelessWidget {
                 ('300', '5 minutes'),
               ],
               value: after,
-              onChanged: (v) => deps.ledger.setSetting('lock.after', v),
+              onChanged: deps.setLockAfter,
             ),
           ],
           const SectionLabel('Privacy'),

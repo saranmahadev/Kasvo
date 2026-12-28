@@ -21,6 +21,7 @@ class _KasvoAppState extends State<KasvoApp> {
   late bool _locked = widget.deps.lockOn;
   late final AppLifecycleListener _lifecycle;
   DateTime? _leftAt;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   Deps get deps => widget.deps;
 
@@ -40,14 +41,15 @@ class _KasvoAppState extends State<KasvoApp> {
     }
   }
 
-  Future<void> _changed(AppLifecycleState state) async {
+  void _changed(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
       _leftAt = deps.ledger.clock();
     } else if (state == AppLifecycleState.resumed && _leftAt != null) {
       final away = deps.ledger.clock().difference(_leftAt!).inSeconds;
       _leftAt = null;
-      final after = int.parse(await deps.ledger.setting('lock.after') ?? '60');
-      if (mounted && deps.lockOn && away >= after) {
+      // Decided without waiting, so nothing is seen before the lock.
+      if (deps.lockOn && away >= deps.lockAfter) {
+        _messenger.currentState?.removeCurrentSnackBar();
         setState(() => _locked = true);
       }
     }
@@ -63,6 +65,7 @@ class _KasvoAppState extends State<KasvoApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Kasvo',
+    scaffoldMessengerKey: _messenger,
     debugShowCheckedModeBanner: false,
     theme: kasvoTheme(Brightness.light),
     darkTheme: kasvoTheme(Brightness.dark),

@@ -241,6 +241,9 @@ class Ledger extends ChangeNotifier {
       throw ArgumentError.value(d.amount, 'amount');
     }
     if (d.fee.isNegative) throw ArgumentError.value(d.fee, 'fee');
+    if (d.paidBy == null && d.accountId.isEmpty) {
+      throw ArgumentError('no account');
+    }
     if (d.kind == TxnKind.transfer &&
         (d.toAccountId == null || d.toAccountId == d.accountId)) {
       throw ArgumentError('a transfer needs two accounts');
@@ -358,7 +361,8 @@ class Ledger extends ChangeNotifier {
 
   Future<List<SettlementRecord>> allSettlements() async {
     final rows = await db.customSelect('''
-      SELECT s.local_day, s.amount, p.name AS person, a.name AS account
+      SELECT s.local_day, s.amount, s.account_id, p.name AS person,
+        a.name AS account
       FROM settlement s JOIN person p ON p.id = s.person_id
       LEFT JOIN account a ON a.id = s.account_id
       WHERE s.deleted_at IS NULL ORDER BY s.at_ms DESC''').get();
@@ -369,6 +373,7 @@ class Ledger extends ChangeNotifier {
           amount: Money(r.read<int>('amount')),
           personName: r.read<String>('person'),
           accountName: r.readNullable<String>('account') ?? '',
+          accountId: r.readNullable<String>('account_id'),
         ),
     ];
   }

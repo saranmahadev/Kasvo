@@ -20,3 +20,13 @@ dart run build_runner build --delete-conflicting-outputs
 flutter analyze && flutter test
 flutter build apk --debug
 ```
+
+## Release signing
+
+Create a key once and keep it safe: an app signed with a different key cannot update the installed one.
+
+```bash
+keytool -genkeypair -v -keystore android/release.jks -alias kasvo -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Put `storeFile=release.jks`, `storePassword`, `keyAlias` and `keyPassword` in `android/key.properties` (ignored by git). For the manual "Release build" workflow, set the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without a key, release builds are debug-signed and are only for trying out.

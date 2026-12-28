@@ -28,6 +28,12 @@ Future<void> tour(WidgetTester t, Future<void> Function() check) async {
   await tapAndSettle(t, find.byKey(const Key('settings')));
   await check();
   for (final page in ['Security', 'Reminders', 'Export and backup']) {
+    // Rows below the fold are not built until scrolled to.
+    await t.scrollUntilVisible(
+      find.text(page),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tapAndSettle(t, find.text(page));
     await check();
     await t.pageBack();
@@ -106,7 +112,8 @@ void main() {
       row(200, income: false),
       row(300, income: true),
     ], accountId: a);
-    expect((done.ids, done.duplicates), (isEmpty, 2));
+    expect(done.ids, isEmpty);
+    expect(done.duplicates, 2);
     await h.db.close();
   });
 

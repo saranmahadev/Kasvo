@@ -72,9 +72,9 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 8: Polish and release
 **Release 0.9.0. Exit gate:** all design screens reachable in light and dark; release build.
 
-- [ ] Accessibility pass (large text, screen reader, contrast)
-- [ ] App icon and splash, release signing
-- [ ] Release workflow
+- [x] Accessibility pass (large text, screen reader, contrast)
+- [x] App icon and splash, release signing
+- [x] Release workflow
 
 ## Checkpoint: device testing
 - [ ] Walk every `[?]` item on a real phone, then `v1.0.0`
