@@ -1,3 +1,22 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
-void main() => runApp(const SizedBox.shrink());
+import 'app/kasvo_app.dart';
+import 'data/database.dart';
+import 'data/key_store.dart';
+import 'data/secure_database.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final dir = await getApplicationSupportDirectory();
+  final db = AppDatabase(
+    openEncryptedDatabase(
+      p.join(dir.path, 'kasvo.db'),
+      await SecureKeyStore().getOrCreateKey(),
+    ),
+  );
+  // Opens the file now, so a key or cipher problem stops start-up.
+  await db.getSetting('currency');
+  runApp(const KasvoApp());
+}

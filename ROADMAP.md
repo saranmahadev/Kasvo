@@ -7,11 +7,11 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 0: Foundation
 **Release 0.1.0. Exit gate:** builds; the encrypted database opens only with its key.
 
-- [ ] Flutter Android project, no network permission
-- [ ] Light and dark themes from the design palette, Inter bundled
-- [ ] Money, split and safe-to-spend calculations
-- [ ] Drift on encrypted SQLite (SQLite3 Multiple Ciphers), key in the Android Keystore
-- [ ] Shell: Home, Activity, add button, Shared, Money
+- [x] Flutter Android project, no network permission
+- [x] Light and dark themes from the design palette, Inter bundled
+- [x] Money, split and safe-to-spend calculations
+- [x] Drift on encrypted SQLite (SQLite3 Multiple Ciphers), key in the Android Keystore
+- [x] Shell: Home, Activity, add button, Shared, Money
 - [ ] Debug APK builds
 
 ## Phase 1: Accounts and transactions
