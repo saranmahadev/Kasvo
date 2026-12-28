@@ -233,3 +233,15 @@ class SettlementView {
   final String id, day;
   final Money amount;
 }
+
+class SettlementRecord {
+  const SettlementRecord({
+    required this.day,
+    required this.amount,
+    required this.personName,
+    required this.accountName,
+  });
+
+  final String day, personName, accountName;
+  final Money amount;
+}

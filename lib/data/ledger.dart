@@ -8,7 +8,7 @@ import '../domain/money.dart';
 import 'database.dart';
 import 'models.dart';
 
-export 'database.dart' show CategoryRow, SetAsideRow;
+export 'database.dart' show CategoryRow, PersonRow, SetAsideRow;
 export 'models.dart';
 
 /// The one way in to the records. Listeners reload after every change.
@@ -311,6 +311,56 @@ class Ledger extends ChangeNotifier {
       await _writeShares(id, d);
     });
     notifyListeners();
+  }
+
+  /// Saves many at once, telling listeners only when all are in.
+  Future<List<String>> addAll(List<TxnDraft> drafts) async {
+    final ids = <String>[];
+    await db.transaction(() async {
+      for (final d in drafts) {
+        _check(d);
+        final id = newId();
+        await db
+            .into(db.txns)
+            .insert(
+              _values(
+                d,
+                d.at ?? clock(),
+              ).copyWith(id: Value(id), createdAt: Value(_nowMs)),
+            );
+        await _writeShares(id, d);
+        ids.add(id);
+      }
+    });
+    notifyListeners();
+    return ids;
+  }
+
+  Future<void> deleteAll(List<String> ids) async {
+    await (db.update(db.txns)..where((t) => t.id.isIn(ids))).write(
+      TxnsCompanion(deletedAt: Value(_nowMs)),
+    );
+    notifyListeners();
+  }
+
+  /// Everyone, hidden people too, for exports.
+  Future<List<PersonRow>> allPeople() => db.select(db.people).get();
+
+  Future<List<SettlementRecord>> allSettlements() async {
+    final rows = await db.customSelect('''
+      SELECT s.local_day, s.amount, p.name AS person, a.name AS account
+      FROM settlement s JOIN person p ON p.id = s.person_id
+      LEFT JOIN account a ON a.id = s.account_id
+      WHERE s.deleted_at IS NULL ORDER BY s.at_ms DESC''').get();
+    return [
+      for (final r in rows)
+        SettlementRecord(
+          day: r.read<String>('local_day'),
+          amount: Money(r.read<int>('amount')),
+          personName: r.read<String>('person'),
+          accountName: r.readNullable<String>('account') ?? '',
+        ),
+    ];
   }
 
   Future<void> deleteTxn(String id) => _setDeleted(id, _nowMs);

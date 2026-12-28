@@ -7,3 +7,4 @@
 - Phase 3: people, splits, someone else paid, owed and owing, part payments, refunds, reminder through the share sheet.
 - Phase 4: recurring bills with pay and undo, payday cycles, set-asides, daily amount with breakdown, affordability check, over-budget state.
 - Phase 5: loading screen, intro, guided setup with resume, sample data, settings, PIN with backoff, fingerprint, auto-lock, screenshot block, hidden amounts.
+- Phase 6: CSV import with mapping, duplicate check and undo, CSV export, passphrase-encrypted backup and restore, delete everything.

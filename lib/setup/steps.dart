@@ -86,9 +86,14 @@ class _IntroState extends State<Intro> {
 }
 
 class SetupStart extends StatelessWidget {
-  const SetupStart({super.key, required this.onSetUp, required this.onSample});
+  const SetupStart({
+    super.key,
+    required this.onSetUp,
+    required this.onSample,
+    required this.onRestore,
+  });
 
-  final VoidCallback onSetUp, onSample;
+  final VoidCallback onSetUp, onSample, onRestore;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -108,6 +113,12 @@ class SetupStart extends StatelessWidget {
                 subtitle: 'Five short steps',
                 icon: Icons.tune,
                 onTap: onSetUp,
+              ),
+              ItemRow(
+                title: 'Restore a backup',
+                subtitle: 'I have used Kasvo before',
+                icon: Icons.restore,
+                onTap: onRestore,
               ),
               ItemRow(
                 title: 'Explore with sample data',

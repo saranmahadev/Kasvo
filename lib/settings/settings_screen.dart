@@ -5,6 +5,8 @@ import '../design/widgets.dart';
 import '../home/safe_screen.dart';
 import '../money/bills_screen.dart';
 import '../money/categories_screen.dart';
+import 'export_screen.dart';
+import 'import_screen.dart';
 import 'security_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -45,6 +47,17 @@ class SettingsScreen extends StatelessWidget {
                 'Categories',
                 Icons.category_outlined,
                 CategoriesScreen(deps: deps),
+              ),
+            ],
+          ),
+          const SectionLabel('Your data'),
+          Panel(
+            children: [
+              row('Import CSV', Icons.upload_file, ImportScreen(deps: deps)),
+              row(
+                'Export and backup',
+                Icons.save_alt,
+                ExportScreen(deps: deps),
               ),
             ],
           ),

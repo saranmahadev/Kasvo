@@ -12,6 +12,12 @@ abstract class Device {
 
   /// True if the person passed the fingerprint or face check.
   Future<bool> authenticate(String reason);
+
+  /// Lets the person choose where to save; false if they cancel.
+  Future<bool> saveFile(String name, Uint8List bytes);
+
+  /// The chosen file's content, or null if they cancel.
+  Future<Uint8List?> openFile();
 }
 
 /// Talks to `MainActivity.kt`.
@@ -34,4 +40,15 @@ class AndroidDevice implements Device {
   Future<bool> authenticate(String reason) async =>
       await _channel.invokeMethod<bool>('authenticate', {'reason': reason}) ??
       false;
+
+  @override
+  Future<bool> saveFile(String name, Uint8List bytes) async =>
+      await _channel.invokeMethod<bool>('saveFile', {
+        'name': name,
+        'bytes': bytes,
+      }) ??
+      false;
+
+  @override
+  Future<Uint8List?> openFile() => _channel.invokeMethod<Uint8List>('openFile');
 }

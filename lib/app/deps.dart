@@ -5,12 +5,13 @@ import '../platform/device.dart';
 
 /// Everything screens are given.
 class Deps {
-  Deps({required this.ledger, required this.device, int pinRounds = 120000})
+  Deps({required this.ledger, required this.device, this.pinRounds = 120000})
     : lock = LockService(ledger, rounds: pinRounds);
 
   final Ledger ledger;
   final Device device;
   final LockService lock;
+  final int pinRounds;
 
   String currency = 'INR';
   bool hideAmounts = false;

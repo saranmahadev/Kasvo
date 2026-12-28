@@ -7,11 +7,11 @@ Boards: `Import`, `MapColumns`, `ImportDone`, `Export`, `Restore`.
 - **Backup** holds every table, encrypted with AES-256-GCM under a key derived from your passphrase (PBKDF2-SHA256). The app lock PIN is not included.
 - Files are chosen with Android's own picker, so no storage permission is needed.
 
-- [ ] DAT-1 CSV text reads and writes quotes, commas, semicolons and line breaks
-- [ ] DAT-2 Export holds every transaction and payment, and is safe to open in a spreadsheet
-- [ ] DAT-3 Import maps columns and reads the common date formats and debit/credit columns
-- [ ] DAT-4 Rows already recorded are skipped as duplicates, and an import can be undone
-- [ ] DAT-5 A backup restores everything on a new install
-- [ ] DAT-6 A wrong passphrase or damaged file changes nothing
-- [ ] DAT-7 Everything can be deleted after confirming
+- [x] DAT-1 CSV text reads and writes quotes, commas, semicolons and line breaks
+- [x] DAT-2 Export holds every transaction and payment, and is safe to open in a spreadsheet
+- [x] DAT-3 Import maps columns and reads the common date formats and debit/credit columns
+- [x] DAT-4 Rows already recorded are skipped as duplicates, and an import can be undone
+- [x] DAT-5 A backup restores everything on a new install
+- [x] DAT-6 A wrong passphrase or damaged file changes nothing
+- [x] DAT-7 Everything can be deleted after confirming
 - [?] DAT-8 The file picker saves and opens files on a real phone

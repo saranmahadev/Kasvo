@@ -55,10 +55,10 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 6: Data ownership
 **Release 0.7.0. Exit gate:** a backup restores everything on a fresh install; a bank CSV imports without duplicates.
 
-- [ ] CSV import: column mapping, date formats, duplicate check, undo
-- [ ] CSV export
-- [ ] Passphrase-encrypted backup and restore
-- [ ] Delete everything
+- [x] CSV import: column mapping, date formats, duplicate check, undo
+- [x] CSV export
+- [x] Passphrase-encrypted backup and restore
+- [x] Delete everything
 
 ## Phase 7: Daily ease
 **Release 0.8.0. Exit gate:** pending jobs are cleared from one list; an expense can be started from the home screen.

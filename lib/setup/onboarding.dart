@@ -6,6 +6,7 @@ import '../data/plan.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../lock/pin_pad.dart';
+import '../settings/export_screen.dart';
 import 'steps.dart';
 import 'sample.dart';
 
@@ -46,7 +47,11 @@ class _OnboardingState extends State<Onboarding> {
   Widget build(BuildContext context) => switch (_step) {
     null => const Scaffold(),
     'intro' => Intro(onDone: () => _go('start')),
-    'start' => SetupStart(onSetUp: () => _go('currency'), onSample: _sample),
+    'start' => SetupStart(
+      onSetUp: () => _go('currency'),
+      onSample: _sample,
+      onRestore: () => push(context, RestoreScreen(deps: deps)),
+    ),
     'currency' => CurrencyStep(deps: deps, onNext: () => _go('accounts')),
     'accounts' => AccountsStep(deps: deps, onNext: () => _go('bills')),
     'bills' => BillsStep(deps: deps, onNext: () => _go('aside')),

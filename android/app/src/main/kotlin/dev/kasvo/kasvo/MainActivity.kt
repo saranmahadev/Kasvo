@@ -10,8 +10,17 @@ import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+
+private const val SAVE = 41
+private const val OPEN = 42
+private const val MAX_BYTES = 20 * 1024 * 1024
 
 class MainActivity : FlutterActivity() {
+    // The one file request waiting for the picker to return.
+    private var pending: MethodChannel.Result? = null
+    private var pendingBytes: ByteArray? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kasvo/device")
@@ -35,9 +44,72 @@ class MainActivity : FlutterActivity() {
                     "biometricsAvailable" -> result.success(biometricsAvailable())
                     "authenticate" ->
                         authenticate(call.argument<String>("reason") ?: "Unlock", result)
+                    "saveFile" -> pick(
+                        result,
+                        Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            .putExtra(Intent.EXTRA_TITLE, call.argument<String>("name")),
+                        SAVE,
+                        call.argument<ByteArray>("bytes"),
+                    )
+                    "openFile" ->
+                        pick(result, Intent(Intent.ACTION_OPEN_DOCUMENT), OPEN, null)
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun pick(
+        result: MethodChannel.Result,
+        intent: Intent,
+        code: Int,
+        bytes: ByteArray?,
+    ) {
+        if (pending != null) {
+            result.error("busy", "A file is already being chosen", null)
+            return
+        }
+        pending = result
+        pendingBytes = bytes
+        startActivityForResult(
+            intent.addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
+            code,
+        )
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != SAVE && requestCode != OPEN) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val result = pending ?: return
+        val bytes = pendingBytes
+        pending = null
+        pendingBytes = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            result.success(if (requestCode == SAVE) false else null)
+            return
+        }
+        try {
+            if (requestCode == SAVE) {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes!!) }
+                result.success(true)
+            } else {
+                contentResolver.openInputStream(uri)!!.use { input ->
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        require(out.size() <= MAX_BYTES) { "too large" }
+                    }
+                    result.success(out.toByteArray())
+                }
+            }
+        } catch (e: Exception) {
+            result.error("file", "The file could not be read or written", null)
+        }
     }
 
     private fun biometricsAvailable(): Boolean = when {
