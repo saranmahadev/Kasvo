@@ -89,10 +89,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                   '${amount.minor * 100 ~/ r.total.minor}%  ',
                                   style: TextStyle(color: t.inkMuted),
                                 ),
-                                Text(
-                                  deps.money(amount),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      deps.money(amount),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -302,21 +307,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           color: d == _day ? t.onAction : t.ink,
                           fontSize: 11,
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              '$d',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                        // A small square shrinks its figures to fit.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '$d',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            if ((days[d]?.$1.minor ?? 0) > 0)
-                              Text('+${_short(days[d]!.$1.minor)}'),
-                            if ((days[d]?.$2.minor ?? 0) > 0)
-                              Text('−${_short(days[d]!.$2.minor)}'),
-                          ],
+                              if ((days[d]?.$1.minor ?? 0) > 0)
+                                Text('+${_short(days[d]!.$1.minor)}'),
+                              if ((days[d]?.$2.minor ?? 0) > 0)
+                                Text('−${_short(days[d]!.$2.minor)}'),
+                            ],
+                          ),
                         ),
                       ),
                     ),

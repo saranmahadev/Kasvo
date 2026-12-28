@@ -47,6 +47,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
         TabTitle(
           tr('Activity'),
           trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
                 key: const Key('calendar'),

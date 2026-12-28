@@ -163,7 +163,10 @@ class SectionLabel extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(text, style: style)),
-          if (trailing != null) Text(trailing!, style: style),
+          if (trailing != null)
+            Flexible(
+              child: Text(trailing!, style: style, textAlign: TextAlign.end),
+            ),
         ],
       ),
     );
@@ -215,6 +218,18 @@ class ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final end =
+        trailing ??
+        (value == null
+            ? null
+            : Text(
+                value!,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: valueColor ?? t.ink,
+                ),
+              ));
     return ListTile(
       onTap: onTap,
       minTileHeight: 56,
@@ -228,18 +243,16 @@ class ItemRow extends StatelessWidget {
       subtitle: subtitle == null || subtitle!.isEmpty
           ? null
           : Text(subtitle!, style: TextStyle(color: t.inkMuted)),
-      trailing:
-          trailing ??
-          (value == null
-              ? null
-              : Text(
-                  value!,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: valueColor ?? t.ink,
-                  ),
-                )),
+      trailing: end == null
+          ? null
+          // An amount or button never takes more than its share of the row,
+          // however long it is or large the text.
+          : ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+              ),
+              child: FittedBox(fit: BoxFit.scaleDown, child: end),
+            ),
     );
   }
 }
