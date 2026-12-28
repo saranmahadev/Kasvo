@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/tr.dart';
 import 'tokens.dart';
 
-/// The K mark on its white tile, as on the launcher icon.
+/// Three rising dots on their pane of glass, as on the launcher icon.
 class Logo extends StatelessWidget {
   const Logo({super.key, required this.size});
 
@@ -21,26 +21,53 @@ class _Mark extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Drawn on a 64 unit grid.
-    canvas.scale(size.width / 64);
-    canvas.drawRRect(
-      RRect.fromLTRBR(0, 0, 64, 64, const Radius.circular(18)),
-      Paint()..color = logoPaper,
-    );
-    Paint stroke(Color color) => Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 7
-      ..strokeCap = StrokeCap.round;
+    // The same 512 unit square as tool/make_icon.dart.
+    canvas.scale(size.width / 512);
+    final tile = RRect.fromLTRBR(0, 0, 512, 512, const Radius.circular(118));
     canvas
-      ..drawLine(const Offset(20, 15), const Offset(20, 49), stroke(logoInk))
-      ..drawPath(
-        Path()
-          ..moveTo(20, 35)
-          ..cubicTo(28, 33, 38, 27, 45, 17),
-        stroke(logoAccent),
+      ..clipRRect(tile)
+      ..drawRRect(tile, Paint()..color = logoPaper);
+    const places = [(118.0, 124.0, 235.0), (440.0, 300.0, 205.0)];
+    for (final (i, (x, y, r)) in [...places, (150.0, 468.0, 195.0)].indexed) {
+      final (inner, outer) = logoOrbs[i];
+      final area = Rect.fromCircle(center: Offset(x, y), radius: r);
+      canvas.drawCircle(
+        area.center,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              inner.withValues(alpha: 0.9),
+              outer.withValues(alpha: 0.75),
+              outer.withValues(alpha: 0),
+            ],
+            stops: const [0, 0.6, 1],
+          ).createShader(area),
+      );
+    }
+    const centre = Offset(256, 256);
+    canvas
+      ..drawCircle(
+        centre.translate(0, 14),
+        160,
+        Paint()
+          ..color = logoShadow.withValues(alpha: 0.22)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
       )
-      ..drawLine(const Offset(29, 33), const Offset(45, 49), stroke(logoInk));
+      ..drawCircle(centre, 160, Paint()..color = logoGlass)
+      ..drawCircle(
+        centre,
+        160,
+        Paint()
+          ..color = logoEdge
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+    // Growth: three rising dots, smallest first.
+    canvas
+      ..drawCircle(const Offset(176, 316), 24, Paint()..color = logoInk)
+      ..drawCircle(const Offset(232, 268), 30, Paint()..color = logoMid)
+      ..drawCircle(const Offset(316, 208), 52, Paint()..color = logoAccent);
   }
 
   @override

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- A new app icon after Moment's: soft orbs, a pane of glass and three rising dots,
+  also on the loading screen, with a themed icon for Android 13 and later.
+
 ## 1.0.1
 
 - A calmer Money tab: the spendable figure with net worth, your accounts, and

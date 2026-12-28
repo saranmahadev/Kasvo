@@ -1,15 +1,25 @@
-<!-- The K mark from specs/design/Main, scaled into the adaptive safe zone. -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_icon.dart. Do not edit. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="1.25" android:scaleY="1.25" android:translateX="14" android:translateY="14">
-        <path android:pathData="M20,15v34" android:strokeColor="#123C32"
-            android:strokeWidth="7" android:strokeLineCap="round" />
-        <path android:pathData="M20,35C28,33 38,27 45,17" android:strokeColor="#55B89A"
-            android:strokeWidth="7" android:strokeLineCap="round" />
-        <path android:pathData="M29,33l16,16" android:strokeColor="#123C32"
-            android:strokeWidth="7" android:strokeLineCap="round" />
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.140625" android:scaleY="0.140625">
+        <path android:pathData="M60,270a196,196 0 1,0 392,0a196,196 0 1,0 -392,0z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="256" android:centerY="270" android:gradientRadius="196">
+                    <item android:offset="0.0" android:color="#380B2A22" />
+                    <item android:offset="0.78" android:color="#2E0B2A22" />
+                    <item android:offset="1.0" android:color="#000B2A22" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M96,256a160,160 0 1,0 320,0a160,160 0 1,0 -320,0z" android:fillColor="#FFEFF6F2"
+            android:fillAlpha="0.86" android:strokeColor="#FFFFFF" android:strokeWidth="3" />
+        <path android:pathData="M152,316a24,24 0 1,0 48,0a24,24 0 1,0 -48,0z" android:fillColor="#123C32" />
+        <path android:pathData="M202,268a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z" android:fillColor="#1D6B53" />
+        <path android:pathData="M264,208a52,52 0 1,0 104,0a52,52 0 1,0 -104,0z" android:fillColor="#55B89A" />
     </group>
 </vector>

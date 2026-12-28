@@ -78,6 +78,17 @@ extension TokensX on BuildContext {
 }
 
 /// The logo keeps its own colours in light and dark.
-const logoPaper = Color(0xFFFFFFFF);
+const logoPaper = Color(0xFFF5F7F2);
+const logoGlass = Color(0xDBEFF6F2);
+const logoEdge = Color(0xFFFFFFFF);
+const logoShadow = Color(0xFF0B2A22);
 const logoInk = Color(0xFF123C32);
+const logoMid = Color(0xFF1D6B53);
 const logoAccent = Color(0xFF55B89A);
+
+/// Inner and outer colour of each soft orb behind the mark.
+const logoOrbs = [
+  (Color(0xFF8FD9C0), Color(0xFF55B89A)),
+  (Color(0xFF2E8267), Color(0xFF1D6B53)),
+  (Color(0xFFFBE3B4), Color(0xFFF2C879)),
+];
