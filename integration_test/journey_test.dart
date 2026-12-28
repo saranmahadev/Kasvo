@@ -1,5 +1,6 @@
 // The whole app on a real engine with the real encrypted database on disk.
 // Device features are faked. Run with scripts/e2e.sh.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -218,5 +219,60 @@ void main() {
     expect(deps.languageCode.value, 'ta');
     expect(find.text('Home'), findsNothing);
     await deps.setLanguage('en');
+  });
+
+  testWidgets('E2E an old bank statement comes in without moving the balance', (
+    t,
+  ) async {
+    await launch(t);
+    final bank = (await deps.ledger.accounts()).first;
+    final count = (await deps.ledger.txns()).length;
+    device.picked = utf8.encode(
+      'MY BANK\nAccount,123\nDate,Narration,Amount,Dr/Cr\n'
+      '05/01/2020,Old rent,"Rs. 8,000",DR\n'
+      '06/01/2020,Old pay,30000,CR\n',
+    );
+    await tapKey(t, 'settings');
+    await tapText(t, 'Import CSV');
+    await tapText(t, 'Choose a file');
+    await tapText(t, 'Import 2 rows');
+    expect((await deps.ledger.txns()).length, count + 2);
+    expect((await deps.ledger.accounts()).first.balance, bank.balance);
+    await restart(t);
+    expect((await deps.ledger.accounts()).first.balance, bank.balance);
+  });
+
+  testWidgets('E2E an account is hidden and restored', (t) async {
+    await launch(t);
+    final before = (await deps.ledger.accounts()).length;
+    await tapKey(t, 'tab-money');
+    final row = find.widgetWithText(ListTile, 'Cash').first;
+    await tap(t, row);
+    await tapKey(t, 'hide-account');
+    await tapKey(t, 'confirm');
+    expect((await deps.ledger.accounts()).length, before - 1);
+    await waitForMessages(t);
+    await tapKey(t, 'restore-Cash');
+    expect((await deps.ledger.accounts()).length, before);
+  });
+
+  testWidgets('E2E starting over goes through setup again, with going back', (
+    t,
+  ) async {
+    await launch(t);
+    await deps.erase();
+    await t.pumpAndSettle();
+    await tapText(t, 'Set up my money');
+    await tapText(t, 'Continue');
+    await fill(t, 'balance-Bank', '₹1,000/-');
+    await tapText(t, 'Continue');
+    await tapKey(t, 'setup-back');
+    await fill(t, 'balance-Bank', '2000');
+    await tapText(t, 'Continue');
+    await fill(t, 'bill-Rent', '500');
+    await fill(t, 'day-Rent', '5');
+    await tapText(t, 'Continue');
+    expect((await deps.ledger.accounts()).single.balance.minor, 200000);
+    expect((await deps.ledger.bills()).single.dayOfMonth, 5);
   });
 }

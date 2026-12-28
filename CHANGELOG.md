@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0
+
+The first stable release. The 1.1.0 to 1.10.0 entries below were build
+milestones that were never published; 1.0.0 contains all of them. The build
+number keeps rising (21), so it installs over any earlier test build.
+
+- A balance check keeps its sign; hiding an account asks first and can be
+  restored; double taps no longer pay or create twice.
+- Setup can go back, never drops what was typed, and asks for a bill's day.
+- Quick add fits small phones; Home asks for money before calling it spending.
+- Bank CSV files with extra lines, Dr/Cr columns or `Rs.` amounts are read;
+  old statements no longer change today's balance.
+- Large text no longer breaks rows, reports or the calendar.
+- End-to-end, random-operation and every-screen tests.
+
 ## 1.10.0
 - Sound and touch: gentle cues that answer what you do, each with its own switch.
 

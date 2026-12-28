@@ -76,6 +76,11 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 - [x] App icon and splash, release signing
 - [x] Release workflow
 
+## 1.0.0
+
+Phases 0 to 19 and the beginner audit ([criteria](specs/features/stability.md))
+ship together as 1.0.0. The versions beside each phase were build milestones.
+
 ## Checkpoint: device testing
 - [ ] Walk every `[?]` item on a real phone before the first public release
 - [ ] Added in phases 9 to 17: camera and gallery receipts, PDF drawing (including Tamil), the three new widgets, budget notifications, books on the real database, tablet or foldable layout

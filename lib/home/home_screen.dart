@@ -250,8 +250,9 @@ class HomeScreen extends StatelessWidget {
                   child: Text(tr('Add account')),
                 ),
               ],
-            )
-          else
+            ),
+          if (data.noMoney) const SizedBox(height: 12),
+          if (!data.noMoney)
             Figure(
               caption: over ? tr('Over today by') : tr('Left to spend today'),
               value: deps.money(over ? -r.leftToday : r.leftToday),
