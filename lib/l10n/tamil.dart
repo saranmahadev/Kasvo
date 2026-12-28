@@ -538,6 +538,10 @@ const tamil = <String, String>{
   'Money in': 'வரவுத் தொகை',
   'Dates like 03/04 are': '03/04 போன்ற தேதிகள்',
   'Into account': 'சேரும் கணக்கு',
+  'My balance already includes the older rows':
+      'பழைய வரிசைகள் என் இருப்பில் ஏற்கனவே கணக்கிடப்பட்டுள்ளன',
+  'Today’s balance stays as you entered it.':
+      'இன்றைய இருப்பு நீங்கள் உள்ளிட்டபடியே இருக்கும்.',
   'First rows': 'முதல் வரிசைகள்',
   '{unreadable} unreadable': '{unreadable} படிக்க முடியவில்லை',
   '(no description)': '(விளக்கம் இல்லை)',

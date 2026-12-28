@@ -113,6 +113,17 @@ class Ledger extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Moves the starting balance by [minor], whatever kind of account.
+  Future<void> shiftOpening(String id, int minor) async {
+    if (minor == 0) return;
+    await db.customUpdate(
+      'UPDATE account SET opening = opening + ? WHERE id = ?',
+      variables: [Variable(minor), Variable(id)],
+      updates: {db.accounts},
+    );
+    notifyListeners();
+  }
+
   Future<void> hideAccount(String id) async {
     await (db.update(db.accounts)..where((a) => a.id.equals(id))).write(
       AccountsCompanion(deletedAt: Value(_nowMs)),

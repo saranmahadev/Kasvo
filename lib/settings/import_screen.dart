@@ -10,6 +10,7 @@ import '../app/deps.dart';
 import '../data/csv_transfer.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
+import '../feedback/cue_widgets.dart';
 import '../domain/csv.dart';
 import '../domain/day.dart';
 
@@ -30,13 +31,17 @@ class _ImportScreenState extends State<ImportScreen> {
   List<AccountView> _accounts = [];
   String? _account;
   Imported? _done;
+  bool _before = true;
+  Map<String, String> _since = {};
 
   Future<void> _choose() async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final bytes = await widget.deps.device.openFile();
       if (bytes == null) return;
-      final table = parseCsv(utf8.decode(bytes, allowMalformed: true));
+      final table = fromHeader(
+        parseCsv(utf8.decode(bytes, allowMalformed: true)),
+      );
       if (table.length < 2) {
         return refuse(messenger, tr('The file has no rows'));
       }
@@ -44,10 +49,15 @@ class _ImportScreenState extends State<ImportScreen> {
       if (accounts.isEmpty) {
         return refuse(messenger, tr('Add an account first'));
       }
+      final since = {
+        for (final a in accounts)
+          a.id: await accountSince(widget.deps.ledger, a.id),
+      };
       if (!mounted) return;
       setState(() {
+        _since = since;
         _table = table;
-        _map = guessMapping(table.first);
+        _map = guessMapping(table.first, table.skip(1));
         _accounts = accounts;
         _account = accounts.first.id;
       });
@@ -61,6 +71,7 @@ class _ImportScreenState extends State<ImportScreen> {
       widget.deps.ledger,
       rows,
       accountId: _account!,
+      beforeBalance: _before,
     );
     if (mounted) setState(() => _done = done);
     cues.play(Cue.cleared);
@@ -147,6 +158,7 @@ class _ImportScreenState extends State<ImportScreen> {
             amount: m.amount,
             debit: m.debit,
             credit: m.credit,
+            direction: m.direction,
           ),
         ),
         column(
@@ -158,12 +170,18 @@ class _ImportScreenState extends State<ImportScreen> {
             amount: m.amount,
             debit: m.debit,
             credit: m.credit,
+            direction: m.direction,
           ),
         ),
         column(
           tr('Amount (minus is money out)'),
           m.amount,
-          (i) => Mapping(date: m.date, title: m.title, amount: i),
+          (i) => Mapping(
+            date: m.date,
+            title: m.title,
+            amount: i,
+            direction: m.direction,
+          ),
         ),
         column(
           tr('Money out'),
@@ -189,6 +207,16 @@ class _ImportScreenState extends State<ImportScreen> {
           value: _account,
           onChanged: (a) => setState(() => _account = a),
         ),
+        if (parsed != null &&
+            parsed.rows.any(
+              (r) => dayOf(r.day).compareTo(_since[_account] ?? '') < 0,
+            ))
+          CueSwitch(
+            title: Text(tr('My balance already includes the older rows')),
+            subtitle: Text(tr('Today’s balance stays as you entered it.')),
+            value: _before,
+            onChanged: (v) => setState(() => _before = v),
+          ),
         if (parsed != null) ...[
           SectionLabel(
             tr('First rows'),

@@ -31,6 +31,6 @@ First run and daily use
 - [x] STAB-21 The month review starts on the last month in its first days and compares only with a month that has data
 
 Bringing data in, and coming back
-- [ ] STAB-22 A bank CSV with lines above the header, a Dr/Cr column or Rs. amounts is read correctly
-- [ ] STAB-23 Importing rows from before the account was added leaves its balance as entered, and can be undone
+- [x] STAB-22 A bank CSV with lines above the header, a Dr/Cr column or Rs. amounts is read correctly
+- [x] STAB-23 Importing rows from before the account was added leaves its balance as entered, and can be undone
 - [x] STAB-24 Check-in reminders continue for two months without opening the app

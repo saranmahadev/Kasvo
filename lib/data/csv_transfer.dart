@@ -90,19 +90,63 @@ DateTime? parseDate(String text, DateOrder order) {
 
 /// Which column holds what. Either [amount] or [debit]/[credit] is set.
 class Mapping {
-  const Mapping({this.date, this.title, this.amount, this.debit, this.credit});
+  const Mapping({
+    this.date,
+    this.title,
+    this.amount,
+    this.debit,
+    this.credit,
+    this.direction,
+  });
 
-  final int? date, title, amount, debit, credit;
+  /// [direction] is a column saying `Dr` or `Cr` beside one amount.
+  final int? date, title, amount, debit, credit, direction;
 
   bool get isComplete =>
       date != null && (amount != null || debit != null || credit != null);
 }
 
-Mapping guessMapping(List<String> header) {
+/// The table from its header row on: banks put their own lines above it.
+List<List<String>> fromHeader(List<List<String>> table) {
+  bool isHeader(List<String> row) {
+    final cells = [for (final c in row) c.toLowerCase()];
+    return cells.any((c) => c.contains('date')) &&
+        cells.any(
+          (c) => [
+            'amount',
+            'debit',
+            'credit',
+            'withdraw',
+            'deposit',
+            'money',
+          ].any(c.contains),
+        );
+  }
+
+  final at = table.indexWhere(isHeader);
+  return at <= 0 ? table : table.sublist(at);
+}
+
+final _direction = RegExp(r'^(dr|cr|debit|credit)\.?$', caseSensitive: false);
+
+Mapping guessMapping(
+  List<String> header, [
+  Iterable<List<String>> rows = const [],
+]) {
+  int? direction;
+  final sample = rows.take(20).toList();
+  for (var i = 0; i < header.length; i++) {
+    final cells = [
+      for (final r in sample)
+        if (i < r.length && r[i].trim().isNotEmpty) r[i].trim(),
+    ];
+    if (cells.isNotEmpty && cells.every(_direction.hasMatch)) direction = i;
+  }
   int? find(List<String> words) {
     for (final w in words) {
-      final i = header.indexWhere((h) => h.toLowerCase().contains(w));
-      if (i >= 0) return i;
+      for (var i = 0; i < header.length; i++) {
+        if (i != direction && header[i].toLowerCase().contains(w)) return i;
+      }
     }
     return null;
   }
@@ -115,6 +159,7 @@ Mapping guessMapping(List<String> header) {
     amount: debit == null && credit == null ? find(['amount']) : null,
     debit: debit,
     credit: credit,
+    direction: debit == null && credit == null ? direction : null,
   );
 }
 
@@ -144,6 +189,7 @@ class Parsed {
   var s = text.trim().toLowerCase();
   if (s.isEmpty) return null;
   final negative = s.startsWith('-') || s.startsWith('(') || s.endsWith('dr');
+  s = s.replaceAll(RegExp(r'rs\.?|inr'), '');
   s = s.replaceAll(RegExp(r'[^0-9.,]|^\.'), '');
   final money = Money.tryParse(s);
   return money == null || money.minor == 0 ? null : (money, negative);
@@ -160,6 +206,9 @@ Parsed readRows(Iterable<List<String>> rows, Mapping map, DateOrder order) {
     if (map.amount != null) {
       final v = _signed(at(map.amount));
       if (v != null) (amount, income) = (v.$1, !v.$2);
+      final way = at(map.direction).trim().toLowerCase();
+      if (way.startsWith('d')) income = false;
+      if (way.startsWith('c')) income = true;
     } else {
       final debit = _signed(at(map.debit)), credit = _signed(at(map.credit));
       if (debit != null) {
@@ -180,17 +229,32 @@ Parsed readRows(Iterable<List<String>> rows, Mapping map, DateOrder order) {
 }
 
 class Imported {
-  const Imported(this.ids, this.duplicates);
+  const Imported(this.ids, this.duplicates, {this.accountId, this.shift = 0});
+
+  /// How far the starting balance was moved, so undo can move it back.
+  final String? accountId;
+  final int shift;
 
   final List<String> ids;
   final int duplicates;
 }
 
-/// Saves [rows], leaving out ones already recorded in the account.
+/// The day the account was added, when its balance was entered.
+Future<String> accountSince(Ledger ledger, String accountId) async {
+  final row = await (ledger.db.select(
+    ledger.db.accounts,
+  )..where((a) => a.id.equals(accountId))).getSingle();
+  return dayOf(DateTime.fromMillisecondsSinceEpoch(row.createdAt));
+}
+
+/// Saves [rows], leaving out ones already recorded in the account. With
+/// [beforeBalance], rows older than the account are taken as already counted
+/// in its starting balance.
 Future<Imported> importRows(
   Ledger ledger,
   List<ImportRow> rows, {
   required String accountId,
+  bool beforeBalance = false,
 }) async {
   if (rows.isEmpty) return const Imported([], 0);
   final days = [for (final r in rows) dayOf(r.day)]..sort();
@@ -243,8 +307,23 @@ Future<Imported> importRows(
             ),
     );
   }
-  return Imported(await ledger.addAll(drafts), duplicates);
+  final ids = await ledger.addAll(drafts);
+  var shift = 0;
+  if (beforeBalance) {
+    final since = await accountSince(ledger, accountId);
+    for (final d in drafts) {
+      if (dayOf(d.at!).compareTo(since) < 0) {
+        shift += d.kind == TxnKind.income ? -d.amount.minor : d.amount.minor;
+      }
+    }
+    await ledger.shiftOpening(accountId, shift);
+  }
+  return Imported(ids, duplicates, accountId: accountId, shift: shift);
 }
 
-Future<void> undoImport(Ledger ledger, Imported done) =>
-    ledger.deleteAll(done.ids);
+Future<void> undoImport(Ledger ledger, Imported done) async {
+  if (done.accountId != null) {
+    await ledger.shiftOpening(done.accountId!, -done.shift);
+  }
+  await ledger.deleteAll(done.ids);
+}
