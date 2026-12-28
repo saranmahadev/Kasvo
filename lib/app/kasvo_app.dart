@@ -1,13 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/theme.dart';
+import '../design/widgets.dart';
+import '../lock/lock_screen.dart';
+import '../setup/onboarding.dart';
 import '../shell/app_shell.dart';
 import 'deps.dart';
 
-class KasvoApp extends StatelessWidget {
+class KasvoApp extends StatefulWidget {
   const KasvoApp({super.key, required this.deps});
 
   final Deps deps;
+
+  @override
+  State<KasvoApp> createState() => _KasvoAppState();
+}
+
+class _KasvoAppState extends State<KasvoApp> {
+  late bool _locked = widget.deps.lockOn;
+  late final AppLifecycleListener _lifecycle;
+  DateTime? _leftAt;
+
+  Deps get deps => widget.deps;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onStateChange: _changed);
+  }
+
+  Future<void> _changed(AppLifecycleState state) async {
+    if (state == AppLifecycleState.paused) {
+      _leftAt = deps.ledger.clock();
+    } else if (state == AppLifecycleState.resumed && _leftAt != null) {
+      final away = deps.ledger.clock().difference(_leftAt!).inSeconds;
+      _leftAt = null;
+      final after = int.parse(await deps.ledger.setting('lock.after') ?? '60');
+      if (mounted && deps.lockOn && away >= after) {
+        setState(() => _locked = true);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -15,6 +54,22 @@ class KasvoApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: kasvoTheme(Brightness.light),
     darkTheme: kasvoTheme(Brightness.dark),
-    home: AppShell(deps: deps),
+    // Kept alive underneath, so unlocking returns to the same screen.
+    builder: (context, child) => Stack(
+      children: [
+        Offstage(offstage: _locked, child: child),
+        if (_locked)
+          LockScreen(
+            deps: deps,
+            onUnlocked: () => setState(() => _locked = false),
+          ),
+      ],
+    ),
+    home: Watch<bool>(
+      on: deps.ledger,
+      load: () async => await deps.ledger.setting('setup.done') == 'yes',
+      builder: (context, done) =>
+          done ? AppShell(deps: deps) : Onboarding(deps: deps),
+    ),
   );
 }

@@ -41,6 +41,17 @@ class Ledger extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Removes every record, then the default categories are made again.
+  Future<void> eraseAll() async {
+    await db.transaction(() async {
+      for (final table in db.allTables) {
+        await db.delete(table).go();
+      }
+    });
+    await seedDefaults();
+    notifyListeners();
+  }
+
   // Accounts
 
   Future<String> addAccount({

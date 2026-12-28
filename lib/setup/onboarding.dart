@@ -1,0 +1,120 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/deps.dart';
+import '../data/ledger.dart';
+import '../data/plan.dart';
+import '../design/tokens.dart';
+import '../design/widgets.dart';
+import '../lock/pin_pad.dart';
+import 'steps.dart';
+import 'sample.dart';
+
+/// Intro and guided setup. The step is stored, so it resumes.
+class Onboarding extends StatefulWidget {
+  const Onboarding({super.key, required this.deps});
+
+  final Deps deps;
+
+  @override
+  State<Onboarding> createState() => _OnboardingState();
+}
+
+class _OnboardingState extends State<Onboarding> {
+  String? _step;
+
+  Deps get deps => widget.deps;
+
+  @override
+  void initState() {
+    super.initState();
+    deps.ledger.setting('setup.step').then((s) {
+      if (mounted) setState(() => _step = s ?? 'intro');
+    });
+  }
+
+  Future<void> _go(String step) async {
+    await deps.ledger.setSetting('setup.step', step);
+    if (mounted) setState(() => _step = step);
+  }
+
+  Future<void> _sample() async {
+    await loadSample(deps.ledger);
+    await deps.ledger.setSetting('setup.done', 'yes');
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_step) {
+    null => const Scaffold(),
+    'intro' => Intro(onDone: () => _go('start')),
+    'start' => SetupStart(onSetUp: () => _go('currency'), onSample: _sample),
+    'currency' => CurrencyStep(deps: deps, onNext: () => _go('accounts')),
+    'accounts' => AccountsStep(deps: deps, onNext: () => _go('bills')),
+    'bills' => BillsStep(deps: deps, onNext: () => _go('aside')),
+    'aside' => AsideStep(deps: deps, onNext: () => _go('pin')),
+    'pin' => SetupStep(
+      number: 5,
+      title: 'Protect Kasvo',
+      why: 'The PIN locks the app. Your data is already encrypted.',
+      onSkip: () => _go('ready'),
+      children: [
+        NewPin(
+          onDone: (pin) async {
+            await deps.lock.setPin(pin);
+            deps.lockOn = true;
+            await _go('ready');
+          },
+        ),
+      ],
+    ),
+    _ => ReadyStep(deps: deps),
+  };
+}
+
+class ReadyStep extends StatelessWidget {
+  const ReadyStep({super.key, required this.deps});
+
+  final Deps deps;
+
+  Future<(Plan, List<AccountView>, List<BillView>)> _load() async => (
+    await deps.ledger.plan(),
+    await deps.ledger.accounts(),
+    await deps.ledger.bills(),
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.tokens.ground,
+    body: SafeArea(
+      child: Watch<(Plan, List<AccountView>, List<BillView>)>(
+        on: deps.ledger,
+        load: _load,
+        builder: (context, data) {
+          final (plan, accounts, bills) = data;
+          return Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const TabTitle('You’re ready'),
+                Figure(
+                  caption: 'Safe to spend each day',
+                  value: deps.money(plan.result.daily),
+                  note: '${plan.result.days} days until payday',
+                  hero: true,
+                ),
+                const SizedBox(height: 16),
+                Text('${accounts.length} accounts added'),
+                Text('${bills.length} bills scheduled'),
+                const Spacer(),
+                BigButton(
+                  'Go to Home',
+                  onPressed: () => deps.ledger.setSetting('setup.done', 'yes'),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}

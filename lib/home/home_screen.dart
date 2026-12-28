@@ -4,7 +4,9 @@ import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../data/plan.dart';
+import '../design/tokens.dart';
 import '../design/widgets.dart';
+import '../settings/settings_screen.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
 import '../money/bills_screen.dart';
@@ -18,7 +20,10 @@ class HomeData {
     required this.owed,
     required this.due,
     required this.recent,
+    required this.sample,
   });
+
+  final bool sample;
 
   final Plan plan;
   final Money today, month, owed;
@@ -45,6 +50,7 @@ class HomeData {
           if (b.due.compareTo(soon) <= 0) b,
       ],
       recent: await ledger.txns(limit: 5),
+      sample: await ledger.setting('sample') == 'yes',
     );
   }
 }
@@ -53,6 +59,27 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.deps});
 
   final Deps deps;
+
+  Future<void> _erase(BuildContext context) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Erase the sample data?'),
+        content: const Text('Everything in the app is removed.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Erase'),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await deps.erase();
+  }
 
   @override
   Widget build(BuildContext context) => Watch<HomeData>(
@@ -71,7 +98,27 @@ class HomeScreen extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const TabTitle('Today'),
+          TabTitle(
+            'Today',
+            trailing: IconButton(
+              key: const Key('settings'),
+              tooltip: 'Settings',
+              onPressed: () => push(context, SettingsScreen(deps: deps)),
+              icon: const Icon(Icons.settings_outlined),
+            ),
+          ),
+          if (data.sample)
+            Panel(
+              color: context.tokens.tint,
+              padding: const EdgeInsets.all(12),
+              children: [
+                const Text('You are looking at sample data.'),
+                TextButton(
+                  onPressed: () => _erase(context),
+                  child: const Text('Erase and set up'),
+                ),
+              ],
+            ),
           Figure(
             caption: over ? 'Over today by' : 'Left to spend today',
             value: deps.money(over ? -r.leftToday : r.leftToday),

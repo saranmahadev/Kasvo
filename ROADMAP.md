@@ -49,8 +49,8 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 5: Setup and lock
 **Release 0.6.0. Exit gate:** a new install is set up step by step and reopens only with the PIN or fingerprint.
 
-- [ ] Splash, intro and guided setup with resume
-- [ ] PIN, biometrics, auto-lock, hide amounts, block screenshots
+- [x] Splash, intro and guided setup with resume
+- [x] PIN, biometrics, auto-lock, hide amounts, block screenshots
 
 ## Phase 6: Data ownership
 **Release 0.7.0. Exit gate:** a backup restores everything on a fresh install; a bank CSV imports without duplicates.

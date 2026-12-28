@@ -2,16 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'app/bootstrap.dart';
 import 'app/deps.dart';
-import 'app/kasvo_app.dart';
 import 'data/database.dart';
 import 'data/key_store.dart';
 import 'data/ledger.dart';
 import 'data/secure_database.dart';
 import 'platform/device.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(const Bootstrap(open: _open));
+}
+
+Future<Deps> _open() async {
   final dir = await getApplicationSupportDirectory();
   final db = AppDatabase(
     openEncryptedDatabase(
@@ -24,5 +28,6 @@ Future<void> main() async {
   await ledger.seedDefaults();
   final deps = Deps(ledger: ledger, device: AndroidDevice());
   await deps.load();
-  runApp(KasvoApp(deps: deps));
+  await deps.device.setSecure(deps.secureScreen);
+  return deps;
 }

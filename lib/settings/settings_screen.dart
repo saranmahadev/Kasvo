@@ -1,0 +1,66 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/deps.dart';
+import '../design/widgets.dart';
+import '../home/safe_screen.dart';
+import '../money/bills_screen.dart';
+import '../money/categories_screen.dart';
+import 'security_screen.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.deps});
+
+  final Deps deps;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(String title, IconData icon, Widget screen) =>
+        ItemRow(title: title, icon: icon, onTap: () => push(context, screen));
+    return Watch<String>(
+      on: deps.ledger,
+      load: () async => deps.currency,
+      builder: (context, currency) => SubPage(
+        title: 'Settings',
+        children: [
+          const SectionLabel('Protect'),
+          Panel(
+            children: [
+              row('Security', Icons.lock_outline, SecurityScreen(deps: deps)),
+            ],
+          ),
+          const SectionLabel('Your money'),
+          Panel(
+            children: [
+              row(
+                'Payday and set-asides',
+                Icons.savings_outlined,
+                PaydayScreen(deps: deps),
+              ),
+              row(
+                'Recurring bills',
+                Icons.event_repeat,
+                BillsScreen(deps: deps),
+              ),
+              row(
+                'Categories',
+                Icons.category_outlined,
+                CategoriesScreen(deps: deps),
+              ),
+            ],
+          ),
+          const SectionLabel('Currency'),
+          Choices<String>(
+            options: const [
+              ('INR', 'INR'),
+              ('USD', 'USD'),
+              ('EUR', 'EUR'),
+              ('GBP', 'GBP'),
+            ],
+            value: currency,
+            onChanged: deps.setCurrency,
+          ),
+        ],
+      ),
+    );
+  }
+}
