@@ -53,7 +53,7 @@ class AccountDetailScreen extends StatelessWidget {
                 context,
                 title: tr('Hide this account?'),
                 body: tr(
-                  'It leaves your lists and totals. Its records stay, and you can restore it from the Money tab.',
+                  'It leaves your lists and totals. Its records stay, and you can restore it under Manage on the Money tab.',
                 ),
                 action: tr('Hide'),
               );

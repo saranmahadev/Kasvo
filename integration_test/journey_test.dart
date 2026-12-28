@@ -252,6 +252,7 @@ void main() {
     await tapKey(t, 'confirm');
     expect((await deps.ledger.accounts()).length, before - 1);
     await waitForMessages(t);
+    await tapKey(t, 'manage');
     await tapKey(t, 'restore-Cash');
     expect((await deps.ledger.accounts()).length, before);
   });

@@ -53,6 +53,7 @@ void main() {
     expect(await h.ledger.accounts(), hasLength(1));
     await tapAndSettle(t, find.byKey(const Key('confirm')));
     expect(await h.ledger.accounts(), isEmpty);
+    await tapAndSettle(t, find.byKey(const Key('manage')));
     await t.scrollUntilVisible(
       find.byKey(const Key('restore-Bank')),
       200,

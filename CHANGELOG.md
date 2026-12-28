@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- A calmer Money tab: the spendable figure with net worth, your accounts, and
+  four planning tiles. Payday, categories, templates, deposits and hidden
+  accounts moved under Manage.
+
 ## 1.0.0
 
 The first stable release. The 1.1.0 to 1.10.0 entries below were build

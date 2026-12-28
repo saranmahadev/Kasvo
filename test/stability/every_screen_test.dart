@@ -51,6 +51,7 @@ final screens = <String, Widget Function(Deps)>{
   'inbox': (d) => InboxScreen(deps: d),
   'review': (d) => ReviewScreen(deps: d),
   'account form': (d) => AccountForm(deps: d),
+  'manage': (d) => ManageMoneyScreen(deps: d),
   'bills': (d) => BillsScreen(deps: d),
   'bill form': (d) => BillForm(deps: d),
   'budgets': (d) => BudgetsScreen(deps: d),

@@ -10,4 +10,4 @@ Data (schema 8): `goal` (name, target, target date, per payday, held in), `goal_
 - [x] WEA-1 A fixed deposit grows by quarterly compounding up to maturity; closing it records the interest as income
 - [x] WEA-2 Other assets keep the value you typed, with its date, and can be left out of net worth
 - [x] WEA-3 Net worth is explained line by line and shown over six months
-- [x] WEA-4 The Money tab shows net worth and links to goals, loans and deposits
+- [x] WEA-4 The Money tab shows net worth and links to goals and loans; deposits are under Manage
