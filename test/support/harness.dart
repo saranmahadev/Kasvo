@@ -1,0 +1,42 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kasvo/app/deps.dart';
+import 'package:kasvo/app/kasvo_app.dart';
+import 'package:kasvo/data/database.dart';
+import 'package:kasvo/data/ledger.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Monday, 12 January 2026, as on the design boards.
+final testNow = DateTime(2026, 1, 12, 14, 30);
+
+class Harness {
+  Harness({DateTime? now}) : now = now ?? testNow {
+    var n = 0;
+    db = AppDatabase(NativeDatabase.memory());
+    ledger = Ledger(db, clock: () => this.now, newId: () => 'id${n++}');
+    deps = Deps(ledger: ledger);
+  }
+
+  DateTime now;
+  late final AppDatabase db;
+  late final Ledger ledger;
+  late final Deps deps;
+
+  Future<void> enterAmount(WidgetTester tester, String amount) =>
+      tester.enterText(find.byKey(const Key('amount')), amount);
+
+  Future<void> start(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await ledger.seedDefaults();
+    await tester.pumpWidget(KasvoApp(deps: deps));
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
