@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:kasvo/domain/reminders.dart';
 import 'package:kasvo/platform/device.dart';
 
 class FakeDevice implements Device {
@@ -11,6 +12,22 @@ class FakeDevice implements Device {
 
   final saved = <String, Uint8List>{};
   Uint8List? picked;
+  List<Reminder> reminders = [];
+  String? launch;
+  bool allowNotifications = true;
+
+  @override
+  Future<bool> requestNotifications() async => allowNotifications;
+
+  @override
+  Future<void> scheduleReminders(List<Reminder> all) async => reminders = all;
+
+  @override
+  Future<String?> takeLaunchAction() async {
+    final action = launch;
+    launch = null;
+    return action;
+  }
 
   @override
   Future<bool> saveFile(String name, Uint8List bytes) async {
