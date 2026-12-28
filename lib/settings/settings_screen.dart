@@ -9,6 +9,7 @@ import '../money/categories_screen.dart';
 import 'books_screen.dart';
 import 'currencies_screen.dart';
 import 'export_screen.dart';
+import 'extras_screen.dart';
 import 'habits_choices.dart';
 import 'import_screen.dart';
 import 'reminders_screen.dart';
@@ -42,6 +43,11 @@ class SettingsScreen extends StatelessWidget {
                 'Reminders',
                 Icons.notifications_none,
                 RemindersScreen(deps: deps),
+              ),
+              row(
+                tr('Widgets and milestones'),
+                Icons.emoji_events_outlined,
+                ExtrasScreen(deps: deps),
               ),
               const ItemRow(
                 title: 'Widget, shortcut and tile',

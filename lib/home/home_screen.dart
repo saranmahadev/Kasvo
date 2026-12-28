@@ -9,12 +9,14 @@ import '../data/budgets.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
 import '../data/loans.dart';
+import '../data/milestones.dart';
 import '../data/plan.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../settings/settings_screen.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
+import '../domain/season.dart' as season;
 import '../l10n/tr.dart';
 import '../money/bills_screen.dart';
 import '../money/budgets_screen.dart';
@@ -33,7 +35,12 @@ class HomeData {
     required this.pending,
     required this.near,
     required this.loansDue,
+    this.milestone,
+    this.greeting,
   });
+
+  final Milestone? milestone;
+  final String? greeting;
 
   final List<LoanView> loansDue;
 
@@ -69,6 +76,10 @@ class HomeData {
       ],
       recent: await ledger.txns(limit: 5),
       sample: await ledger.setting('sample') == 'yes',
+      milestone: await ledger.newMilestone(),
+      greeting: await deps.main.setting('seasonal') == 'off'
+          ? null
+          : season.greeting(now),
       pending: (await ledger.inbox()).count,
       loansDue: [
         for (final l in await ledger.loans())
@@ -146,6 +157,38 @@ class HomeScreen extends StatelessWidget {
               icon: const Icon(Icons.settings_outlined),
             ),
           ),
+          if (data.greeting != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(Icons.celebration_outlined, color: context.tokens.link),
+                  const SizedBox(width: 8),
+                  Text(tr(data.greeting!)),
+                ],
+              ),
+            ),
+          if (data.milestone case final m?) ...[
+            Panel(
+              color: context.tokens.tint,
+              padding: const EdgeInsets.all(12),
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.emoji_events, color: context.tokens.link),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(tr(m.title))),
+                    TextButton(
+                      key: const Key('milestone-ok'),
+                      onPressed: () => deps.ledger.seeMilestone(m.id),
+                      child: Text(tr('Nice')),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           if (data.sample) ...[
             Panel(
               color: context.tokens.tint,

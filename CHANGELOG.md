@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.0
+- Widgets for today, budget and next bill; milestones and festival greetings
+
 ## 1.6.0
 - Foreign currencies with your own rates, and separate encrypted books
 

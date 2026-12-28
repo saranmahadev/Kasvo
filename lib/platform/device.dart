@@ -27,6 +27,9 @@ abstract class Device {
   /// A PDF drawn from lines of text and pictures.
   Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks);
 
+  /// Gives the home screen widgets their words.
+  Future<void> updateWidgets(Map<String, String> values);
+
   /// Shows a notification now.
   Future<void> notify(int id, String title, String body);
 
@@ -79,6 +82,10 @@ class AndroidDevice implements Device {
   @override
   Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks) =>
       _channel.invokeMethod<Uint8List>('renderPdf', {'blocks': blocks});
+
+  @override
+  Future<void> updateWidgets(Map<String, String> values) =>
+      _channel.invokeMethod('updateWidgets', values);
 
   @override
   Future<void> notify(int id, String title, String body) =>

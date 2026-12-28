@@ -4,6 +4,7 @@ import '../data/budgets.dart';
 import '../data/cards.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
+import '../data/widget_snapshot.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../lock/lock_screen.dart';
@@ -53,6 +54,7 @@ class _KasvoAppState extends State<KasvoApp> {
   Future<void> _tell() async {
     try {
       await deps.ledger.postInterest();
+      await deps.device.updateWidgets(await widgetSnapshot(deps));
       await deps.device.scheduleReminders(await deps.ledger.reminders());
       for (final a in await deps.ledger.takeBudgetAlerts()) {
         await deps.device.notify(a.id, a.title, a.body);

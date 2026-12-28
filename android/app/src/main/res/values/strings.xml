@@ -1,3 +1,7 @@
 <resources>
     <string name="add_expense">Add expense</string>
+    <string name="widget_today">Left today</string>
+    <string name="widget_budget">Budget</string>
+    <string name="widget_bill">Next bill</string>
+    <string name="open_to_see">Open Kasvo to see</string>
 </resources>

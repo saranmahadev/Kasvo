@@ -47,11 +47,7 @@ void main() {
     final (h, bank) = await set();
     for (var i = 0; i < 7; i++) {
       await h.ledger.addTxn(
-        TxnDraft.expense(
-          const Money(100),
-          bank,
-          at: DateTime(2026, 1, 12 - i),
-        ),
+        TxnDraft.expense(const Money(100), bank, at: DateTime(2026, 1, 12 - i)),
       );
     }
     final done = {

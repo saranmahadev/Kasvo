@@ -121,6 +121,11 @@ class MainActivity : FlutterActivity() {
                     } catch (e: Exception) {
                         result.error("pdf", "The report could not be made", null)
                     }
+                    "updateWidgets" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        saveWidgets(this, call.arguments as Map<String, String>)
+                        result.success(null)
+                    }
                     "notify" -> {
                         sendBroadcast(
                             Intent(this, ReminderReceiver::class.java)
