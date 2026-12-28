@@ -18,6 +18,12 @@ class FakeDevice implements Device {
 
   final notified = <String>[];
   Uint8List? photo;
+  Map<String, String> widgets = {};
+
+  @override
+  Future<void> updateWidgets(Map<String, String> values) async =>
+      widgets = values;
+
   List<Map<String, Object?>> pdf = [];
 
   @override
