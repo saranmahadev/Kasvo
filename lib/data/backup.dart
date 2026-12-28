@@ -17,7 +17,7 @@ class BackupError implements Exception {
 }
 
 /// The app lock belongs to the phone, not to the records.
-bool _deviceOnly(String key) => key.startsWith('lock.');
+bool _deviceOnly(String key) => key.startsWith('lock.') || key == 'books';
 
 final _cipher = AesGcm.with256bits();
 
@@ -116,7 +116,8 @@ Future<void> restoreBackup(
       final columns = {for (final c in table.$columns) c.$name};
       await db.customStatement(
         name == 'setting'
-            ? "DELETE FROM setting WHERE key NOT LIKE 'lock.%'"
+            ? "DELETE FROM setting WHERE key NOT LIKE 'lock.%' "
+                  "AND key != 'books'"
             : 'DELETE FROM "$name"',
       );
       for (final row in (tables[name] as List? ?? const [])) {

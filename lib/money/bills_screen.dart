@@ -22,7 +22,7 @@ Future<void> quickPay(BuildContext context, Deps deps, BillView bill) async {
   final account =
       bill.accountId ??
       await deps.ledger.lastAccountId() ??
-      (await deps.ledger.accounts()).firstOrNull?.id;
+      (await deps.ledger.accounts(homeOnly: true)).firstOrNull?.id;
   if (account == null) return say(messenger, 'Add an account first');
   final payment = await deps.ledger.payBill(bill.id, accountId: account);
   say(
@@ -110,7 +110,7 @@ class _BillFormState extends State<BillForm> {
   }
 
   Future<void> _load() async {
-    final accounts = await widget.deps.ledger.accounts();
+    final accounts = await widget.deps.ledger.accounts(homeOnly: true);
     final categories = await widget.deps.ledger.categories();
     if (!mounted) return;
     setState(() {

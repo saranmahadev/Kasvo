@@ -53,7 +53,11 @@ class AccountDetailScreen extends StatelessWidget {
           if (a.type == AccountType.card)
             CardSection(deps: deps, account: a)
           else
-            Figure(caption: 'Balance', value: deps.money(a.balance)),
+            Figure(
+              caption: 'Balance',
+              value: deps.money(a.balance, a.currency),
+              note: a.currency == null ? null : '≈ ${deps.money(a.home)}',
+            ),
           const SizedBox(height: 12),
           BigButton(
             'Add income',

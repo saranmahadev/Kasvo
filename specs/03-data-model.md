@@ -33,3 +33,7 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 
 ## Schema 9
 - `category.parent_id`, `txn.place`, `tag`, `txn_tag`, `template`, `receipt`.
+
+## Schema 10
+- `account.currency`, `txn.home_minor/to_amount/orig_currency/orig_minor`, `rate`.
+- Each extra book is its own encrypted file `kasvo_<id>.db` with the same schema and key; the list of books is in the Personal book.

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
+import '../data/currencies.dart';
 import '../data/ledger.dart';
 import '../data/organise.dart';
 import '../l10n/tr.dart';
@@ -29,6 +30,11 @@ class _QuickAddState extends State<QuickAdd> {
   SplitResult? _split;
   Details _details = const Details();
   List<TemplateRow> _templates = [];
+  List<RateView> _rates = [];
+  final _charged = TextEditingController();
+
+  /// A price's currency, when a home account pays it. '' is the home one.
+  String _priced = '';
   final _title = TextEditingController();
   final _note = TextEditingController();
   String? _account, _category;
@@ -52,12 +58,14 @@ class _QuickAddState extends State<QuickAdd> {
     final usuals = await _ledger.usuals();
     final last = await _ledger.lastAccountId();
     final templates = await _ledger.templates();
+    final rates = await _ledger.rates();
     if (!mounted) return;
     setState(() {
       _accounts = accounts;
       _categories = categories;
       _usuals = usuals;
       _templates = templates;
+      _rates = rates;
       _account = last ?? accounts.firstOrNull?.id;
       _category = categories.firstOrNull?.id;
       _loaded = true;
@@ -67,6 +75,7 @@ class _QuickAddState extends State<QuickAdd> {
   @override
   void dispose() {
     _title.dispose();
+    _charged.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -118,6 +127,22 @@ class _QuickAddState extends State<QuickAdd> {
     );
   }
 
+  /// The chosen account's currency, if it is not the book's own.
+  String? get _foreign => _currencyOf(_account);
+
+  String? _currencyOf(String? id) =>
+      _accounts.where((a) => a.id == id).firstOrNull?.currency;
+
+  String? get _code => _foreign ?? (_priced.isEmpty ? null : _priced);
+
+  /// The typed amount in home money: the charge, or worked out from the rate.
+  Money? _homeValue(Money amount) {
+    final charged = Money.tryParse(_charged.text);
+    if (charged != null && charged.minor > 0) return charged;
+    final rate = _rates.where((r) => r.code == _code).firstOrNull;
+    return rate == null ? null : convert(amount, rate.micros);
+  }
+
   Future<void> _openSplit() async {
     final total = evaluate(_keys);
     if (total == null || total.minor == 0) {
@@ -145,10 +170,19 @@ class _QuickAddState extends State<QuickAdd> {
     if (_split != null && split == null) {
       return say(messenger, 'Set up the split again');
     }
+    final foreign = _foreign;
+    final priced = foreign == null && _priced.isNotEmpty;
+    final home = _code == null ? null : _homeValue(amount);
+    if (_code != null && home == null) {
+      return say(messenger, tr('Set a rate for this currency first'));
+    }
+    if (foreign != null && split != null) {
+      return say(messenger, tr('Another currency cannot be split'));
+    }
     if (_saving) return;
     _saving = true;
     final draft = TxnDraft.expense(
-      amount,
+      priced ? home! : amount,
       _account ?? '',
       shares: split?.shares ?? const {},
       paidBy: split?.paidBy,
@@ -159,6 +193,8 @@ class _QuickAddState extends State<QuickAdd> {
       at: _at,
       tags: _details.tags.toList(),
       place: _details.place,
+      homeAmount: foreign == null ? null : home,
+      orig: priced ? (_priced, amount) : null,
     );
     final details = _details;
     final account = _account;
@@ -178,7 +214,7 @@ class _QuickAddState extends State<QuickAdd> {
     }
     say(
       messenger,
-      'Saved ${widget.deps.money(amount)}',
+      'Saved ${widget.deps.money(amount, _code)}',
       undo: () => ledger.deleteTxn(id),
     );
   }
@@ -245,8 +281,8 @@ class _QuickAddState extends State<QuickAdd> {
                         Center(
                           child: Text(
                             total == null || _keys.isEmpty
-                                ? widget.deps.money(evaluate('0')!)
-                                : widget.deps.money(total),
+                                ? widget.deps.money(evaluate('0')!, _code)
+                                : widget.deps.money(total, _code),
                             key: const Key('total'),
                             style: const TextStyle(
                               fontSize: 40,
@@ -254,6 +290,35 @@ class _QuickAddState extends State<QuickAdd> {
                             ),
                           ),
                         ),
+                        if (_code != null &&
+                            total != null &&
+                            _homeValue(total) != null)
+                          Center(
+                            child: Text(
+                              '≈ ${widget.deps.money(_homeValue(total)!)}',
+                              style: TextStyle(color: t.inkMuted),
+                            ),
+                          ),
+                        if (_foreign == null && _rates.isNotEmpty)
+                          Center(
+                            child: Choices<String>(
+                              options: [
+                                ('', widget.deps.currency),
+                                for (final r in _rates) (r.code, r.code),
+                              ],
+                              value: _priced,
+                              onChanged: (c) => setState(() => _priced = c),
+                            ),
+                          ),
+                        if (_code != null)
+                          Field(
+                            label: trf('Charged in {currency} (optional)', {
+                              'currency': widget.deps.currency,
+                            }),
+                            controller: _charged,
+                            number: true,
+                            onChanged: (_) => setState(() {}),
+                          ),
                         if (sum)
                           Center(
                             child: Text(
@@ -270,7 +335,7 @@ class _QuickAddState extends State<QuickAdd> {
                                 ActionChip(
                                   key: Key('usual-${u.title}'),
                                   label: Text(
-                                    '${u.title} ${widget.deps.money(u.amount)}',
+                                    '${u.title} ${widget.deps.money(u.amount, _currencyOf(u.accountId))}',
                                   ),
                                   onPressed: () => _use(u),
                                 ),

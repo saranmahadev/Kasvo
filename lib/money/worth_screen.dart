@@ -139,7 +139,7 @@ class _AssetFormState extends State<AssetForm> {
   @override
   void initState() {
     super.initState();
-    widget.deps.ledger.accounts().then((a) {
+    widget.deps.ledger.accounts(homeOnly: true).then((a) {
       if (mounted) {
         setState(
           () => _accounts = [
@@ -198,7 +198,7 @@ class _AssetFormState extends State<AssetForm> {
 
   Future<void> _close() async {
     final ledger = widget.deps.ledger;
-    final into = (await ledger.accounts()).firstOrNull?.id;
+    final into = (await ledger.accounts(homeOnly: true)).firstOrNull?.id;
     if (into == null || !mounted) return;
     Navigator.of(context).pop();
     await ledger.closeDeposit(edit!.id, into: into);

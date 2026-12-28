@@ -334,11 +334,11 @@ extension Wealth on Ledger {
       for (final a in await accounts(loans: true, asOf: dayOf(day))) {
         switch (a.type) {
           case AccountType.card:
-            cards -= a.balance.minor;
+            cards -= a.home.minor;
           case AccountType.loan:
-            loans -= a.balance.minor;
+            loans -= a.home.minor;
           default:
-            cash += a.balance.minor;
+            cash += a.home.minor;
         }
       }
       var deposits = 0, other = 0;

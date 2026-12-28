@@ -69,7 +69,7 @@ class InboxScreen extends StatelessWidget {
               for (final a in inbox.unchecked)
                 ItemRow(
                   title: a.name,
-                  value: deps.money(a.balance),
+                  value: deps.money(a.balance, a.currency),
                   onTap: () =>
                       push(context, FixBalance(deps: deps, account: a)),
                 ),

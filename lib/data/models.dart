@@ -31,11 +31,19 @@ class AccountView {
     required this.opening,
     required this.balance,
     required this.spendable,
-  });
+    this.currency,
+    Money? home,
+  }) : home = home ?? balance;
 
   final String id, name;
   final AccountType type;
   final Money opening, balance;
+
+  /// Null is the book's own currency.
+  final String? currency;
+
+  /// [balance] in home money at today's rate.
+  final Money home;
   final bool spendable;
 }
 
@@ -58,6 +66,9 @@ class TxnDraft {
     this.billId,
     this.tags,
     this.place,
+    this.homeAmount,
+    this.toAmount,
+    this.orig,
   });
 
   const TxnDraft.expense(
@@ -73,7 +84,10 @@ class TxnDraft {
     this.billId,
     this.tags,
     this.place,
-  }) : kind = TxnKind.expense,
+    this.homeAmount,
+    this.orig,
+  }) : toAmount = null,
+       kind = TxnKind.expense,
        toAccountId = null,
        fee = Money.zero,
        refundOf = null;
@@ -85,7 +99,10 @@ class TxnDraft {
     this.note = '',
     this.at,
     this.billId,
-  }) : tags = null,
+  }) : homeAmount = null,
+       toAmount = null,
+       orig = null,
+       tags = null,
        place = null,
        kind = TxnKind.income,
        categoryId = null,
@@ -105,7 +122,10 @@ class TxnDraft {
     this.note = '',
     this.at,
     this.billId,
-  }) : tags = null,
+    this.toAmount,
+  }) : homeAmount = null,
+       orig = null,
+       tags = null,
        place = null,
        kind = TxnKind.transfer,
        categoryId = null,
@@ -132,6 +152,13 @@ class TxnDraft {
   /// Null leaves what is already stored.
   final List<String>? tags;
   final String? place;
+
+  /// The value in home money, if not worked out from the rate; and what
+  /// arrived in a transfer between currencies.
+  final Money? homeAmount, toAmount;
+
+  /// A price in another currency, paid from a home account.
+  final (String, Money)? orig;
 }
 
 class TxnView {
@@ -161,7 +188,21 @@ class TxnView {
     this.worth,
     this.place = '',
     this.tags = const {},
+    this.currency,
+    this.homeAmount,
+    this.toAmount,
+    this.orig,
   });
+
+  /// The account's currency, if not the book's own.
+  final String? currency;
+  final Money? homeAmount, toAmount;
+  final (String, Money)? orig;
+
+  /// [part] of [amount] in home money, at the rate this entry was made.
+  Money toHome(Money part) => homeAmount == null || amount.minor == 0
+      ? part
+      : Money(part.minor * homeAmount!.minor ~/ amount.minor);
 
   final bool? worth;
   final String place;
@@ -180,8 +221,8 @@ class TxnView {
   /// What this adds to spending.
   Money get spending => switch (kind) {
     TxnKind.expense =>
-      share.minor > refunded.minor ? share - refunded : Money.zero,
-    TxnKind.transfer => fee,
+      share.minor > refunded.minor ? toHome(share - refunded) : Money.zero,
+    TxnKind.transfer => toHome(fee),
     _ => Money.zero,
   };
 
@@ -218,6 +259,8 @@ class TxnView {
     billId: billId,
     tags: tags.keys.toList(),
     place: place,
+    toAmount: toAmount,
+    orig: orig,
   );
 }
 

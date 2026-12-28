@@ -192,7 +192,7 @@ class _GoalFormState extends State<GoalForm> {
   @override
   void initState() {
     super.initState();
-    widget.deps.ledger.accounts().then((a) {
+    widget.deps.ledger.accounts(homeOnly: true).then((a) {
       if (!mounted) return;
       setState(() {
         _accounts = [

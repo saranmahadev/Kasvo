@@ -36,7 +36,10 @@ class MoneyScreen extends StatelessWidget {
       ];
       final spendable = accounts.fold<Money>(
         Money.zero,
-        (s, a) => a.spendable && a.type != AccountType.card ? s + a.balance : s,
+        (s, a) =>
+            a.spendable && a.type != AccountType.card && a.currency == null
+            ? s + a.balance
+            : s,
       );
       final groups = {
         'Spendable': accounts.where(
@@ -117,7 +120,7 @@ class MoneyScreen extends StatelessWidget {
                       title: a.name,
                       subtitle: a.type.label,
                       icon: accountIcon(a.type),
-                      value: deps.money(a.balance),
+                      value: deps.money(a.balance, a.currency),
                       onTap: () => push(
                         context,
                         AccountDetailScreen(deps: deps, id: a.id),

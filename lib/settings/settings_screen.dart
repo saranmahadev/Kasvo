@@ -4,7 +4,10 @@ import '../app/deps.dart';
 import '../design/widgets.dart';
 import '../home/safe_screen.dart';
 import '../money/bills_screen.dart';
+import '../l10n/tr.dart';
 import '../money/categories_screen.dart';
+import 'books_screen.dart';
+import 'currencies_screen.dart';
 import 'export_screen.dart';
 import 'habits_choices.dart';
 import 'import_screen.dart';
@@ -72,6 +75,12 @@ class SettingsScreen extends StatelessWidget {
           const SectionLabel('Your data'),
           Panel(
             children: [
+              row(tr('Books'), Icons.book_outlined, BooksScreen(deps: deps)),
+              row(
+                tr('Currencies'),
+                Icons.currency_exchange,
+                CurrenciesScreen(deps: deps),
+              ),
               row('Import CSV', Icons.upload_file, ImportScreen(deps: deps)),
               row(
                 'Export and backup',

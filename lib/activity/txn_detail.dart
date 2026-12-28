@@ -75,7 +75,13 @@ class TxnDetailScreen extends StatelessWidget {
       return SubPage(
         title: t.kind.label,
         children: [
-          Figure(caption: t.label, value: deps.money(t.amount)),
+          Figure(
+            caption: t.label,
+            value: deps.money(t.amount, t.currency),
+            note: t.homeAmount == null
+                ? null
+                : '≈ ${deps.money(t.homeAmount!)}',
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -139,6 +145,11 @@ class TxnDetailScreen extends StatelessWidget {
               if (t.categoryName != null)
                 ItemRow(title: 'Category', value: t.categoryName),
               if (t.note.isNotEmpty) ItemRow(title: 'Note', subtitle: t.note),
+              if (t.orig != null)
+                ItemRow(
+                  title: tr('Price'),
+                  value: deps.money(t.orig!.$2, t.orig!.$1),
+                ),
               if (t.place.isNotEmpty)
                 ItemRow(title: tr('Place'), value: t.place),
               if (t.tags.isNotEmpty)
@@ -167,11 +178,12 @@ class TxnDetailScreen extends StatelessWidget {
                   deps.ledger.setWorth(id, v == t.worth ? null : v),
             ),
             const SizedBox(height: 12),
-            BigButton(
-              t.isShared ? 'Edit split' : 'Split',
-              quiet: true,
-              onPressed: () => _split(context, t),
-            ),
+            if (t.currency == null)
+              BigButton(
+                t.isShared ? 'Edit split' : 'Split',
+                quiet: true,
+                onPressed: () => _split(context, t),
+              ),
           ],
         ],
       );

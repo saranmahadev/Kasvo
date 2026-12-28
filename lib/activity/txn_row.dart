@@ -32,7 +32,7 @@ class TxnTile extends StatelessWidget {
         if (txn.isShared) 'your share ${deps.money(txn.share)}',
       ].join(' · '),
       icon: txnIcon(txn),
-      value: '$sign${deps.money(txn.amount)}',
+      value: '$sign${deps.money(txn.amount, txn.currency)}',
       valueColor: sign == '+' ? context.tokens.link : null,
       onTap: () => push(context, TxnDetailScreen(deps: deps, id: txn.id)),
     );

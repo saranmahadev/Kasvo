@@ -20,7 +20,8 @@ class Harness {
       ledger: ledger,
       device: device,
       pinRounds: 10,
-      openBook: (id) async => _books[id] ??= AppDatabase(NativeDatabase.memory()),
+      openBook: (id) async =>
+          _books[id] ??= AppDatabase(NativeDatabase.memory()),
       deleteBook: (id) async => _books.remove(id),
     );
   }

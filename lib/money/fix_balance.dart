@@ -48,7 +48,7 @@ class _FixBalanceState extends State<FixBalance> {
     footer: BigButton('Save', key: const Key('save'), onPressed: _save),
     children: [
       Text(
-        'Kasvo has ${widget.deps.money(widget.account.balance)} in '
+        'Kasvo has ${widget.deps.money(widget.account.balance, widget.account.currency)} in '
         '${widget.account.name}. A difference is saved as a balance fix, not '
         'as spending.',
       ),

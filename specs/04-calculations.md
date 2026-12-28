@@ -33,3 +33,7 @@ Weekly, monthly or yearly from the due date; monthly and yearly keep the day, cl
 ## Reports
 - Spending is the same figure Activity counts: your share less refunds, plus fees and interest.
 - Still free: came in − spent − loan principal − saved to goals.
+
+## Currencies
+- An entry on a foreign account stores its home value when saved; spending uses that, scaled by your share.
+- Balances of foreign accounts are shown in their currency and converted at the latest typed rate for net worth.

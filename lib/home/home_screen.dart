@@ -4,6 +4,7 @@ import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../daily/inbox_screen.dart';
 import '../daily/review_screen.dart';
+import '../data/books.dart';
 import '../data/budgets.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
@@ -124,6 +125,18 @@ class HomeScreen extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          if (deps.bookId.isNotEmpty)
+            FutureBuilder(
+              future: deps.books(),
+              builder: (context, books) => Text(
+                books.data
+                        ?.where((b) => b.id == deps.bookId)
+                        .firstOrNull
+                        ?.name ??
+                    '',
+                style: TextStyle(color: context.tokens.inkMuted),
+              ),
+            ),
           TabTitle(
             'Today',
             trailing: IconButton(

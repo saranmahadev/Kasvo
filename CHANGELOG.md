@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.0
+- Foreign currencies with your own rates, and separate encrypted books
+
 ## 1.5.0
 - Reports by category, account, tag, place and person; trends, money flow, calendar and PDF
 

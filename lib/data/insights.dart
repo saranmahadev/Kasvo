@@ -87,7 +87,7 @@ extension Insights on Ledger {
       ],
       repayments: [
         for (final t in recent)
-          if (t.kind == TxnKind.income)
+          if (t.kind == TxnKind.income && t.currency == null)
             for (final p in owing)
               if (p.balance == t.amount) (t, p),
       ],

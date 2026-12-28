@@ -11,55 +11,66 @@ class TemplatesScreen extends StatelessWidget {
 
   final Deps deps;
 
+  Future<(List<TemplateRow>, Map<String, String?>)> _load() async => (
+    await deps.ledger.templates(),
+    {for (final a in await deps.ledger.accounts()) a.id: a.currency},
+  );
+
   @override
-  Widget build(BuildContext context) => Watch<List<TemplateRow>>(
-    on: deps.ledger,
-    load: deps.ledger.templates,
-    builder: (context, templates) => SubPage(
-      title: tr('Templates'),
-      children: [
-        Text(
-          tr(
-            templates.isEmpty
-                ? 'Open an expense and choose “Make template”.'
-                : 'Tap Add to record one for today.',
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (templates.isNotEmpty)
-          Panel(
+  Widget build(BuildContext context) =>
+      Watch<(List<TemplateRow>, Map<String, String?>)>(
+        on: deps.ledger,
+        load: _load,
+        builder: (context, data) {
+          final (templates, currencies) = data;
+          return SubPage(
+            title: tr('Templates'),
             children: [
-              for (final t in templates)
-                ListTile(
-                  title: Text(t.name),
-                  subtitle: Text(deps.money(Money(t.amount))),
-                  onLongPress: () => deps.ledger.removeTemplate(t.id),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: tr('Remove'),
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => deps.ledger.removeTemplate(t.id),
+              Text(
+                tr(
+                  templates.isEmpty
+                      ? 'Open an expense and choose “Make template”.'
+                      : 'Tap Add to record one for today.',
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (templates.isNotEmpty)
+                Panel(
+                  children: [
+                    for (final t in templates)
+                      ListTile(
+                        title: Text(t.name),
+                        subtitle: Text(
+                          deps.money(Money(t.amount), currencies[t.accountId]),
+                        ),
+                        onLongPress: () => deps.ledger.removeTemplate(t.id),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: tr('Remove'),
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => deps.ledger.removeTemplate(t.id),
+                            ),
+                            FilledButton.tonal(
+                              onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final id = await deps.ledger.useTemplate(t.id);
+                                say(
+                                  messenger,
+                                  trf('Added {name}', {'name': t.name}),
+                                  undo: () => deps.ledger.deleteTxn(id),
+                                );
+                              },
+                              child: Text(tr('Add')),
+                            ),
+                          ],
+                        ),
                       ),
-                      FilledButton.tonal(
-                        onPressed: () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          final id = await deps.ledger.useTemplate(t.id);
-                          say(
-                            messenger,
-                            trf('Added {name}', {'name': t.name}),
-                            undo: () => deps.ledger.deleteTxn(id),
-                          );
-                        },
-                        child: Text(tr('Add')),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
             ],
-          ),
-      ],
-    ),
-  );
+          );
+        },
+      );
 }

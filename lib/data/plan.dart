@@ -249,10 +249,12 @@ extension Planning on Ledger {
           '''
       SELECT COALESCE(SUM(MAX(0, COALESCE(t.my_share, t.amount)
         - (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
-           WHERE r.refund_of = t.id AND r.deleted_at IS NULL))), 0) AS total
+           WHERE r.refund_of = t.id AND r.deleted_at IS NULL))
+        * COALESCE(t.home_minor, t.amount) / t.amount), 0) AS total
       FROM txn t LEFT JOIN category c ON c.id = t.category_id
       WHERE t.deleted_at IS NULL AND t.kind = 'expense' AND t.bill_id IS NULL
-        AND COALESCE(c.counts_safe, 1) = 1 AND t.local_day = ?''',
+        AND COALESCE(c.counts_safe, 1) = 1 AND t.local_day = ?
+        AND t.home_minor IS NULL''',
           variables: [Variable(today)],
         )
         .getSingle();
@@ -273,9 +275,10 @@ extension Planning on Ledger {
           // Instalments not yet billed are not due yet.
           final unbilled = (await cardStatus(a.id)).unbilled.minor;
           final owed = -a.balance.minor - unbilled;
-          if (owed > 0) cardDue += owed;
+          // In home money at today's rate.
+          if (owed > 0) cardDue += owed * a.home.minor ~/ a.balance.minor;
         }
-      } else if (a.spendable) {
+      } else if (a.spendable && a.currency == null) {
         spendable += a.balance.minor;
       }
     }

@@ -31,6 +31,9 @@ class Accounts extends Table {
   IntColumn get statementDay => integer().nullable()();
   IntColumn get dueDay => integer().nullable()();
 
+  /// Null is the book's own currency.
+  TextColumn get currency => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -87,6 +90,16 @@ class Txns extends Table {
   BoolColumn get worth => boolean().nullable()();
 
   TextColumn get place => text().withDefault(const Constant(''))();
+
+  /// The value in home money on the day, for another currency's account.
+  IntColumn get homeMinor => integer().nullable()();
+
+  /// What arrived, when a transfer changes currency.
+  IntColumn get toAmount => integer().nullable()();
+
+  /// The price in another currency, paid from a home account.
+  TextColumn get origCurrency => text().nullable()();
+  IntColumn get origMinor => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -334,6 +347,21 @@ class Receipts extends Table {
   Set<Column> get primaryKey => {txnId};
 }
 
+@DataClassName('RateRow')
+class Rates extends Table {
+  @override
+  String get tableName => 'rate';
+
+  TextColumn get code => text()();
+
+  /// Home money for one unit, in millionths.
+  IntColumn get micros => integer()();
+  TextColumn get day => text()();
+
+  @override
+  Set<Column> get primaryKey => {code};
+}
+
 @DataClassName('SetAsideRow')
 class SetAsides extends Table {
   @override
@@ -369,13 +397,14 @@ class SetAsides extends Table {
     TxnTags,
     Templates,
     Receipts,
+    Rates,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -437,6 +466,16 @@ class AppDatabase extends _$AppDatabase {
         if (from >= 2) {
           await m.addColumn(categories, categories.parentId);
           await m.addColumn(txns, txns.place);
+        }
+      }
+      if (from < 10) {
+        await m.createTable(rates);
+        if (from >= 2) {
+          await m.addColumn(accounts, accounts.currency);
+          await m.addColumn(txns, txns.homeMinor);
+          await m.addColumn(txns, txns.toAmount);
+          await m.addColumn(txns, txns.origCurrency);
+          await m.addColumn(txns, txns.origMinor);
         }
       }
     },

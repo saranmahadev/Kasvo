@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/budgets.dart';
 import '../data/cards.dart';
 import '../data/insights.dart';
+import '../data/ledger.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../lock/lock_screen.dart';
@@ -26,12 +27,21 @@ class _KasvoAppState extends State<KasvoApp> {
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   Deps get deps => widget.deps;
+  late Ledger _watched = deps.ledger;
+
+  void _switched() {
+    _watched.removeListener(_remind);
+    _watched = deps.ledger..addListener(_remind);
+    _remind();
+    setState(() {});
+  }
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onStateChange: _changed);
-    deps.ledger.addListener(_remind);
+    _watched.addListener(_remind);
+    deps.book.addListener(_switched);
     _remind();
   }
 
@@ -68,7 +78,8 @@ class _KasvoAppState extends State<KasvoApp> {
 
   @override
   void dispose() {
-    deps.ledger.removeListener(_remind);
+    _watched.removeListener(_remind);
+    deps.book.removeListener(_switched);
     _lifecycle.dispose();
     super.dispose();
   }
@@ -80,6 +91,8 @@ class _KasvoAppState extends State<KasvoApp> {
   );
 
   Widget _app(ThemeMode mode) => MaterialApp(
+    // Another book starts from its own Home.
+    key: ValueKey('book-${deps.bookId}'),
     title: 'Kasvo',
     scaffoldMessengerKey: _messenger,
     debugShowCheckedModeBanner: false,

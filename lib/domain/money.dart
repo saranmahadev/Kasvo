@@ -5,7 +5,17 @@ class Money implements Comparable<Money> {
   final int minor;
 
   static const zero = Money(0);
-  static const _symbols = {'INR': '₹', 'USD': r'$', 'EUR': '€', 'GBP': '£'};
+  static const _symbols = {
+    'INR': '₹',
+    'USD': r'$',
+    'EUR': '€',
+    'GBP': '£',
+    'THB': '฿',
+    'JPY': '¥',
+    'SGD': r'S$',
+    'AUD': r'A$',
+    'CAD': r'C$',
+  };
 
   /// Reads `1,234.5`; null if it is not an amount with at most two decimals.
   static Money? tryParse(String text) {

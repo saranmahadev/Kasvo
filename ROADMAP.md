@@ -89,7 +89,7 @@ Scope and constraints: [`specs/decisions/0003-feature-parity.md`](specs/decision
 | 11 Goals and net worth | 1.3.0 ✅ | Savings goals, fixed deposits, other assets, net worth, new Money tab | Net worth is explained line by line; goal money is held back from the daily number |
 | 12 Organise and capture | 1.4.0 ✅ | Sub-categories, tags, places, templates, receipt photos | A normal entry takes no more taps than before; receipts are encrypted and in backups |
 | 13 Reports | 1.5.0 ✅ | Charts, trends, money flow, custom periods, calendar, PDF | Every report total equals the Activity total for the same filter |
-| 14 Currencies and books | 1.6.0 | Foreign currencies with typed rates; separate encrypted books | Old totals do not move when a rate changes; nothing crosses between books |
+| 14 Currencies and books | 1.6.0 ✅ | Foreign currencies with typed rates; separate encrypted books | Old totals do not move when a rate changes; nothing crosses between books |
 | 15 Widgets and delight | 1.7.0 | Widget set, milestones, seasonal touches, both can be turned off | Widgets hide amounts until the user allows them |
 | 16 Languages | 1.8.0 | Bundled translations | Every screen works in each language at large text |
 | 17 Large screens | 1.9.0 | Tablet and foldable layouts | Every screen is usable at 1024 dp wide |

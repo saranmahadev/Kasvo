@@ -56,11 +56,7 @@ void main() {
     expect((await h.ledger.plan()).spendable, const Money(10000000));
     await expectLater(
       h.ledger.addTxn(
-        TxnDraft.expense(
-          const Money(100),
-          baht,
-          shares: {p: const Money(50)},
-        ),
+        TxnDraft.expense(const Money(100), baht, shares: {p: const Money(50)}),
       ),
       throwsArgumentError,
     );
@@ -77,7 +73,10 @@ void main() {
       ),
     );
     final t = (await h.ledger.txns()).single;
-    expect((t.amount, t.orig), (const Money(304200), ('THB', const Money(120000))));
+    expect(
+      (t.amount, t.orig),
+      (const Money(304200), ('THB', const Money(120000))),
+    );
     await h.ledger.addTxn(TxnDraft.transfer(const Money(250000), bank, baht));
     expect((await h.ledger.accounts()).last.balance, const Money(600000));
     await h.db.close();
