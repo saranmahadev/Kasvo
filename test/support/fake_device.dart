@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:kasvo/platform/device.dart';
 
 class FakeDevice implements Device {
@@ -6,6 +8,18 @@ class FakeDevice implements Device {
   bool biometrics = false;
   bool accept = true;
   int asked = 0;
+
+  final saved = <String, Uint8List>{};
+  Uint8List? picked;
+
+  @override
+  Future<bool> saveFile(String name, Uint8List bytes) async {
+    saved[name] = bytes;
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> openFile() async => picked;
 
   @override
   Future<void> shareText(String text) async => shared.add(text);
