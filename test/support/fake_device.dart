@@ -18,6 +18,13 @@ class FakeDevice implements Device {
 
   final notified = <String>[];
   Uint8List? photo;
+  List<Map<String, Object?>> pdf = [];
+
+  @override
+  Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks) async {
+    pdf = blocks;
+    return Uint8List.fromList([37, 80, 68, 70]);
+  }
 
   @override
   Future<Uint8List?> pickPhoto({required bool camera}) async => photo;
