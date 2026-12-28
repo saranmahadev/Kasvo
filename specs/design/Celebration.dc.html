@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Milestone moment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#1D6B53}a:hover{color:#123C32}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #55B89A;outline-offset:2px}</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#123C32;color:#123C32;font-family:Inter,system-ui,sans-serif;overflow:hidden;color-scheme:light">
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:20px;overflow-x:hidden;overflow-y:auto"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><div style="width:112px;height:112px;border-radius:35px;background:#55B89A;color:#0C2B23;display:flex;align-items:center;justify-content:center;flex:none"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 13l4 4L19 7"/></svg></div><div style="font-size:26px;font-weight:700;color:#FFFFFF;">Goa trip is halfway</div><div style="font-size:15px;font-weight:400;color:#CFE8DF;">₹20,000 of ₹40,000 set aside</div></div></main><div style="padding:6px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:none"><a href="GoalDetail.dc.html" style="background:#55B89A;color:#0C2B23;height:52px;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:0;flex:none;padding:0 14px;box-sizing:border-box;">Nice</a></div><span style="position:absolute;left:40px;top:120px;width:10px;height:10px;border-radius:3px;background:#55B89A;transform:rotate(20deg)"></span><span style="position:absolute;left:90px;top:70px;width:10px;height:10px;border-radius:3px;background:#C9A227;transform:rotate(45deg)"></span><span style="position:absolute;left:300px;top:100px;width:10px;height:10px;border-radius:3px;background:#55B89A;transform:rotate(10deg)"></span><span style="position:absolute;left:340px;top:200px;width:10px;height:10px;border-radius:3px;background:#F2A98A;transform:rotate(60deg)"></span><span style="position:absolute;left:60px;top:260px;width:10px;height:10px;border-radius:3px;background:#F2A98A;transform:rotate(30deg)"></span><span style="position:absolute;left:320px;top:330px;width:10px;height:10px;border-radius:3px;background:#C9A227;transform:rotate(15deg)"></span><span style="position:absolute;left:200px;top:60px;width:10px;height:10px;border-radius:3px;background:#55B89A;transform:rotate(40deg)"></span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = {}, TG = {}, ST = {"bg": "#123C32", "fg": "#FFFFFF", "obg": "#FFFFFF", "ofg": "#123C32", "ton": "#1D6B53", "toff": "#7D908A"};
+class Component extends DCLogic {
+state = { sel: {}, tg: {} };
+
+renderVals() {
+  const out = {};
+  Object.keys(G).forEach(k => {
+    const g = G[k], on = this.state.sel[k] || g.on;
+    out[k] = g.opts.map((name, i) => {
+      const is = on.includes(i);
+      const o = { name, on: is, bg: is ? ST.bg : ST.obg, fg: is ? ST.fg : ST.ofg, pick: () => this.setState(s => {
+        const cur = s.sel[k] || g.on;
+        const next = g.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i]) : [i];
+        return { sel: { ...s.sel, [k]: next } };
+      }) };
+      if (g.icons) o[g.icons[i]] = true;
+      return o;
+    });
+  });
+  Object.keys(TG).forEach(k => {
+    const on = k in this.state.tg ? this.state.tg[k] : TG[k];
+    out[k] = { on, bg: on ? ST.ton : ST.toff, side: on ? 'flex-end' : 'flex-start', flip: () => this.setState(s => ({ tg: { ...s.tg, [k]: !on } })) };
+  });
+  
+  return out;
+}
+}
+</script>
+</body>
+</html>

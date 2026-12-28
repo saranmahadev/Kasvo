@@ -10,4 +10,4 @@ Kasvo answers two questions: what did I really spend, and what can I still safel
 5. **Own your data.** No account, cloud, ads or analytics; export everything.
 
 ## Out of scope
-Bank sync, investments, tax filing, AI features, financial advice.
+Bank sync, investment trading or price feeds, tax filing, AI features, financial advice, Google Drive backup. Fixed deposits and other assets are tracked from what the user types.

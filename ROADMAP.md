@@ -79,8 +79,24 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Checkpoint: device testing
 - [ ] Walk every `[?]` item on a real phone, then `v1.0.0`
 
+## Phases 9 to 18 (planned)
+Scope and constraints: [`specs/decisions/0003-feature-parity.md`](specs/decisions/0003-feature-parity.md). Boards: `specs/design/`.
+
+| Phase | Release | Work | Exit gate |
+|---|---|---|---|
+| 9 Budgets and repeating money | 1.1.0 | Weekly, monthly and custom budgets, carry-over, alerts, planned against actual; recurring income and transfers; strings moved to translation files | A budget warns at 80% and 100%; salary shows as expected until marked received |
+| 10 Cards and loans | 1.2.0 | Card limit, statements, due dates, instalment plans; loans with schedule and extra payments | Statement and schedule totals match hand-worked examples; a purchase counts as spending once |
+| 11 Goals and net worth | 1.3.0 | Savings goals, fixed deposits, other assets, net worth, new Money tab | Net worth is explained line by line; goal money is held back from the daily number |
+| 12 Organise and capture | 1.4.0 | Sub-categories, tags, places, templates, receipt photos | A normal entry takes no more taps than before; receipts are encrypted and in backups |
+| 13 Reports | 1.5.0 | Charts, trends, money flow, custom periods, calendar, PDF | Every report total equals the Activity total for the same filter |
+| 14 Currencies and books | 1.6.0 | Foreign currencies with typed rates; separate encrypted books | Old totals do not move when a rate changes; nothing crosses between books |
+| 15 Widgets and delight | 1.7.0 | Widget set, milestones, seasonal touches, both can be turned off | Widgets hide amounts until the user allows them |
+| 16 Languages | 1.8.0 | Bundled translations | Every screen works in each language at large text |
+| 17 Large screens | 1.9.0 | Tablet and foldable layouts | Every screen is usable at 1024 dp wide |
+| 18 Apple platforms | 2.0.0 | iPhone, iPad, Mac | Needs a Mac and an Apple developer account |
+
 ## Not planned
-Bank sync, investments, tax filing, AI features, accounts or cloud.
+Bank sync, investment trading or price feeds, tax filing, AI features, accounts or cloud, Google Drive backup, extra themes and colours, reordering Home or navigation.
 
 ## Open decisions
 See [`specs/decisions/0002-open-decisions.md`](specs/decisions/0002-open-decisions.md).
