@@ -116,6 +116,11 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "pickPhoto" -> pickPhoto(result, call.argument<Boolean>("camera") == true)
+                    "renderPdf" -> try {
+                        result.success(renderPdf(call.argument("blocks")!!))
+                    } catch (e: Exception) {
+                        result.error("pdf", "The report could not be made", null)
+                    }
                     "notify" -> {
                         sendBroadcast(
                             Intent(this, ReminderReceiver::class.java)

@@ -24,6 +24,9 @@ abstract class Device {
   /// A photo from the camera or the gallery, made small; null if cancelled.
   Future<Uint8List?> pickPhoto({required bool camera});
 
+  /// A PDF drawn from lines of text and pictures.
+  Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks);
+
   /// Shows a notification now.
   Future<void> notify(int id, String title, String body);
 
@@ -72,6 +75,10 @@ class AndroidDevice implements Device {
   @override
   Future<Uint8List?> pickPhoto({required bool camera}) =>
       _channel.invokeMethod<Uint8List>('pickPhoto', {'camera': camera});
+
+  @override
+  Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks) =>
+      _channel.invokeMethod<Uint8List>('renderPdf', {'blocks': blocks});
 
   @override
   Future<void> notify(int id, String title, String body) =>

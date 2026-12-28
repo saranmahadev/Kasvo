@@ -5,6 +5,8 @@ import '../data/ledger.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
+import '../l10n/tr.dart';
+import '../reports/reports_screen.dart';
 import 'txn_row.dart';
 
 class ActivityScreen extends StatefulWidget {
@@ -38,7 +40,25 @@ class _ActivityScreenState extends State<ActivityScreen> {
       key: const Key('screen-activity'),
       padding: const EdgeInsets.all(20),
       children: [
-        const TabTitle('Activity'),
+        TabTitle(
+          'Activity',
+          trailing: Row(
+            children: [
+              IconButton(
+                key: const Key('calendar'),
+                tooltip: tr('Calendar'),
+                onPressed: () => push(context, CalendarScreen(deps: deps)),
+                icon: const Icon(Icons.calendar_month_outlined),
+              ),
+              IconButton(
+                key: const Key('reports'),
+                tooltip: tr('Reports'),
+                onPressed: () => push(context, ReportsScreen(deps: deps)),
+                icon: const Icon(Icons.pie_chart_outline),
+              ),
+            ],
+          ),
+        ),
         Row(
           children: [
             IconButton(
@@ -61,7 +81,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           ],
         ),
         Field(
-          label: 'Search title, note, category or amount',
+          label: tr('Search title, note, tag, place or amount'),
           controller: _query,
           onChanged: (_) => setState(() {}),
         ),

@@ -29,3 +29,7 @@ Weekly, monthly or yearly from the due date; monthly and yearly keep the day, cl
 - Deposit: compounded each full quarter, simple for days left over, stops at maturity.
 - Goal money in spendable accounts is added to set-asides.
 - Net worth: bank and cash + deposits + assets + owed to you − you owe − cards − loans.
+
+## Reports
+- Spending is the same figure Activity counts: your share less refunds, plus fees and interest.
+- Still free: came in − spent − loan principal − saved to goals.

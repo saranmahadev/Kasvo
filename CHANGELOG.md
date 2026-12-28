@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0
+- Reports by category, account, tag, place and person; trends, money flow, calendar and PDF
+
 ## 1.4.0
 - Sub-categories, tags, places, templates and receipt photos
 
