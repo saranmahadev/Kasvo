@@ -13,6 +13,7 @@ import '../l10n/tr.dart';
 import 'bills_screen.dart';
 import 'budgets_screen.dart';
 import '../data/wealth.dart';
+import '../settings/templates_screen.dart';
 import 'categories_screen.dart';
 import 'goals_screen.dart';
 import 'worth_screen.dart';
@@ -138,6 +139,11 @@ class MoneyScreen extends StatelessWidget {
                 title: 'Payday and set-asides',
                 icon: Icons.savings_outlined,
                 onTap: () => push(context, PaydayScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Templates'),
+                icon: Icons.bolt_outlined,
+                onTap: () => push(context, TemplatesScreen(deps: deps)),
               ),
               ItemRow(
                 title: 'Categories',

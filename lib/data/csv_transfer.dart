@@ -12,7 +12,8 @@ Future<String> exportCsv(Ledger ledger, String currency) async {
   final rows = <List<String>>[
     [
       'date', 'time', 'type', 'amount', 'currency', 'account', 'to_account', //
-      'category', 'title', 'note', 'fee', 'your_share', 'person',
+      'category', 'title', 'note', 'fee', 'your_share', 'person', 'place',
+      'tags',
     ],
   ];
   for (final t in await ledger.txns()) {
@@ -33,12 +34,15 @@ Future<String> exportCsv(Ledger ledger, String currency) async {
       _safe(
         t.paidByName ?? [for (final id in t.shares.keys) names[id]].join(' + '),
       ),
+      _safe(t.place),
+      _safe(t.tags.values.join(' ')),
     ]);
   }
   for (final s in await ledger.allSettlements()) {
     rows.add([
       s.day, '', 'settlement', s.amount.plain, currency, //
-      _safe(s.accountName), '', '', '', '', '', '', _safe(s.personName),
+      _safe(s.accountName), '', '', '', '', '', '', _safe(s.personName), '',
+      '',
     ]);
   }
   return writeCsv(rows);

@@ -295,6 +295,8 @@ class Ledger extends ChangeNotifier {
       await (db.update(db.categories)..where((c) => c.id.equals(id))).write(
         CategoriesCompanion(deletedAt: Value(_nowMs)),
       );
+      await (db.update(db.categories)..where((c) => c.parentId.equals(id)))
+          .write(const CategoriesCompanion(parentId: Value(null)));
     });
     notifyListeners();
   }
@@ -363,7 +365,19 @@ class Ledger extends ChangeNotifier {
     atMs: Value(at.millisecondsSinceEpoch),
     offsetMin: Value(at.timeZoneOffset.inMinutes),
     localDay: Value(dayOf(at)),
+    place: d.place == null ? const Value.absent() : Value(d.place!.trim()),
   );
+
+  Future<void> _writeTags(String txnId, TxnDraft d) async {
+    final tags = d.tags;
+    if (tags == null) return;
+    await (db.delete(db.txnTags)..where((t) => t.txnId.equals(txnId))).go();
+    for (final tag in tags.toSet()) {
+      await db
+          .into(db.txnTags)
+          .insert(TxnTagsCompanion.insert(txnId: txnId, tagId: tag));
+    }
+  }
 
   /// [id] is given only for entries that must never be made twice.
   Future<String> addTxn(TxnDraft d, {String? id}) async {
@@ -376,6 +390,7 @@ class Ledger extends ChangeNotifier {
     await db.transaction(() async {
       await db.into(db.txns).insert(row);
       await _writeShares(key, d);
+      await _writeTags(key, d);
     });
     notifyListeners();
     return key;
@@ -388,6 +403,7 @@ class Ledger extends ChangeNotifier {
     await db.transaction(() async {
       await (db.update(db.txns)..where((t) => t.id.equals(id))).write(row);
       await _writeShares(id, d);
+      await _writeTags(id, d);
     });
     notifyListeners();
   }
@@ -408,6 +424,7 @@ class Ledger extends ChangeNotifier {
               ).copyWith(id: Value(id), createdAt: Value(_nowMs)),
             );
         await _writeShares(id, d);
+        await _writeTags(id, d);
         ids.add(id);
       }
     });
@@ -484,7 +501,10 @@ class Ledger extends ChangeNotifier {
     if (from != null) add('t.local_day >= ?', [from]);
     if (to != null) add('t.local_day <= ?', [to]);
     if (kind != null) add('t.kind = ?', [kind.name]);
-    if (categoryId != null) add('t.category_id = ?', [categoryId]);
+    if (categoryId != null) {
+      // A category holds what is under it too.
+      add('(t.category_id = ? OR c.parent_id = ?)', [categoryId, categoryId]);
+    }
     if (accountId != null) {
       add('(t.account_id = ? OR t.to_account_id = ?)', [accountId, accountId]);
     }
@@ -493,8 +513,10 @@ class Ledger extends ChangeNotifier {
       final like = '%${q.replaceAll(',', '')}%';
       add(
         '(t.title LIKE ? OR t.note LIKE ? OR c.name LIKE ? '
-        'OR CAST(t.amount / 100 AS TEXT) LIKE ?)',
-        [like, like, like, like],
+        'OR CAST(t.amount / 100 AS TEXT) LIKE ? OR t.place LIKE ? '
+        'OR EXISTS (SELECT 1 FROM txn_tag x JOIN tag g ON g.id = x.tag_id '
+        'WHERE x.txn_id = t.id AND g.name LIKE ?))',
+        [like, like, like, like, like, like],
       );
     }
     return _query(where, args, limit: limit);
@@ -535,6 +557,19 @@ class Ledger extends ChangeNotifier {
         (shares[row.txnId] ??= {})[row.personId] = Money(row.amount);
       }
     }
+    final tags = <String, Map<String, String>>{};
+    if (rows.isNotEmpty) {
+      for (final r
+          in await db
+              .customSelect(
+                'SELECT x.txn_id, g.id, g.name FROM txn_tag x '
+                'JOIN tag g ON g.id = x.tag_id ORDER BY g.name',
+              )
+              .get()) {
+        (tags[r.read<String>('txn_id')] ??= {})[r.read<String>('id')] = r
+            .read<String>('name');
+      }
+    }
     return [
       for (final r in rows)
         TxnView(
@@ -563,6 +598,8 @@ class Ledger extends ChangeNotifier {
           billId: r.readNullable<String>('bill_id'),
           worth: r.readNullable<bool>('worth'),
           shares: shares[r.read<String>('id')] ?? const {},
+          place: r.read<String>('place'),
+          tags: tags[r.read<String>('id')] ?? const {},
         ),
     ];
   }

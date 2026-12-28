@@ -128,8 +128,12 @@ extension Insights on Ledger {
     );
     Future<Map<String?, Money>> byCategory(String a, String b) async {
       final out = <String?, Money>{};
+      final parents = {
+        for (final c in await categories()) c.id: c.parentId ?? c.id,
+      };
       for (final t in await txns(from: a, to: b, kind: TxnKind.expense)) {
-        out[t.categoryId] = (out[t.categoryId] ?? Money.zero) + t.spending;
+        final key = parents[t.categoryId] ?? t.categoryId;
+        out[key] = (out[key] ?? Money.zero) + t.spending;
       }
       return out;
     }

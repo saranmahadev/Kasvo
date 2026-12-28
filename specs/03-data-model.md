@@ -30,3 +30,6 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 ## Schema 8
 - `goal`, `goal_entry`: savings goals and what was added or used.
 - `asset`: fixed deposits and other things owned.
+
+## Schema 9
+- `category.parent_id`, `txn.place`, `tag`, `txn_tag`, `template`, `receipt`.

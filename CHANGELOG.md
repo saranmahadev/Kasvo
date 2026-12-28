@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0
+- Sub-categories, tags, places, templates and receipt photos
+
 ## 1.3.0
 - Savings goals, fixed deposits, other assets and net worth
 

@@ -1,6 +1,16 @@
 package dev.kasvo.kasvo
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.InputStream
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.biometrics.BiometricManager
@@ -17,8 +27,12 @@ import java.io.ByteArrayOutputStream
 private const val SAVE = 41
 private const val OPEN = 42
 private const val NOTIFY = 43
+private const val CAMERA = 44
+private const val GALLERY = 45
+private const val PHOTO_SIDE = 1600
 const val EXTRA_OPEN = "open"
-private const val MAX_BYTES = 20 * 1024 * 1024
+// Backups carry receipt photos.
+private const val MAX_BYTES = 100 * 1024 * 1024
 
 class MainActivity : FlutterActivity() {
     // The one file request waiting for the picker to return.
@@ -101,6 +115,7 @@ class MainActivity : FlutterActivity() {
                             )
                         }
                     }
+                    "pickPhoto" -> pickPhoto(result, call.argument<Boolean>("camera") == true)
                     "notify" -> {
                         sendBroadcast(
                             Intent(this, ReminderReceiver::class.java)
@@ -122,6 +137,86 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    private fun photoFile() = File(cacheDir, "receipt.jpg")
+
+    private fun pickPhoto(result: MethodChannel.Result, camera: Boolean) {
+        if (pending != null) {
+            result.error("busy", "A file is already being chosen", null)
+            return
+        }
+        pending = result
+        try {
+            if (camera) {
+                val uri = FileProvider.getUriForFile(this, "$packageName.photos", photoFile())
+                val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                    .putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                    .addFlags(
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                intent.clipData = ClipData.newRawUri(null, uri)
+                startActivityForResult(intent, CAMERA)
+            } else {
+                startActivityForResult(
+                    Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("image/*"),
+                    GALLERY,
+                )
+            }
+        } catch (e: ActivityNotFoundException) {
+            pending = null
+            result.success(null)
+        }
+    }
+
+    /** The image turned upright and made small, as a JPEG. */
+    private fun shrink(open: () -> InputStream): ByteArray {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        open().use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= PHOTO_SIDE) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val image = open().use { BitmapFactory.decodeStream(it, null, options) }!!
+        val turn = open().use {
+            when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        }
+        val scale = minOf(1f, PHOTO_SIDE.toFloat() / maxOf(image.width, image.height))
+        val matrix = Matrix().apply {
+            postScale(scale, scale)
+            postRotate(turn)
+        }
+        val small = Bitmap.createBitmap(image, 0, 0, image.width, image.height, matrix, true)
+        val out = ByteArrayOutputStream()
+        small.compress(Bitmap.CompressFormat.JPEG, 80, out)
+        return out.toByteArray()
+    }
+
+    private fun photoTaken(requestCode: Int, resultCode: Int, data: Intent?) {
+        val result = pending ?: return
+        pending = null
+        val uri = data?.data
+        try {
+            if (resultCode != RESULT_OK || (requestCode == GALLERY && uri == null)) {
+                result.success(null)
+            } else if (requestCode == CAMERA) {
+                result.success(shrink { photoFile().inputStream() })
+            } else {
+                result.success(shrink { contentResolver.openInputStream(uri!!)!! })
+            }
+        } catch (e: Exception) {
+            result.error("photo", "The photo could not be read", null)
+        } finally {
+            // Nothing is left unencrypted behind.
+            photoFile().delete()
+        }
+    }
+
     private fun pick(
         result: MethodChannel.Result,
         intent: Intent,
@@ -141,6 +236,10 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == CAMERA || requestCode == GALLERY) {
+            photoTaken(requestCode, resultCode, data)
+            return
+        }
         if (requestCode != SAVE && requestCode != OPEN) {
             super.onActivityResult(requestCode, resultCode, data)
             return

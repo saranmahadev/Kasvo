@@ -2,11 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
 import '../data/ledger.dart';
+import '../data/organise.dart';
+import '../l10n/tr.dart';
+import 'details_screen.dart';
 import '../design/icons.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../domain/keypad.dart';
+import '../domain/money.dart';
 import '../shared/split_screen.dart';
 import 'txn_form.dart';
 
@@ -23,6 +27,8 @@ class QuickAdd extends StatefulWidget {
 class _QuickAddState extends State<QuickAdd> {
   String _keys = '';
   SplitResult? _split;
+  Details _details = const Details();
+  List<TemplateRow> _templates = [];
   final _title = TextEditingController();
   final _note = TextEditingController();
   String? _account, _category;
@@ -45,11 +51,13 @@ class _QuickAddState extends State<QuickAdd> {
     final categories = await _ledger.categories();
     final usuals = await _ledger.usuals();
     final last = await _ledger.lastAccountId();
+    final templates = await _ledger.templates();
     if (!mounted) return;
     setState(() {
       _accounts = accounts;
       _categories = categories;
       _usuals = usuals;
+      _templates = templates;
       _account = last ?? accounts.firstOrNull?.id;
       _category = categories.firstOrNull?.id;
       _loaded = true;
@@ -76,6 +84,26 @@ class _QuickAddState extends State<QuickAdd> {
     _category = u.categoryId;
     _pickedCategory = true;
   });
+
+  void _useTemplate(TemplateRow x) => setState(() {
+    _keys = Money(x.amount).plain;
+    _title.text = x.name;
+    _account = x.accountId;
+    _category = x.categoryId;
+    _pickedCategory = true;
+    _details = Details(
+      place: x.place,
+      tags: x.tagIds.isEmpty ? const {} : x.tagIds.split(',').toSet(),
+    );
+  });
+
+  Future<void> _openDetails() async {
+    final result = await push<Details>(
+      context,
+      DetailsScreen(deps: widget.deps, initial: _details),
+    );
+    if (result != null && mounted) setState(() => _details = result);
+  }
 
   Future<void> _pickDate() async {
     final day = await showDatePicker(
@@ -129,16 +157,47 @@ class _QuickAddState extends State<QuickAdd> {
       title: _title.text,
       note: _note.text,
       at: _at,
+      tags: _details.tags.toList(),
+      place: _details.place,
     );
+    final details = _details;
+    final account = _account;
     final ledger = _ledger;
     Navigator.of(context).pop();
     final id = await ledger.addTxn(draft);
+    if (details.receipt != null) await ledger.setReceipt(id, details.receipt);
+    if (details.template && draft.paidBy == null && account != null) {
+      await ledger.addTemplate(
+        name: draft.title.trim().isEmpty ? tr('Template') : draft.title.trim(),
+        amount: draft.amount,
+        accountId: account,
+        categoryId: draft.categoryId,
+        place: details.place,
+        tagIds: details.tags.toList(),
+      );
+    }
     say(
       messenger,
       'Saved ${widget.deps.money(amount)}',
       undo: () => ledger.deleteTxn(id),
     );
   }
+
+  /// The top category of the one chosen.
+  String? get _group =>
+      _categories.where((c) => c.id == _category).firstOrNull?.parentId ??
+      _category;
+
+  Widget _categoryChip(CategoryRow c) => ChoiceChip(
+    avatar: Icon(categoryIcon(c.icon), size: 18),
+    showCheckmark: false,
+    label: Text(c.name),
+    selected: c.id == _category,
+    onSelected: (_) => setState(() {
+      _category = c.id;
+      _pickedCategory = true;
+    }),
+  );
 
   Future<void> _other(TxnKind kind) => Navigator.of(context).pushReplacement(
     MaterialPageRoute(
@@ -218,23 +277,36 @@ class _QuickAddState extends State<QuickAdd> {
                             ],
                           ),
                         ],
+                        if (_templates.isNotEmpty) ...[
+                          SectionLabel(tr('Templates')),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final x in _templates.take(6))
+                                ActionChip(
+                                  key: Key('template-${x.name}'),
+                                  label: Text(x.name),
+                                  onPressed: () => _useTemplate(x),
+                                ),
+                            ],
+                          ),
+                        ],
                         const SectionLabel('Category'),
                         Wrap(
                           spacing: 8,
                           children: [
                             for (final c in _categories)
-                              ChoiceChip(
-                                avatar: Icon(categoryIcon(c.icon), size: 18),
-                                showCheckmark: false,
-                                label: Text(c.name),
-                                selected: c.id == _category,
-                                onSelected: (_) => setState(() {
-                                  _category = c.id;
-                                  _pickedCategory = true;
-                                }),
-                              ),
+                              if (c.parentId == null) _categoryChip(c),
                           ],
                         ),
+                        if (_categories.any((c) => c.parentId == _group))
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final c in _categories)
+                                if (c.parentId == _group) _categoryChip(c),
+                            ],
+                          ),
                         const SectionLabel('Paid from'),
                         if (_split?.paidBy == null)
                           Choices<String>(
@@ -252,6 +324,21 @@ class _QuickAddState extends State<QuickAdd> {
                             icon: const Icon(Icons.group_outlined, size: 18),
                             label: Text(
                               _split == null ? 'Split' : 'Split: set',
+                            ),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            key: const Key('details'),
+                            onPressed: _openDetails,
+                            icon: const Icon(Icons.sell_outlined, size: 18),
+                            label: Text(
+                              tr(
+                                _details.isEmpty
+                                    ? 'Tags, place or receipt'
+                                    : 'Details added',
+                              ),
                             ),
                           ),
                         ),

@@ -1,7 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
 import '../data/ledger.dart';
+import '../data/organise.dart';
+import '../entry/details_screen.dart';
+import '../l10n/tr.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../entry/txn_form.dart';
@@ -134,9 +139,26 @@ class TxnDetailScreen extends StatelessWidget {
               if (t.categoryName != null)
                 ItemRow(title: 'Category', value: t.categoryName),
               if (t.note.isNotEmpty) ItemRow(title: 'Note', subtitle: t.note),
+              if (t.place.isNotEmpty)
+                ItemRow(title: tr('Place'), value: t.place),
+              if (t.tags.isNotEmpty)
+                ItemRow(title: tr('Tags'), subtitle: t.tags.values.join(', ')),
             ],
           ),
           if (t.kind == TxnKind.expense) ...[
+            _Receipt(deps: deps, id: id),
+            if (t.paidBy == null) ...[
+              const SizedBox(height: 8),
+              BigButton(
+                tr('Make template'),
+                quiet: true,
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await deps.ledger.templateFrom(id);
+                  say(messenger, tr('Saved as a template'));
+                },
+              ),
+            ],
             const SectionLabel('Was it worth it?'),
             Choices<bool>(
               options: const [(true, 'Worth it'), (false, 'Not worth it')],
@@ -154,5 +176,56 @@ class TxnDetailScreen extends StatelessWidget {
         ],
       );
     },
+  );
+}
+
+class _Receipt extends StatelessWidget {
+  const _Receipt({required this.deps, required this.id});
+
+  final Deps deps;
+  final String id;
+
+  Future<void> _attach({required bool camera}) async {
+    final bytes = await deps.device.pickPhoto(camera: camera);
+    if (bytes != null) await deps.ledger.setReceipt(id, bytes);
+  }
+
+  @override
+  Widget build(BuildContext context) => Watch<Object>(
+    on: deps.ledger,
+    // False stands for "none", as a load may not be null.
+    load: () async => await deps.ledger.receipt(id) ?? false,
+    builder: (context, bytes) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(tr('Receipt')),
+        if (bytes is Uint8List) ...[
+          ReceiptImage(bytes),
+          TextButton(
+            onPressed: () => deps.ledger.setReceipt(id, null),
+            child: Text(tr('Remove photo')),
+          ),
+        ] else
+          Row(
+            children: [
+              Expanded(
+                child: BigButton(
+                  tr('Take photo'),
+                  quiet: true,
+                  onPressed: () => _attach(camera: true),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: BigButton(
+                  tr('Choose photo'),
+                  quiet: true,
+                  onPressed: () => _attach(camera: false),
+                ),
+              ),
+            ],
+          ),
+      ],
+    ),
   );
 }

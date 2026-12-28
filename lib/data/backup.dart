@@ -41,7 +41,10 @@ Future<Uint8List> makeBackup(
     tables[name] = [
       for (final r in rows)
         if (!(name == 'setting' && _deviceOnly(r.data['key'] as String)))
-          r.data,
+          {
+            for (final MapEntry(:key, :value) in r.data.entries)
+              key: value is Uint8List ? {'blob': base64Encode(value)} : value,
+          },
     ];
   }
   final r = Random.secure();
@@ -126,7 +129,14 @@ Future<void> restoreBackup(
         await db.customInsert(
           'INSERT INTO "$name" (${keys.map((k) => '"$k"').join(',')}) '
           'VALUES (${List.filled(keys.length, '?').join(',')})',
-          variables: [for (final k in keys) Variable(map[k])],
+          variables: [
+            for (final k in keys)
+              Variable(
+                map[k] is Map
+                    ? base64Decode((map[k] as Map)['blob'] as String)
+                    : map[k],
+              ),
+          ],
         );
       }
     }

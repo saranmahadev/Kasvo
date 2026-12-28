@@ -48,6 +48,9 @@ class Categories extends Table {
   IntColumn get sort => integer()();
   IntColumn get deletedAt => integer().nullable()();
 
+  /// The category this one sits under.
+  TextColumn get parentId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -82,6 +85,8 @@ class Txns extends Table {
 
   /// Whether it was worth it; null if unsaid.
   BoolColumn get worth => boolean().nullable()();
+
+  TextColumn get place => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -274,6 +279,61 @@ class Assets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('TagRow')
+class Tags extends Table {
+  @override
+  String get tableName => 'tag';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('TxnTagRow')
+class TxnTags extends Table {
+  @override
+  String get tableName => 'txn_tag';
+
+  TextColumn get txnId => text()();
+  TextColumn get tagId => text()();
+
+  @override
+  Set<Column> get primaryKey => {txnId, tagId};
+}
+
+@DataClassName('TemplateRow')
+class Templates extends Table {
+  @override
+  String get tableName => 'template';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get amount => integer()();
+  TextColumn get accountId => text()();
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get place => text()();
+
+  /// Tag ids, separated by commas.
+  TextColumn get tagIds => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('ReceiptRow')
+class Receipts extends Table {
+  @override
+  String get tableName => 'receipt';
+
+  TextColumn get txnId => text()();
+  BlobColumn get data => blob()();
+
+  @override
+  Set<Column> get primaryKey => {txnId};
+}
+
 @DataClassName('SetAsideRow')
 class SetAsides extends Table {
   @override
@@ -305,13 +365,17 @@ class SetAsides extends Table {
     Goals,
     GoalEntries,
     Assets,
+    Tags,
+    TxnTags,
+    Templates,
+    Receipts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -364,6 +428,16 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(goals);
         await m.createTable(goalEntries);
         await m.createTable(assets);
+      }
+      if (from < 9) {
+        await m.createTable(tags);
+        await m.createTable(txnTags);
+        await m.createTable(templates);
+        await m.createTable(receipts);
+        if (from >= 2) {
+          await m.addColumn(categories, categories.parentId);
+          await m.addColumn(txns, txns.place);
+        }
       }
     },
     onCreate: (m) async {

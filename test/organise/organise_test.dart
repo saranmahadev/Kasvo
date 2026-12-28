@@ -62,12 +62,7 @@ void main() {
     final work = await h.ledger.addTag('work');
     expect(await h.ledger.addTag('Work'), work);
     final id = await h.ledger.addTxn(
-      TxnDraft.expense(
-        const Money(500),
-        bank,
-        tags: [work],
-        place: 'Olive',
-      ),
+      TxnDraft.expense(const Money(500), bank, tags: [work], place: 'Olive'),
     );
     await h.ledger.updateTxn(id, TxnDraft.expense(const Money(600), bank));
     final t = (await h.ledger.txn(id))!;
@@ -76,7 +71,7 @@ void main() {
     expect(await h.ledger.txns(query: 'work'), hasLength(1));
     expect(await h.ledger.places(), ['Olive']);
     final csv = await exportCsv(h.ledger, 'INR');
-    expect(csv.split('\n').first, endsWith('place,tags'));
+    expect(csv.split('\n').first.trim(), endsWith('place,tags'));
     expect(csv, contains('Olive,work'));
     await h.db.close();
   });
@@ -102,9 +97,7 @@ void main() {
 
   test('ORG-4 a receipt is backed up and restored', () async {
     final (h, bank, _) = await set();
-    final id = await h.ledger.addTxn(
-      TxnDraft.expense(const Money(500), bank),
-    );
+    final id = await h.ledger.addTxn(TxnDraft.expense(const Money(500), bank));
     await h.ledger.setReceipt(id, png);
     final file = await makeBackup(h.ledger, 'secret words', rounds: 10);
     await h.ledger.eraseAll();

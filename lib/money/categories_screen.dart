@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../app/deps.dart';
 import '../data/budgets.dart';
 import '../data/ledger.dart';
+import '../data/organise.dart';
+import '../l10n/tr.dart';
 import '../design/icons.dart';
 import '../design/widgets.dart';
 import '../domain/money.dart';
@@ -16,6 +18,12 @@ Future<Limits> monthlyLimits(Ledger ledger) async => {
     if (b.period == BudgetPeriod.month && b.categoryId != null)
       b.categoryId!: b.amount,
 };
+
+/// Each category followed by what is under it.
+List<CategoryRow> _inOrder(List<CategoryRow> all) => [
+  for (final c in all)
+    if (c.parentId == null) ...[c, ...all.where((x) => x.parentId == c.id)],
+];
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key, required this.deps});
@@ -36,9 +44,9 @@ class CategoriesScreen extends StatelessWidget {
       children: [
         Panel(
           children: [
-            for (final c in data.$1)
+            for (final c in _inOrder(data.$1))
               ItemRow(
-                title: c.name,
+                title: c.parentId == null ? c.name : '↳ ${c.name}',
                 icon: categoryIcon(c.icon),
                 subtitle: data.$2[c.id] == null
                     ? null
@@ -73,6 +81,21 @@ class _CategoryFormState extends State<CategoryForm> {
   late String _icon = edit?.icon ?? 'home';
   late final _limit = TextEditingController(text: widget.limit?.plain ?? '');
   late bool _countsSafe = edit?.countsSafe ?? true;
+  late String _parent = edit?.parentId ?? '';
+  List<CategoryRow> _all = [];
+
+  @override
+  void initState() {
+    super.initState();
+    widget.deps.ledger.categories().then((c) {
+      if (mounted) setState(() => _all = c);
+    });
+  }
+
+  bool get _canSitUnder =>
+      edit == null ||
+      (edit!.icon != Ledger.otherIcon &&
+          !_all.any((c) => c.parentId == edit!.id));
 
   @override
   void dispose() {
@@ -91,8 +114,11 @@ class _CategoryFormState extends State<CategoryForm> {
       return say(ScaffoldMessenger.of(context), 'Check the limit');
     }
     final ledger = widget.deps.ledger;
+    final parent = _parent.isEmpty ? null : _parent;
+    final canSit = _canSitUnder;
     Navigator.of(context).pop();
     final id = edit?.id ?? await ledger.addCategory(name, icon: _icon);
+    if (canSit) await ledger.setParent(id, parent);
     await ledger.updateCategory(
       id,
       name: name,
@@ -123,6 +149,21 @@ class _CategoryFormState extends State<CategoryForm> {
         controller: _limit,
         number: true,
       ),
+      if (_canSitUnder) ...[
+        SectionLabel(tr('Under')),
+        Choices<String>(
+          options: [
+            ('', tr('None')),
+            for (final c in _all)
+              if (c.parentId == null &&
+                  c.id != edit?.id &&
+                  c.icon != Ledger.otherIcon)
+                (c.id, '${c.name} ›'),
+          ],
+          value: _parent,
+          onChanged: (p) => setState(() => _parent = p),
+        ),
+      ],
       SwitchListTile(
         title: const Text('Count in safe to spend'),
         value: _countsSafe,

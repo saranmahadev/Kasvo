@@ -21,6 +21,9 @@ abstract class Device {
   /// The chosen file's content, or null if they cancel.
   Future<Uint8List?> openFile();
 
+  /// A photo from the camera or the gallery, made small; null if cancelled.
+  Future<Uint8List?> pickPhoto({required bool camera});
+
   /// Shows a notification now.
   Future<void> notify(int id, String title, String body);
 
@@ -65,6 +68,10 @@ class AndroidDevice implements Device {
 
   @override
   Future<Uint8List?> openFile() => _channel.invokeMethod<Uint8List>('openFile');
+
+  @override
+  Future<Uint8List?> pickPhoto({required bool camera}) =>
+      _channel.invokeMethod<Uint8List>('pickPhoto', {'camera': camera});
 
   @override
   Future<void> notify(int id, String title, String body) =>

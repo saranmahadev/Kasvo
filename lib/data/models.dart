@@ -56,6 +56,8 @@ class TxnDraft {
     this.shares = const {},
     this.refundOf,
     this.billId,
+    this.tags,
+    this.place,
   });
 
   const TxnDraft.expense(
@@ -69,6 +71,8 @@ class TxnDraft {
     this.paidBy,
     this.shares = const {},
     this.billId,
+    this.tags,
+    this.place,
   }) : kind = TxnKind.expense,
        toAccountId = null,
        fee = Money.zero,
@@ -81,7 +85,9 @@ class TxnDraft {
     this.note = '',
     this.at,
     this.billId,
-  }) : kind = TxnKind.income,
+  }) : tags = null,
+       place = null,
+       kind = TxnKind.income,
        categoryId = null,
        toAccountId = null,
        fee = Money.zero,
@@ -99,7 +105,9 @@ class TxnDraft {
     this.note = '',
     this.at,
     this.billId,
-  }) : kind = TxnKind.transfer,
+  }) : tags = null,
+       place = null,
+       kind = TxnKind.transfer,
        categoryId = null,
        myShare = null,
        paidBy = null,
@@ -120,6 +128,10 @@ class TxnDraft {
   /// Your part when [paidBy] someone else; otherwise worked out from [shares].
   final Money? myShare;
   final String? paidBy, refundOf, billId;
+
+  /// Null leaves what is already stored.
+  final List<String>? tags;
+  final String? place;
 }
 
 class TxnView {
@@ -147,9 +159,15 @@ class TxnView {
     this.refundOf,
     this.billId,
     this.worth,
+    this.place = '',
+    this.tags = const {},
   });
 
   final bool? worth;
+  final String place;
+
+  /// Tag names by id.
+  final Map<String, String> tags;
 
   /// Your part before refunds; equals [amount] unless shared.
   final Money share;
@@ -198,6 +216,8 @@ class TxnView {
     shares: shares,
     refundOf: refundOf,
     billId: billId,
+    tags: tags.keys.toList(),
+    place: place,
   );
 }
 
