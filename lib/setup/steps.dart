@@ -96,11 +96,13 @@ class _IntroState extends State<Intro> {
 class SetupStart extends StatelessWidget {
   const SetupStart({
     super.key,
+    required this.languages,
     required this.onSetUp,
     required this.onSample,
     required this.onRestore,
   });
 
+  final Widget languages;
   final VoidCallback onSetUp, onSample, onRestore;
 
   @override
@@ -140,6 +142,8 @@ class SetupStart extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(tr('Nothing you enter leaves this phone.')),
+          const SizedBox(height: 16),
+          languages,
         ],
       ),
     ),

@@ -1,9 +1,13 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/books.dart';
 import '../data/database.dart';
 import '../data/ledger.dart';
 import '../domain/money.dart';
+import '../l10n/tamil.dart';
+import '../l10n/tr.dart';
 import '../lock/lock_service.dart';
 import '../platform/device.dart';
 
@@ -39,6 +43,9 @@ class Deps {
   final int pinRounds;
 
   String currency = 'INR';
+
+  /// `en` or `ta`.
+  final languageCode = ValueNotifier('en');
   final themeMode = ValueNotifier(ThemeMode.system);
   bool hideAmounts = false;
   bool secureScreen = false;
@@ -69,6 +76,12 @@ class Deps {
 
   Future<void> load() async {
     currency = await ledger.setting('currency') ?? 'INR';
+    _speak(
+      await main.setting('language') ??
+          (PlatformDispatcher.instance.locale.languageCode == 'ta'
+              ? 'ta'
+              : 'en'),
+    );
     themeMode.value =
         ThemeMode.values.asNameMap()[await main.setting('theme')] ??
         ThemeMode.system;
@@ -76,6 +89,34 @@ class Deps {
     secureScreen = await main.setting('secure.screen') == 'yes';
     lockOn = await lock.enabled();
     lockAfter = int.parse(await main.setting('lock.after') ?? '60');
+  }
+
+  void _speak(String code) {
+    language = code;
+    translations = tamil;
+    languageCode.value = code;
+  }
+
+  /// Also renames the categories Kasvo made and nobody changed.
+  Future<void> setLanguage(String code) async {
+    final names = {
+      for (final name in Ledger.defaultNames)
+        (language == 'ta' ? tamil[name] ?? name : name): code == 'ta'
+            ? tamil[name] ?? name
+            : name,
+    };
+    _speak(code);
+    await main.setSetting('language', code);
+    for (final b in await books()) {
+      final book = await ledgerFor(b.id);
+      for (final c in await book.categories()) {
+        final renamed = names[c.name];
+        if (renamed != null && renamed != c.name) {
+          await book.updateCategory(c.id, name: renamed, icon: c.icon);
+        }
+      }
+    }
+    await ledger.changed();
   }
 
   Future<void> setCurrency(String code) async {

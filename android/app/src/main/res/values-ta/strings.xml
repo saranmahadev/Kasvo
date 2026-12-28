@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_expense">செலவு சேர்</string>
+    <string name="widget_today">இன்று மீதம்</string>
+    <string name="widget_budget">பட்ஜெட்</string>
+    <string name="widget_bill">அடுத்த கட்டணம்</string>
+    <string name="open_to_see">பார்க்க Kasvo-வைத் திறக்கவும்</string>
+</resources>

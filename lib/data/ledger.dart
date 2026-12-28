@@ -193,6 +193,10 @@ class Ledger extends ChangeNotifier {
   /// The category that cannot be removed.
   static const otherIcon = 'other';
 
+  static List<String> get defaultNames => [
+    for (final (name, _) in _defaults) name,
+  ];
+
   Future<void> seedDefaults() async {
     if ((await db.select(db.categories).get()).isNotEmpty) return;
     for (final (i, (name, icon)) in _defaults.indexed) {

@@ -105,6 +105,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           SectionLabel(tr('Appearance')),
           Appearance(deps: deps),
+          SectionLabel(tr('Language')),
+          LanguageChoices(deps: deps),
           SectionLabel(tr('Currency')),
           Choices<String>(
             options: const [

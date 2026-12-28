@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.0
+- English and Tamil, chosen in setup or Settings (Tamil wording needs a native speaker's review)
+
 ## 1.7.0
 - Widgets for today, budget and next bill; milestones and festival greetings
 

@@ -38,3 +38,20 @@ Future<void> setReminder(
   }
   await deps.ledger.setSetting(key, value);
 }
+
+/// Each language is named in itself, so it can always be found.
+class LanguageChoices extends StatelessWidget {
+  const LanguageChoices({super.key, required this.deps});
+
+  final Deps deps;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+    valueListenable: deps.languageCode,
+    builder: (context, code, _) => Choices<String>(
+      options: const [('en', 'English'), ('ta', 'தமிழ்')],
+      value: code,
+      onChanged: deps.setLanguage,
+    ),
+  );
+}

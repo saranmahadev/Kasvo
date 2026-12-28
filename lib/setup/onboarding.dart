@@ -1,3 +1,5 @@
+import '../settings/habits_choices.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -50,6 +52,7 @@ class _OnboardingState extends State<Onboarding> {
     null => const Scaffold(),
     'intro' => Intro(onDone: () => _go('start')),
     'start' => SetupStart(
+      languages: LanguageChoices(deps: deps),
       onSetUp: () => _go('currency'),
       onSample: _sample,
       onRestore: () => push(context, RestoreScreen(deps: deps)),
