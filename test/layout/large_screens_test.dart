@@ -37,10 +37,7 @@ void main() {
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byKey(const Key('screen-activity')), findsOneWidget);
     await tapAndSettle(t, find.byKey(const Key('settings')));
-    expect(
-      t.getSize(find.byType(ListView).last).width,
-      lessThanOrEqualTo(640),
-    );
+    expect(t.getSize(find.byType(ListView).last).width, lessThanOrEqualTo(640));
   });
 
   testWidgets('WIDE-1 WIDE-3 a phone keeps the bottom bar', (t) async {

@@ -269,176 +269,183 @@ class _QuickAddState extends State<QuickAdd> {
           ),
         ],
       ),
-      body: !_loaded
-          ? const SizedBox.shrink()
-          : SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                        Center(
-                          child: Text(
-                            total == null || _keys.isEmpty
-                                ? widget.deps.money(evaluate('0')!, _code)
-                                : widget.deps.money(total, _code),
-                            key: const Key('total'),
-                            style: const TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        if (_code != null &&
-                            total != null &&
-                            _homeValue(total) != null)
+      body: Readable(
+        child: !_loaded
+            ? const SizedBox.shrink()
+            : SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        children: [
                           Center(
                             child: Text(
-                              '≈ ${widget.deps.money(_homeValue(total)!)}',
-                              style: TextStyle(color: t.inkMuted),
+                              total == null || _keys.isEmpty
+                                  ? widget.deps.money(evaluate('0')!, _code)
+                                  : widget.deps.money(total, _code),
+                              key: const Key('total'),
+                              style: const TextStyle(
+                                fontSize: 40,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
-                        if (_foreign == null && _rates.isNotEmpty)
-                          Center(
-                            child: Choices<String>(
-                              options: [
-                                ('', widget.deps.currency),
-                                for (final r in _rates) (r.code, r.code),
-                              ],
-                              value: _priced,
-                              onChanged: (c) => setState(() => _priced = c),
+                          if (_code != null &&
+                              total != null &&
+                              _homeValue(total) != null)
+                            Center(
+                              child: Text(
+                                '≈ ${widget.deps.money(_homeValue(total)!)}',
+                                style: TextStyle(color: t.inkMuted),
+                              ),
                             ),
-                          ),
-                        if (_code != null)
-                          Field(
-                            label: trf('Charged in {currency} (optional)', {
-                              'currency': widget.deps.currency,
-                            }),
-                            controller: _charged,
-                            number: true,
-                            onChanged: (_) => setState(() {}),
-                          ),
-                        if (sum)
-                          Center(
-                            child: Text(
-                              _keys,
-                              style: TextStyle(color: t.inkMuted),
+                          if (_foreign == null && _rates.isNotEmpty)
+                            Center(
+                              child: Choices<String>(
+                                options: [
+                                  ('', widget.deps.currency),
+                                  for (final r in _rates) (r.code, r.code),
+                                ],
+                                value: _priced,
+                                onChanged: (c) => setState(() => _priced = c),
+                              ),
                             ),
-                          ),
-                        if (_usuals.isNotEmpty) ...[
-                          SectionLabel(tr('Usuals')),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              for (final u in _usuals)
-                                ActionChip(
-                                  key: Key('usual-${u.title}'),
-                                  label: Text(
-                                    '${u.title} ${widget.deps.money(u.amount, _currencyOf(u.accountId))}',
+                          if (_code != null)
+                            Field(
+                              label: trf('Charged in {currency} (optional)', {
+                                'currency': widget.deps.currency,
+                              }),
+                              controller: _charged,
+                              number: true,
+                              onChanged: (_) => setState(() {}),
+                            ),
+                          if (sum)
+                            Center(
+                              child: Text(
+                                _keys,
+                                style: TextStyle(color: t.inkMuted),
+                              ),
+                            ),
+                          if (_usuals.isNotEmpty) ...[
+                            SectionLabel(tr('Usuals')),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                for (final u in _usuals)
+                                  ActionChip(
+                                    key: Key('usual-${u.title}'),
+                                    label: Text(
+                                      '${u.title} ${widget.deps.money(u.amount, _currencyOf(u.accountId))}',
+                                    ),
+                                    onPressed: () => _use(u),
                                   ),
-                                  onPressed: () => _use(u),
-                                ),
-                            ],
-                          ),
-                        ],
-                        if (_templates.isNotEmpty) ...[
-                          SectionLabel(tr('Templates')),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              for (final x in _templates.take(6))
-                                ActionChip(
-                                  key: Key('template-${x.name}'),
-                                  label: Text(x.name),
-                                  onPressed: () => _useTemplate(x),
-                                ),
-                            ],
-                          ),
-                        ],
-                        SectionLabel(tr('Category')),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final c in _categories)
-                              if (c.parentId == null) _categoryChip(c),
+                              ],
+                            ),
                           ],
-                        ),
-                        if (_categories.any((c) => c.parentId == _group))
+                          if (_templates.isNotEmpty) ...[
+                            SectionLabel(tr('Templates')),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                for (final x in _templates.take(6))
+                                  ActionChip(
+                                    key: Key('template-${x.name}'),
+                                    label: Text(x.name),
+                                    onPressed: () => _useTemplate(x),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          SectionLabel(tr('Category')),
                           Wrap(
                             spacing: 8,
                             children: [
                               for (final c in _categories)
-                                if (c.parentId == _group) _categoryChip(c),
+                                if (c.parentId == null) _categoryChip(c),
                             ],
                           ),
-                        SectionLabel(tr('Paid from')),
-                        if (_split?.paidBy == null)
-                          Choices<String>(
-                            options: [
-                              for (final a in _accounts) (a.id, a.name),
-                            ],
-                            value: _account,
-                            onChanged: (a) => setState(() => _account = a),
-                          ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            key: const Key('split'),
-                            onPressed: _openSplit,
-                            icon: const Icon(Icons.group_outlined, size: 18),
-                            label: Text(
-                              _split == null ? tr('Split') : tr('Split: set'),
+                          if (_categories.any((c) => c.parentId == _group))
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                for (final c in _categories)
+                                  if (c.parentId == _group) _categoryChip(c),
+                              ],
                             ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            key: const Key('details'),
-                            onPressed: _openDetails,
-                            icon: const Icon(Icons.sell_outlined, size: 18),
-                            label: Text(
-                              tr(
-                                _details.isEmpty
-                                    ? tr('Tags, place or receipt')
-                                    : tr('Details added'),
+                          SectionLabel(tr('Paid from')),
+                          if (_split?.paidBy == null)
+                            Choices<String>(
+                              options: [
+                                for (final a in _accounts) (a.id, a.name),
+                              ],
+                              value: _account,
+                              onChanged: (a) => setState(() => _account = a),
+                            ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              key: const Key('split'),
+                              onPressed: _openSplit,
+                              icon: const Icon(Icons.group_outlined, size: 18),
+                              label: Text(
+                                _split == null ? tr('Split') : tr('Split: set'),
                               ),
                             ),
                           ),
-                        ),
-                        Field(
-                          key: const Key('title'),
-                          label: tr('Title (optional)'),
-                          controller: _title,
-                          onChanged: _titleChanged,
-                        ),
-                        Field(label: tr('Note (optional)'), controller: _note),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: _pickDate,
-                            icon: const Icon(Icons.event, size: 18),
-                            label: Text(dayLabel(dayOf(_at), _ledger.clock())),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              key: const Key('details'),
+                              onPressed: _openDetails,
+                              icon: const Icon(Icons.sell_outlined, size: 18),
+                              label: Text(
+                                tr(
+                                  _details.isEmpty
+                                      ? tr('Tags, place or receipt')
+                                      : tr('Details added'),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                          Field(
+                            key: const Key('title'),
+                            label: tr('Title (optional)'),
+                            controller: _title,
+                            onChanged: _titleChanged,
+                          ),
+                          Field(
+                            label: tr('Note (optional)'),
+                            controller: _note,
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: _pickDate,
+                              icon: const Icon(Icons.event, size: 18),
+                              label: Text(
+                                dayLabel(dayOf(_at), _ledger.clock()),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Keypad(
-                    onKey: (k) => setState(() => _keys = pressKey(_keys, k)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                    child: BigButton(
-                      tr('Save'),
-                      key: const Key('save'),
-                      onPressed: _save,
+                    Keypad(
+                      onKey: (k) => setState(() => _keys = pressKey(_keys, k)),
                     ),
-                  ),
-                ],
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      child: BigButton(
+                        tr('Save'),
+                        key: const Key('save'),
+                        onPressed: _save,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }

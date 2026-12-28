@@ -52,6 +52,64 @@ class _AppShellState extends State<AppShell> {
 
   void _add() => push(context, QuickAdd(deps: widget.deps));
 
+  /// A side rail, and on the widest screens activity beside Home.
+  Widget _wide(BuildContext context, double width) {
+    final t = context.tokens;
+    NavigationRailDestination to(String id, String label, IconData icon) =>
+        NavigationRailDestination(
+          icon: Icon(icon, key: Key('tab-$id')),
+          label: Text(label),
+        );
+    return Scaffold(
+      body: SafeArea(
+        child: Row(
+          children: [
+            // Scrolls on a phone held sideways, where height is short.
+            LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: IntrinsicHeight(
+                    child: NavigationRail(
+                      backgroundColor: t.surface,
+                      labelType: NavigationRailLabelType.all,
+                      indicatorColor: t.tint,
+                      leading: IconButton.filled(
+                        key: const Key('add'),
+                        tooltip: tr('Add expense'),
+                        onPressed: _add,
+                        icon: const Icon(Icons.add, size: 28),
+                      ),
+                      selectedIndex: _tab,
+                      onDestinationSelected: (i) => setState(() => _tab = i),
+                      destinations: [
+                        to('home', tr('Home'), Icons.home_outlined),
+                        to(
+                          'activity',
+                          tr('Activity'),
+                          Icons.format_list_bulleted,
+                        ),
+                        to('shared', tr('Shared'), Icons.group_outlined),
+                        to(
+                          'money',
+                          tr('Money'),
+                          Icons.account_balance_wallet_outlined,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: Readable(child: _screens[_tab])),
+            if (_tab == 0 && width >= 1100)
+              SizedBox(width: 420, child: ActivityScreen(deps: widget.deps)),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -88,6 +146,9 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
     );
+
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 720) return _wide(context, width);
 
     return Scaffold(
       body: SafeArea(child: _screens[_tab]),

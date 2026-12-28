@@ -61,6 +61,22 @@ class _WatchState<T> extends State<Watch<T>> {
 }
 
 /// A pushed screen: back button, title, scrolling body and pinned footer.
+/// Keeps content at a comfortable width in the middle of a wide screen.
+class Readable extends StatelessWidget {
+  const Readable({super.key, required this.child, this.width = 640});
+
+  final Widget child;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width),
+      child: child,
+    ),
+  );
+}
+
 class SubPage extends StatelessWidget {
   const SubPage({
     super.key,
@@ -82,21 +98,23 @@ class SubPage extends StatelessWidget {
       backgroundColor: context.tokens.ground,
       actions: actions,
     ),
-    body: SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              children: children,
+    body: Readable(
+      child: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                children: children,
+              ),
             ),
-          ),
-          if (footer != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: footer,
-            ),
-        ],
+            if (footer != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: footer,
+              ),
+          ],
+        ),
       ),
     ),
   );

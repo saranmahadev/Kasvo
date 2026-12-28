@@ -54,58 +54,60 @@ class _LockScreenState extends State<LockScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: _forgot
-              ? Column(
-                  children: [
-                    Text(
-                      tr(
-                        'The PIN cannot be recovered. You can erase everything on this phone and set Kasvo up again, or restore a backup afterwards.',
+    body: Readable(
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: _forgot
+                ? Column(
+                    children: [
+                      Text(
+                        tr(
+                          'The PIN cannot be recovered. You can erase everything on this phone and set Kasvo up again, or restore a backup afterwards.',
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    BigButton(
-                      tr('Erase everything'),
-                      quiet: true,
-                      onPressed: () async {
-                        await widget.deps.erase();
-                        widget.onUnlocked();
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    BigButton(
-                      tr('Back'),
-                      onPressed: () => setState(() => _forgot = false),
-                    ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    Text(
-                      tr('Welcome back'),
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(height: 16),
+                      BigButton(
+                        tr('Erase everything'),
+                        quiet: true,
+                        onPressed: () async {
+                          await widget.deps.erase();
+                          widget.onUnlocked();
+                        },
                       ),
-                    ),
-                    Text(tr('Enter your PIN to unlock')),
-                    const SizedBox(height: 16),
-                    PinPad(onComplete: _try, message: _message),
-                    if (_biometric)
-                      TextButton.icon(
-                        onPressed: _useBiometric,
-                        icon: const Icon(Icons.fingerprint),
-                        label: Text(tr('Use fingerprint')),
+                      const SizedBox(height: 8),
+                      BigButton(
+                        tr('Back'),
+                        onPressed: () => setState(() => _forgot = false),
                       ),
-                    TextButton(
-                      onPressed: () => setState(() => _forgot = true),
-                      child: Text(tr('Forgot PIN?')),
-                    ),
-                  ],
-                ),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      Text(
+                        tr('Welcome back'),
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(tr('Enter your PIN to unlock')),
+                      const SizedBox(height: 16),
+                      PinPad(onComplete: _try, message: _message),
+                      if (_biometric)
+                        TextButton.icon(
+                          onPressed: _useBiometric,
+                          icon: const Icon(Icons.fingerprint),
+                          label: Text(tr('Use fingerprint')),
+                        ),
+                      TextButton(
+                        onPressed: () => setState(() => _forgot = true),
+                        child: Text(tr('Forgot PIN?')),
+                      ),
+                    ],
+                  ),
+          ),
         ),
       ),
     ),

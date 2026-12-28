@@ -49,43 +49,47 @@ class _IntroState extends State<Intro> {
     final (icon, title, body) = _pages[_page];
     final last = _page == _pages.length - 1;
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: widget.onDone,
-                  child: Text(tr('Skip intro')),
+      body: Readable(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: widget.onDone,
+                    child: Text(tr('Skip intro')),
+                  ),
                 ),
-              ),
-              const Spacer(),
-              Icon(icon, size: 88, color: t.link),
-              const SizedBox(height: 24),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
+                const Spacer(),
+                Icon(icon, size: 88, color: t.link),
+                const SizedBox(height: 24),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(body, textAlign: TextAlign.center),
-              const Spacer(),
-              Text(
-                trf('{page} of 3', {'page': _page + 1}),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              BigButton(
-                last ? tr('Set up Kasvo') : tr('Next'),
-                onPressed: last ? widget.onDone : () => setState(() => _page++),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Text(body, textAlign: TextAlign.center),
+                const Spacer(),
+                Text(
+                  trf('{page} of 3', {'page': _page + 1}),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                BigButton(
+                  last ? tr('Set up Kasvo') : tr('Next'),
+                  onPressed: last
+                      ? widget.onDone
+                      : () => setState(() => _page++),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -107,44 +111,46 @@ class SetupStart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          TabTitle(tr('How do you want to start?')),
-          Text(
-            tr(
-              'Setup takes about two minutes. Every step can be changed later.',
+    body: Readable(
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            TabTitle(tr('How do you want to start?')),
+            Text(
+              tr(
+                'Setup takes about two minutes. Every step can be changed later.',
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Panel(
-            children: [
-              ItemRow(
-                title: tr('Set up my money'),
-                subtitle: tr('Five short steps'),
-                icon: Icons.tune,
-                onTap: onSetUp,
-              ),
-              ItemRow(
-                title: tr('Restore a backup'),
-                subtitle: tr('I have used Kasvo before'),
-                icon: Icons.restore,
-                onTap: onRestore,
-              ),
-              ItemRow(
-                title: tr('Explore with sample data'),
-                subtitle: tr('Look around first, erase any time'),
-                icon: Icons.visibility_outlined,
-                onTap: onSample,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(tr('Nothing you enter leaves this phone.')),
-          const SizedBox(height: 16),
-          languages,
-        ],
+            const SizedBox(height: 16),
+            Panel(
+              children: [
+                ItemRow(
+                  title: tr('Set up my money'),
+                  subtitle: tr('Five short steps'),
+                  icon: Icons.tune,
+                  onTap: onSetUp,
+                ),
+                ItemRow(
+                  title: tr('Restore a backup'),
+                  subtitle: tr('I have used Kasvo before'),
+                  icon: Icons.restore,
+                  onTap: onRestore,
+                ),
+                ItemRow(
+                  title: tr('Explore with sample data'),
+                  subtitle: tr('Look around first, erase any time'),
+                  icon: Icons.visibility_outlined,
+                  onTap: onSample,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(tr('Nothing you enter leaves this phone.')),
+            const SizedBox(height: 16),
+            languages,
+          ],
+        ),
       ),
     ),
   );
@@ -169,37 +175,39 @@ class SetupStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Column(
-        children: [
-          LinearProgressIndicator(value: number / 7),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                Text(trf('{number} of 7', {'number': number})),
-                TabTitle(title),
-                Text(why),
-                ...children,
-              ],
+    body: Readable(
+      child: SafeArea(
+        child: Column(
+          children: [
+            LinearProgressIndicator(value: number / 7),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  Text(trf('{number} of 7', {'number': number})),
+                  TabTitle(title),
+                  Text(why),
+                  ...children,
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (onContinue != null)
-                  BigButton(tr('Continue'), onPressed: onContinue),
-                if (onSkip != null)
-                  TextButton(
-                    onPressed: onSkip,
-                    child: Text(tr('Skip for now')),
-                  ),
-              ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (onContinue != null)
+                    BigButton(tr('Continue'), onPressed: onContinue),
+                  if (onSkip != null)
+                    TextButton(
+                      onPressed: onSkip,
+                      child: Text(tr('Skip for now')),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

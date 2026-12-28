@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.0
+- Side rail and centred layouts for tablets and foldables
+
 ## 1.8.0
 - English and Tamil, chosen in setup or Settings (Tamil wording needs a native speaker's review)
 
