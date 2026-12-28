@@ -12,7 +12,7 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 - [x] Money, split and safe-to-spend calculations
 - [x] Drift on encrypted SQLite (SQLite3 Multiple Ciphers), key in the Android Keystore
 - [x] Shell: Home, Activity, add button, Shared, Money
-- [ ] Debug APK builds
+- [x] Debug APK builds
 
 ## Phase 1: Accounts and transactions
 **Release 0.2.0. Exit gate:** add an expense, income and transfer and see every balance stay correct.

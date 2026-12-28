@@ -8,7 +8,7 @@ export PATH=/opt/flutter/bin:$PATH ANDROID_HOME=/opt/android
 git config --global --add safe.directory /opt/flutter   # once per container
 ```
 - Flutter 3.50.4 and Android SDK 36 live in `/opt`. If missing, install Flutter from `storage.googleapis.com/flutter_infra_release/releases/` and SDK packages `platform-tools`, `platforms;android-36`, `build-tools;36.0.0` with `/opt/android/cmdline-tools/latest/bin/sdkmanager`.
-- Maven can answer 429 during Gradle builds; retry after a minute.
+- Maven Central can answer 429 during Gradle builds. Fix: `mkdir -p ~/.gradle/init.d && cp scripts/maven_mirror.init.gradle ~/.gradle/init.d/`, which reads Central through Google's mirror.
 
 ## Commands
 ```bash
