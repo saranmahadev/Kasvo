@@ -87,7 +87,14 @@ class _TxnFormState extends State<TxnForm> {
   String? _problem() {
     final amount = Money.tryParse(_amount.text);
     if (amount == null || amount.minor <= 0) return 'Enter an amount';
-    if (_account == null) return 'Add an account first';
+    if (_account == null && edit?.paidBy == null) {
+      return 'Add an account first';
+    }
+    final others = edit?.shares.values.fold(0, (a, b) => a + b.minor) ?? 0;
+    final mine = edit?.paidBy == null ? 0 : edit!.share.minor;
+    if (amount.minor < others || amount.minor < mine) {
+      return 'Less than the split. Change the split first.';
+    }
     if (_kind == TxnKind.transfer && (_to == null || _to == _account)) {
       return 'Choose two different accounts';
     }
@@ -106,7 +113,10 @@ class _TxnFormState extends State<TxnForm> {
     final draft = TxnDraft(
       kind: _kind,
       amount: Money.tryParse(_amount.text)!,
-      accountId: _account!,
+      accountId: _account ?? '',
+      shares: edit?.shares ?? const {},
+      paidBy: edit?.paidBy,
+      myShare: edit?.paidBy == null ? null : edit!.share,
       toAccountId: _to,
       fee: Money.tryParse(_fee.text) ?? Money.zero,
       categoryId: _category,
@@ -161,8 +171,10 @@ class _TxnFormState extends State<TxnForm> {
           controller: _amount,
           number: true,
         ),
-        SectionLabel(_kind == TxnKind.income ? 'Into' : 'From'),
-        accountChoices(_account, (a) => setState(() => _account = a)),
+        if (edit?.paidBy == null) ...[
+          SectionLabel(_kind == TxnKind.income ? 'Into' : 'From'),
+          accountChoices(_account, (a) => setState(() => _account = a)),
+        ],
         if (_kind == TxnKind.transfer) ...[
           const SectionLabel('To'),
           accountChoices(_to, (a) => setState(() => _to = a)),

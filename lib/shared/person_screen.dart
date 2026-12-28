@@ -1,0 +1,216 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../activity/txn_row.dart';
+import '../app/deps.dart';
+import '../data/ledger.dart';
+import '../design/widgets.dart';
+import '../domain/day.dart';
+import '../domain/money.dart';
+
+/// Asks for a name and returns the new person's id.
+Future<String?> askPerson(BuildContext context, Deps deps) async {
+  final name = await showDialog<String>(
+    context: context,
+    builder: (context) => const _NameDialog(),
+  );
+  if (name == null || name.isEmpty) return null;
+  return deps.ledger.addPerson(name);
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog();
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Add person'),
+    content: Field(
+      key: const Key('person-name'),
+      label: 'Name',
+      controller: _name,
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      TextButton(
+        onPressed: () => Navigator.pop(context, _name.text.trim()),
+        child: const Text('Add'),
+      ),
+    ],
+  );
+}
+
+class PersonScreen extends StatelessWidget {
+  const PersonScreen({super.key, required this.deps, required this.id});
+
+  final Deps deps;
+  final String id;
+
+  Future<(PersonView, List<TxnView>, List<SettlementView>)> _load() async => (
+    (await deps.ledger.people()).firstWhere((p) => p.id == id),
+    await deps.ledger.txnsWith(id),
+    await deps.ledger.settlementsWith(id),
+  );
+
+  @override
+  Widget build(BuildContext context) =>
+      Watch<(PersonView, List<TxnView>, List<SettlementView>)>(
+        on: deps.ledger,
+        load: _load,
+        builder: (context, data) {
+          final (person, txns, settlements) = data;
+          final owes = !person.balance.isNegative;
+          final open = owes ? person.balance : -person.balance;
+          return SubPage(
+            title: person.name,
+            children: [
+              Figure(
+                caption: person.balance.minor == 0
+                    ? 'Settled up'
+                    : owes
+                    ? '${person.name} owes you'
+                    : 'You owe ${person.name}',
+                value: deps.money(open),
+              ),
+              if (open.minor > 0) ...[
+                const SizedBox(height: 12),
+                BigButton(
+                  owes ? 'Record payment received' : 'Record payment made',
+                  key: const Key('settle'),
+                  onPressed: () =>
+                      push(context, SettleForm(deps: deps, person: person)),
+                ),
+              ],
+              if (owes && open.minor > 0) ...[
+                const SizedBox(height: 8),
+                BigButton(
+                  'Send a reminder',
+                  key: const Key('remind'),
+                  quiet: true,
+                  onPressed: () => deps.device.shareText(
+                    'Hi ${person.name}, a gentle reminder: '
+                    '${deps.money(open)} is pending between us. Thanks!',
+                  ),
+                ),
+              ],
+              if (settlements.isNotEmpty) ...[
+                const SectionLabel('Payments'),
+                Panel(
+                  children: [
+                    for (final s in settlements)
+                      ItemRow(
+                        title: s.amount.isNegative
+                            ? 'You paid'
+                            : '${person.name} paid',
+                        subtitle: shortDay(s.day),
+                        value: deps.money(
+                          s.amount.isNegative ? -s.amount : s.amount,
+                        ),
+                        onTap: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          await deps.ledger.deleteSettlement(s.id);
+                          say(messenger, 'Payment removed');
+                        },
+                      ),
+                  ],
+                ),
+              ],
+              const SectionLabel('Shared expenses'),
+              Panel(
+                children: [
+                  for (final t in txns) TxnTile(deps, t, showDay: true),
+                ],
+              ),
+            ],
+          );
+        },
+      );
+}
+
+/// Full or part payment.
+class SettleForm extends StatefulWidget {
+  const SettleForm({super.key, required this.deps, required this.person});
+
+  final Deps deps;
+  final PersonView person;
+
+  @override
+  State<SettleForm> createState() => _SettleFormState();
+}
+
+class _SettleFormState extends State<SettleForm> {
+  late final _amount = TextEditingController(
+    text: Money(widget.person.balance.minor.abs()).plain,
+  );
+  List<AccountView> _accounts = [];
+  String? _account;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final accounts = await widget.deps.ledger.accounts();
+    final last = await widget.deps.ledger.lastAccountId();
+    if (!mounted) return;
+    setState(() {
+      _accounts = accounts;
+      _account = last ?? accounts.firstOrNull?.id;
+    });
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final amount = Money.tryParse(_amount.text);
+    final open = widget.person.balance.minor.abs();
+    final messenger = ScaffoldMessenger.of(context);
+    if (amount == null || amount.minor <= 0 || amount.minor > open) {
+      return say(messenger, 'Enter up to ${widget.deps.money(Money(open))}');
+    }
+    final signed = widget.person.balance.isNegative ? -amount : amount;
+    final ledger = widget.deps.ledger;
+    Navigator.of(context).pop();
+    final id = await ledger.settle(
+      widget.person.id,
+      signed,
+      accountId: _account,
+    );
+    say(messenger, 'Recorded', undo: () => ledger.deleteSettlement(id));
+  }
+
+  @override
+  Widget build(BuildContext context) => SubPage(
+    title: 'Settle with ${widget.person.name}',
+    footer: BigButton('Save', key: const Key('save'), onPressed: _save),
+    children: [
+      Field(label: 'Amount', controller: _amount, number: true),
+      SectionLabel(widget.person.balance.isNegative ? 'From' : 'Into'),
+      Choices<String>(
+        options: [for (final a in _accounts) (a.id, a.name)],
+        value: _account,
+        onChanged: (a) => setState(() => _account = a),
+      ),
+    ],
+  );
+}

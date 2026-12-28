@@ -114,10 +114,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   String? _spentText(List<TxnView> list) {
-    final spent = list.fold<Money>(
-      Money.zero,
-      (sum, t) => sum + (t.kind == TxnKind.expense ? t.amount : t.fee),
-    );
+    final spent = list.fold<Money>(Money.zero, (sum, t) => sum + t.spending);
     return spent == Money.zero ? null : 'Spent ${widget.deps.money(spent)}';
   }
 }

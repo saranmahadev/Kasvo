@@ -15,7 +15,8 @@ enum TxnKind {
   expense('Expense'),
   income('Income'),
   transfer('Transfer'),
-  adjustment('Balance fix');
+  adjustment('Balance fix'),
+  refund('Refund');
 
   const TxnKind(this.label);
   final String label;
@@ -49,6 +50,10 @@ class TxnDraft {
     this.title = '',
     this.note = '',
     this.at,
+    this.myShare,
+    this.paidBy,
+    this.shares = const {},
+    this.refundOf,
   });
 
   const TxnDraft.expense(
@@ -58,9 +63,13 @@ class TxnDraft {
     this.title = '',
     this.note = '',
     this.at,
+    this.myShare,
+    this.paidBy,
+    this.shares = const {},
   }) : kind = TxnKind.expense,
        toAccountId = null,
-       fee = Money.zero;
+       fee = Money.zero,
+       refundOf = null;
 
   const TxnDraft.income(
     this.amount,
@@ -71,7 +80,11 @@ class TxnDraft {
   }) : kind = TxnKind.income,
        categoryId = null,
        toAccountId = null,
-       fee = Money.zero;
+       fee = Money.zero,
+       myShare = null,
+       paidBy = null,
+       shares = const {},
+       refundOf = null;
 
   const TxnDraft.transfer(
     this.amount,
@@ -82,7 +95,11 @@ class TxnDraft {
     this.note = '',
     this.at,
   }) : kind = TxnKind.transfer,
-       categoryId = null;
+       categoryId = null,
+       myShare = null,
+       paidBy = null,
+       shares = const {},
+       refundOf = null;
 
   final TxnKind kind;
   final Money amount, fee;
@@ -91,6 +108,13 @@ class TxnDraft {
 
   /// Local time; now if null.
   final DateTime? at;
+
+  /// What each other person owes on an expense you paid.
+  final Map<String, Money> shares;
+
+  /// Your part when [paidBy] someone else; otherwise worked out from [shares].
+  final Money? myShare;
+  final String? paidBy, refundOf;
 }
 
 class TxnView {
@@ -110,7 +134,29 @@ class TxnView {
     required this.note,
     required this.at,
     required this.day,
+    required this.share,
+    this.refunded = Money.zero,
+    this.paidBy,
+    this.paidByName,
+    this.shares = const {},
+    this.refundOf,
   });
+
+  /// Your part before refunds; equals [amount] unless shared.
+  final Money share;
+  final Money refunded;
+  final String? paidBy, paidByName, refundOf;
+  final Map<String, Money> shares;
+
+  bool get isShared => paidBy != null || shares.isNotEmpty;
+
+  /// What this adds to spending.
+  Money get spending => switch (kind) {
+    TxnKind.expense =>
+      share.minor > refunded.minor ? share - refunded : Money.zero,
+    TxnKind.transfer => fee,
+    _ => Money.zero,
+  };
 
   final String id, accountId, accountName, title, note, day;
   final String? toAccountId, toAccountName;
@@ -124,6 +170,7 @@ class TxnView {
       ? title
       : switch (kind) {
           TxnKind.transfer => 'Transfer to $toAccountName',
+          TxnKind.refund => 'Refund',
           _ => categoryName ?? kind.label,
         };
 
@@ -137,6 +184,10 @@ class TxnView {
     title: title,
     note: note,
     at: at,
+    myShare: paidBy == null ? null : share,
+    paidBy: paidBy,
+    shares: shares,
+    refundOf: refundOf,
   );
 }
 
@@ -151,5 +202,28 @@ class Usual {
 
   final String title, accountId;
   final String? categoryId;
+  final Money amount;
+}
+
+/// Someone you share costs with. A positive [balance] means they owe you.
+class PersonView {
+  const PersonView({
+    required this.id,
+    required this.name,
+    required this.balance,
+  });
+
+  final String id, name;
+  final Money balance;
+}
+
+class SettlementView {
+  const SettlementView({
+    required this.id,
+    required this.amount,
+    required this.day,
+  });
+
+  final String id, day;
   final Money amount;
 }

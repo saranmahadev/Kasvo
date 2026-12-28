@@ -123,6 +123,17 @@ void main() {
     expect(await spent(h), 45000);
   });
 
+  testWidgets('SH-2 split an expense already logged', (t) async {
+    final (h, a, _) = await set();
+    await h.ledger.addTxn(TxnDraft.expense(const Money(1000), a, title: 'Cab'));
+    await h.start(t);
+    await tapAndSettle(t, find.text('Cab'));
+    await tapAndSettle(t, find.text('Split'));
+    await tapAndSettle(t, find.byKey(const Key('with-Arjun')));
+    await tapAndSettle(t, find.byKey(const Key('split-done')));
+    expect(await owes(h), 500);
+  });
+
   test('SH-8 a schema 2 database upgrades', () async {
     final db = AppDatabase(
       NativeDatabase.memory(

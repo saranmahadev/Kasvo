@@ -8,9 +8,9 @@ import '../domain/day.dart';
 import '../domain/money.dart';
 
 class HomeData {
-  const HomeData(this.today, this.month, this.recent);
+  const HomeData(this.today, this.month, this.owed, this.recent);
 
-  final Money today, month;
+  final Money today, month, owed;
   final List<TxnView> recent;
 
   static Future<HomeData> load(Deps deps) async {
@@ -19,6 +19,10 @@ class HomeData {
     return HomeData(
       await ledger.spent(ledger.today, ledger.today),
       await ledger.spent(from, to),
+      (await ledger.people()).fold<Money>(
+        Money.zero,
+        (s, p) => p.balance.isNegative ? s : s + p.balance,
+      ),
       await ledger.txns(limit: 5),
     );
   }
@@ -46,6 +50,14 @@ class HomeScreen extends StatelessWidget {
             note: '${deps.money(data.month)} in ${monthNames[now.month - 1]}',
             hero: true,
           ),
+          if (data.owed.minor > 0) ...[
+            const SizedBox(height: 12),
+            Panel(
+              children: [
+                ItemRow(title: 'Owed to you', value: deps.money(data.owed)),
+              ],
+            ),
+          ],
           const SectionLabel('Recent'),
           if (data.recent.isEmpty)
             const Panel(

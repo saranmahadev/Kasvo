@@ -11,5 +11,5 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 | account | 1 | name, type, opening balance, spendable flag |
 | category | 1 | name, icon, limit |
 | txn | 1 | kind (expense, income, transfer, adjustment), amount, account, to_account, fee, category, time, note |
-| person, share, settlement | 3 | splits and repayments |
+| person, share, settlement | 3 | splits and repayments; `txn` gained `my_share`, `paid_by`, `refund_of` |
 | recurring_bill, set_aside | 4 | upcoming costs and savings |

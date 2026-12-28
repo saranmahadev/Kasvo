@@ -17,7 +17,7 @@ class TxnTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sign = switch (txn.kind) {
-      TxnKind.income => '+',
+      TxnKind.income || TxnKind.refund => '+',
       TxnKind.expense => '−',
       _ => '',
     };
@@ -26,11 +26,13 @@ class TxnTile extends StatelessWidget {
       subtitle: [
         if (showDay) dayText(txn.day, deps),
         if (txn.title.isNotEmpty) ?txn.categoryName,
-        txn.accountName,
+        if (txn.paidByName != null) 'paid by ${txn.paidByName}',
+        if (txn.paidByName == null) txn.accountName,
+        if (txn.isShared) 'your share ${deps.money(txn.share)}',
       ].join(' · '),
       icon: txnIcon(txn),
       value: '$sign${deps.money(txn.amount)}',
-      valueColor: txn.kind == TxnKind.income ? context.tokens.link : null,
+      valueColor: sign == '+' ? context.tokens.link : null,
       onTap: () => push(context, TxnDetailScreen(deps: deps, id: txn.id)),
     );
   }

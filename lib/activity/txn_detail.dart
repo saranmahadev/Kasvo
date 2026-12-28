@@ -5,6 +5,8 @@ import '../data/ledger.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../entry/txn_form.dart';
+import '../shared/refund_form.dart';
+import '../shared/split_screen.dart';
 
 String dayText(String day, Deps deps) => dayLabel(day, deps.ledger.clock());
 
@@ -35,6 +37,29 @@ class TxnDetailScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _split(BuildContext context, TxnView t) async {
+    final result = await push<SplitResult>(
+      context,
+      SplitScreen(deps: deps, total: t.amount, initial: SplitResult.of(t)),
+    );
+    if (result == null) return;
+    final lastAccount = await deps.ledger.lastAccountId();
+    await deps.ledger.updateTxn(
+      t.id,
+      TxnDraft.expense(
+        t.amount,
+        t.accountId.isNotEmpty ? t.accountId : lastAccount ?? '',
+        categoryId: t.categoryId,
+        title: t.title,
+        note: t.note,
+        at: t.at,
+        shares: result.shares,
+        paidBy: result.paidBy,
+        myShare: result.myShare,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Watch<TxnView?>(
     on: deps.ledger,
@@ -49,12 +74,20 @@ class TxnDetailScreen extends StatelessWidget {
           Row(
             children: [
               for (final (key, label, action) in [
-                (
-                  'edit',
-                  'Edit',
-                  () => push(context, TxnForm(deps: deps, edit: t)),
-                ),
-                ('repeat', 'Repeat', () => _repeat(context, t)),
+                if (t.kind != TxnKind.refund)
+                  (
+                    'edit',
+                    'Edit',
+                    () => push(context, TxnForm(deps: deps, edit: t)),
+                  ),
+                if (t.kind != TxnKind.refund)
+                  ('repeat', 'Repeat', () => _repeat(context, t)),
+                if (t.kind == TxnKind.expense && t.amount != t.refunded)
+                  (
+                    'refund',
+                    'Refund',
+                    () => push(context, RefundForm(deps: deps, txn: t)),
+                  ),
                 ('delete', 'Delete', () => _delete(context)),
               ])
                 Expanded(
@@ -80,10 +113,19 @@ class TxnDetailScreen extends StatelessWidget {
                 title: 'Date and time',
                 value: '${shortDay(t.day)}, ${timeText(t.at)}',
               ),
-              ItemRow(
-                title: t.kind == TxnKind.income ? 'Into' : 'From',
-                value: t.accountName,
-              ),
+              if (t.paidByName != null)
+                ItemRow(title: 'Paid by', value: t.paidByName)
+              else
+                ItemRow(
+                  title: t.kind == TxnKind.income || t.kind == TxnKind.refund
+                      ? 'Into'
+                      : 'From',
+                  value: t.accountName,
+                ),
+              if (t.isShared)
+                ItemRow(title: 'Your share', value: deps.money(t.share)),
+              if (t.refunded.minor > 0)
+                ItemRow(title: 'Refunded', value: deps.money(t.refunded)),
               if (t.toAccountName != null)
                 ItemRow(title: 'To', value: t.toAccountName),
               if (t.fee.minor > 0)
@@ -93,6 +135,14 @@ class TxnDetailScreen extends StatelessWidget {
               if (t.note.isNotEmpty) ItemRow(title: 'Note', subtitle: t.note),
             ],
           ),
+          if (t.kind == TxnKind.expense) ...[
+            const SizedBox(height: 12),
+            BigButton(
+              t.isShared ? 'Edit split' : 'Split',
+              quiet: true,
+              onPressed: () => _split(context, t),
+            ),
+          ],
         ],
       );
     },

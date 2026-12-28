@@ -8,6 +8,7 @@ import 'data/database.dart';
 import 'data/key_store.dart';
 import 'data/ledger.dart';
 import 'data/secure_database.dart';
+import 'platform/device.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +22,7 @@ Future<void> main() async {
   final ledger = Ledger(db);
   // Opens the file now, so a key or cipher problem stops start-up.
   await ledger.seedDefaults();
-  final deps = Deps(ledger: ledger);
+  final deps = Deps(ledger: ledger, device: AndroidDevice());
   await deps.load();
   runApp(KasvoApp(deps: deps));
 }

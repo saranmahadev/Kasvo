@@ -113,7 +113,9 @@ class Ledger extends ChangeNotifier {
             FROM txn t WHERE t.account_id = a.id AND t.deleted_at IS NULL), 0)
         + COALESCE((SELECT SUM(t.amount) FROM txn t
             WHERE t.to_account_id = a.id AND t.kind = 'transfer'
-              AND t.deleted_at IS NULL), 0) AS balance
+              AND t.deleted_at IS NULL), 0)
+        + COALESCE((SELECT SUM(s.amount) FROM settlement s
+            WHERE s.account_id = a.id AND s.deleted_at IS NULL), 0) AS balance
       FROM account a WHERE a.deleted_at IS NULL
       ORDER BY a.created_at, a.rowid''').get();
     return [
@@ -224,10 +226,45 @@ class Ledger extends ChangeNotifier {
     }
   }
 
+  /// Your part of a shared expense, or null if it is all yours.
+  int? _myShare(TxnDraft d) {
+    if (d.kind != TxnKind.expense) return null;
+    if (d.paidBy != null) {
+      final mine = (d.myShare ?? d.amount).minor;
+      if (mine < 0 || mine > d.amount.minor) throw ArgumentError('bad share');
+      return mine;
+    }
+    if (d.shares.isEmpty) return null;
+    final others = d.shares.values.fold(0, (a, b) => a + b.minor);
+    if (others > d.amount.minor || d.shares.values.any((v) => v.isNegative)) {
+      throw ArgumentError('the split is more than the amount');
+    }
+    return d.amount.minor - others;
+  }
+
+  Future<void> _writeShares(String txnId, TxnDraft d) async {
+    await (db.delete(db.shares)..where((s) => s.txnId.equals(txnId))).go();
+    if (d.kind != TxnKind.expense || d.paidBy != null) return;
+    for (final MapEntry(key: person, value: amount) in d.shares.entries) {
+      await db
+          .into(db.shares)
+          .insert(
+            SharesCompanion.insert(
+              txnId: txnId,
+              personId: person,
+              amount: amount.minor,
+            ),
+          );
+    }
+  }
+
   TxnsCompanion _values(TxnDraft d, DateTime at) => TxnsCompanion(
     kind: Value(d.kind.name),
     amount: Value(d.amount.minor),
-    accountId: Value(d.accountId),
+    accountId: Value(d.paidBy == null ? d.accountId : ''),
+    myShare: Value(_myShare(d)),
+    paidBy: Value(d.kind == TxnKind.expense ? d.paidBy : null),
+    refundOf: Value(d.refundOf),
     toAccountId: Value(d.kind == TxnKind.transfer ? d.toAccountId : null),
     fee: Value(d.kind == TxnKind.transfer ? d.fee.minor : 0),
     categoryId: Value(d.kind == TxnKind.expense ? d.categoryId : null),
@@ -241,14 +278,14 @@ class Ledger extends ChangeNotifier {
   Future<String> addTxn(TxnDraft d) async {
     _check(d);
     final id = newId();
-    await db
-        .into(db.txns)
-        .insert(
-          _values(
-            d,
-            d.at ?? clock(),
-          ).copyWith(id: Value(id), createdAt: Value(_nowMs)),
-        );
+    final row = _values(
+      d,
+      d.at ?? clock(),
+    ).copyWith(id: Value(id), createdAt: Value(_nowMs));
+    await db.transaction(() async {
+      await db.into(db.txns).insert(row);
+      await _writeShares(id, d);
+    });
     notifyListeners();
     return id;
   }
@@ -256,9 +293,11 @@ class Ledger extends ChangeNotifier {
   Future<void> updateTxn(String id, TxnDraft d) async {
     _check(d);
     final old = await txn(id);
-    await (db.update(
-      db.txns,
-    )..where((t) => t.id.equals(id))).write(_values(d, d.at ?? old!.at));
+    final row = _values(d, d.at ?? old!.at);
+    await db.transaction(() async {
+      await (db.update(db.txns)..where((t) => t.id.equals(id))).write(row);
+      await _writeShares(id, d);
+    });
     notifyListeners();
   }
 
@@ -266,9 +305,9 @@ class Ledger extends ChangeNotifier {
   Future<void> restoreTxn(String id) => _setDeleted(id, null);
 
   Future<void> _setDeleted(String id, int? at) async {
-    await (db.update(db.txns)..where((t) => t.id.equals(id))).write(
-      TxnsCompanion(deletedAt: Value(at)),
-    );
+    await (db.update(db.txns)
+          ..where((t) => t.id.equals(id) | t.refundOf.equals(id)))
+        .write(TxnsCompanion(deletedAt: Value(at)));
     notifyListeners();
   }
 
@@ -320,9 +359,12 @@ class Ledger extends ChangeNotifier {
         .customSelect(
           '''
       SELECT t.*, a.name AS account_name, b.name AS to_name,
-        c.name AS category_name, c.icon AS category_icon
+        c.name AS category_name, c.icon AS category_icon, p.name AS payer,
+        (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
+          WHERE r.refund_of = t.id AND r.deleted_at IS NULL) AS refunded
       FROM txn t
-      JOIN account a ON a.id = t.account_id
+      LEFT JOIN account a ON a.id = t.account_id
+      LEFT JOIN person p ON p.id = t.paid_by
       LEFT JOIN account b ON b.id = t.to_account_id
       LEFT JOIN category c ON c.id = t.category_id
       WHERE ${['t.deleted_at IS NULL', ...where].join(' AND ')}
@@ -331,6 +373,18 @@ class Ledger extends ChangeNotifier {
           variables: [for (final a in args) Variable(a)],
         )
         .get();
+    final shares = <String, Map<String, Money>>{};
+    final shared = [
+      for (final r in rows)
+        if (r.readNullable<int>('my_share') != null) r.read<String>('id'),
+    ];
+    if (shared.isNotEmpty) {
+      for (final row in await (db.select(
+        db.shares,
+      )..where((s) => s.txnId.isIn(shared))).get()) {
+        (shares[row.txnId] ??= {})[row.personId] = Money(row.amount);
+      }
+    }
     return [
       for (final r in rows)
         TxnView(
@@ -339,7 +393,7 @@ class Ledger extends ChangeNotifier {
           amount: Money(r.read<int>('amount')),
           fee: Money(r.read<int>('fee')),
           accountId: r.read<String>('account_id'),
-          accountName: r.read<String>('account_name'),
+          accountName: r.readNullable<String>('account_name') ?? '',
           toAccountId: r.readNullable<String>('to_account_id'),
           toAccountName: r.readNullable<String>('to_name'),
           categoryId: r.readNullable<String>('category_id'),
@@ -349,22 +403,143 @@ class Ledger extends ChangeNotifier {
           note: r.read<String>('note'),
           at: DateTime.fromMillisecondsSinceEpoch(r.read<int>('at_ms')),
           day: r.read<String>('local_day'),
+          share: Money(
+            r.readNullable<int>('my_share') ?? r.read<int>('amount'),
+          ),
+          refunded: Money(r.read<int>('refunded')),
+          paidBy: r.readNullable<String>('paid_by'),
+          paidByName: r.readNullable<String>('payer'),
+          refundOf: r.readNullable<String>('refund_of'),
+          shares: shares[r.read<String>('id')] ?? const {},
         ),
     ];
   }
 
-  /// Expenses plus transfer fees between two days, inclusive.
+  /// Your shares of expenses, less their refunds, plus transfer fees.
   Future<Money> spent(String from, String to) async {
     final r = await db
         .customSelect(
           '''
-      SELECT COALESCE(SUM(CASE kind WHEN 'expense' THEN amount
-        WHEN 'transfer' THEN fee ELSE 0 END), 0) AS total
-      FROM txn WHERE deleted_at IS NULL AND local_day BETWEEN ? AND ?''',
+      SELECT COALESCE(SUM(CASE t.kind
+        WHEN 'expense' THEN MAX(0, COALESCE(t.my_share, t.amount)
+          - (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
+             WHERE r.refund_of = t.id AND r.deleted_at IS NULL))
+        WHEN 'transfer' THEN t.fee ELSE 0 END), 0) AS total
+      FROM txn t WHERE t.deleted_at IS NULL AND t.local_day BETWEEN ? AND ?''',
           variables: [Variable(from), Variable(to)],
         )
         .getSingle();
     return Money(r.read<int>('total'));
+  }
+
+  Future<void> refund(
+    String txnId,
+    Money amount, {
+    required String accountId,
+  }) async {
+    final of = await txn(txnId);
+    if (of == null ||
+        of.kind != TxnKind.expense ||
+        amount.minor <= 0 ||
+        amount.minor > (of.amount - of.refunded).minor) {
+      throw ArgumentError.value(amount, 'refund');
+    }
+    await addTxn(
+      TxnDraft(
+        kind: TxnKind.refund,
+        amount: amount,
+        accountId: accountId,
+        title: 'Refund: ${of.label}',
+        refundOf: txnId,
+      ),
+    );
+  }
+
+  // People
+
+  Future<String> addPerson(String name) async {
+    final id = newId();
+    await db
+        .into(db.people)
+        .insert(PeopleCompanion.insert(id: id, name: name, createdAt: _nowMs));
+    notifyListeners();
+    return id;
+  }
+
+  Future<List<PersonView>> people() async {
+    final rows = await db.customSelect('''
+      SELECT p.id, p.name,
+        COALESCE((SELECT SUM(s.amount) FROM share s JOIN txn t ON t.id = s.txn_id
+          WHERE s.person_id = p.id AND t.deleted_at IS NULL), 0)
+        - COALESCE((SELECT SUM(t.my_share) FROM txn t
+          WHERE t.paid_by = p.id AND t.deleted_at IS NULL), 0)
+        - COALESCE((SELECT SUM(x.amount) FROM settlement x
+          WHERE x.person_id = p.id AND x.deleted_at IS NULL), 0) AS balance
+      FROM person p WHERE p.deleted_at IS NULL
+      ORDER BY p.created_at, p.rowid''').get();
+    return [
+      for (final r in rows)
+        PersonView(
+          id: r.read<String>('id'),
+          name: r.read<String>('name'),
+          balance: Money(r.read<int>('balance')),
+        ),
+    ];
+  }
+
+  /// Records money between you and a person; positive when they pay you.
+  Future<String> settle(
+    String personId,
+    Money amount, {
+    String? accountId,
+  }) async {
+    if (amount.minor == 0) throw ArgumentError.value(amount, 'amount');
+    final id = newId();
+    final now = clock();
+    await db
+        .into(db.settlements)
+        .insert(
+          SettlementsCompanion.insert(
+            id: id,
+            personId: personId,
+            amount: amount.minor,
+            accountId: Value(accountId),
+            atMs: now.millisecondsSinceEpoch,
+            localDay: dayOf(now),
+          ),
+        );
+    notifyListeners();
+    return id;
+  }
+
+  Future<void> deleteSettlement(String id) async {
+    await (db.update(db.settlements)..where((s) => s.id.equals(id))).write(
+      SettlementsCompanion(deletedAt: Value(_nowMs)),
+    );
+    notifyListeners();
+  }
+
+  /// The expenses a person has a part in, newest first.
+  Future<List<TxnView>> txnsWith(String personId) => _query(
+    [
+      '(t.paid_by = ? OR EXISTS (SELECT 1 FROM share s '
+          'WHERE s.txn_id = t.id AND s.person_id = ?))',
+    ],
+    [personId, personId],
+    limit: 50,
+  );
+
+  Future<List<SettlementView>> settlementsWith(String personId) async {
+    final rows =
+        await (db.select(db.settlements)
+              ..where((s) => s.personId.equals(personId) & s.deletedAt.isNull())
+              ..orderBy([(s) => OrderingTerm.desc(s.atMs)])
+              ..limit(20))
+            .get();
+    return [
+      for (final r in rows)
+        SettlementView(id: r.id, amount: Money(r.amount), day: r.localDay),
+    ];
   }
 
   Future<List<Usual>> usuals() async {

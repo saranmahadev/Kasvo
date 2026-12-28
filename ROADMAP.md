@@ -34,10 +34,10 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 3: Shared money
 **Release 0.4.0. Exit gate:** a split dinner counts only your share and the rest is tracked until paid.
 
-- [ ] People, split equally, by amount or by share; someone else paid
-- [ ] Owed to you and you owe; settle and part payment
-- [ ] Refunds linked to the original expense; work reimbursements
-- [ ] Reminder message through the share sheet
+- [x] People, split equally, by amount or by share; someone else paid
+- [x] Owed to you and you owe; settle and part payment
+- [x] Refunds linked to the original expense; work reimbursements
+- [x] Reminder message through the share sheet
 
 ## Phase 4: Bills and safe to spend
 **Release 0.5.0. Exit gate:** Home shows a daily amount that can be explained line by line.

@@ -32,4 +32,5 @@ IconData txnIcon(TxnView t) => switch (t.kind) {
   TxnKind.income => Icons.south_west,
   TxnKind.transfer => Icons.swap_horiz,
   TxnKind.adjustment => Icons.tune,
+  TxnKind.refund => Icons.undo,
 };

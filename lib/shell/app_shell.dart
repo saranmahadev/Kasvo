@@ -25,7 +25,7 @@ class _AppShellState extends State<AppShell> {
   late final _screens = [
     HomeScreen(deps: widget.deps),
     ActivityScreen(deps: widget.deps),
-    const SharedScreen(),
+    SharedScreen(deps: widget.deps),
     MoneyScreen(deps: widget.deps),
   ];
 

@@ -67,16 +67,71 @@ class Txns extends Table {
   IntColumn get createdAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
 
+  /// Your part of a shared expense; null means all of it.
+  IntColumn get myShare => integer().nullable()();
+
+  /// The person who paid, if not you.
+  TextColumn get paidBy => text().nullable()();
+  TextColumn get refundOf => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Settings, Accounts, Categories, Txns])
+@DataClassName('PersonRow')
+class People extends Table {
+  @override
+  String get tableName => 'person';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('ShareRow')
+class Shares extends Table {
+  @override
+  String get tableName => 'share';
+
+  TextColumn get txnId => text()();
+  TextColumn get personId => text()();
+  IntColumn get amount => integer()();
+
+  @override
+  Set<Column> get primaryKey => {txnId, personId};
+}
+
+@DataClassName('SettlementRow')
+class Settlements extends Table {
+  @override
+  String get tableName => 'settlement';
+
+  TextColumn get id => text()();
+  TextColumn get personId => text()();
+
+  /// Positive when they pay you.
+  IntColumn get amount => integer()();
+  TextColumn get accountId => text().nullable()();
+  IntColumn get atMs => integer()();
+  TextColumn get localDay => text()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(
+  tables: [Settings, Accounts, Categories, Txns, People, Shares, Settlements],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,6 +144,17 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS txn_day ON txn (local_day)',
         );
+      }
+      if (from < 3) {
+        await m.createTable(people);
+        await m.createTable(shares);
+        await m.createTable(settlements);
+        // A schema 1 database got the whole txn table above.
+        if (from >= 2) {
+          await m.addColumn(txns, txns.myShare);
+          await m.addColumn(txns, txns.paidBy);
+          await m.addColumn(txns, txns.refundOf);
+        }
       }
     },
     onCreate: (m) async {

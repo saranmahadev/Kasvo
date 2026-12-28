@@ -7,6 +7,7 @@ import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../domain/keypad.dart';
+import '../shared/split_screen.dart';
 import 'txn_form.dart';
 
 /// The fast path for an expense: keypad, category, account, save.
@@ -21,6 +22,7 @@ class QuickAdd extends StatefulWidget {
 
 class _QuickAddState extends State<QuickAdd> {
   String _keys = '';
+  SplitResult? _split;
   final _title = TextEditingController();
   final _note = TextEditingController();
   String? _account, _category;
@@ -88,18 +90,41 @@ class _QuickAddState extends State<QuickAdd> {
     );
   }
 
+  Future<void> _openSplit() async {
+    final total = evaluate(_keys);
+    if (total == null || total.minor == 0) {
+      return say(ScaffoldMessenger.of(context), 'Enter an amount first');
+    }
+    final result = await push<SplitResult>(
+      context,
+      SplitScreen(deps: widget.deps, total: total, initial: _split),
+    );
+    if (result != null && mounted) {
+      setState(() => _split = result.isShared ? result : null);
+    }
+  }
+
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final amount = evaluate(_keys);
     if (amount == null || amount.minor == 0) {
       return say(messenger, 'Enter an amount');
     }
-    if (_account == null) return say(messenger, 'Add an account first');
+    if (_account == null && _split?.paidBy == null) {
+      return say(messenger, 'Add an account first');
+    }
+    final split = _split?.fit(amount);
+    if (_split != null && split == null) {
+      return say(messenger, 'Set up the split again');
+    }
     if (_saving) return;
     _saving = true;
     final draft = TxnDraft.expense(
       amount,
-      _account!,
+      _account ?? '',
+      shares: split?.shares ?? const {},
+      paidBy: split?.paidBy,
+      myShare: split?.myShare,
       categoryId: _category,
       title: _title.text,
       note: _note.text,
@@ -203,10 +228,24 @@ class _QuickAddState extends State<QuickAdd> {
                           ],
                         ),
                         const SectionLabel('Paid from'),
-                        Choices<String>(
-                          options: [for (final a in _accounts) (a.id, a.name)],
-                          value: _account,
-                          onChanged: (a) => setState(() => _account = a),
+                        if (_split?.paidBy == null)
+                          Choices<String>(
+                            options: [
+                              for (final a in _accounts) (a.id, a.name),
+                            ],
+                            value: _account,
+                            onChanged: (a) => setState(() => _account = a),
+                          ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            key: const Key('split'),
+                            onPressed: _openSplit,
+                            icon: const Icon(Icons.group_outlined, size: 18),
+                            label: Text(
+                              _split == null ? 'Split' : 'Split: set',
+                            ),
+                          ),
                         ),
                         Field(
                           key: const Key('title'),

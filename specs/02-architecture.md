@@ -12,3 +12,5 @@ Flutter, Android first. Feature-first `lib/`; pure domain; repositories over Dri
 | flutter_secure_storage | database key in the Android Keystore |
 | drift_dev, build_runner (dev) | Drift code generation |
 | flutter_lints (dev) | lints |
+
+Device features (share sheet, later files and reminders) go through `lib/platform/device.dart` to `MainActivity.kt`, so no package or permission is added for them.
