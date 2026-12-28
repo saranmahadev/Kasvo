@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../design/widgets.dart';
@@ -31,7 +32,7 @@ class RemindersScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Panel(
             children: [
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Evening check-in')),
                 subtitle: Text(tr('Skipped once you have logged something')),
                 value: checkIn.isNotEmpty,
@@ -42,14 +43,14 @@ class RemindersScreen extends StatelessWidget {
                   on ? '${21 * 60}' : '',
                 ),
               ),
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Bills')),
                 subtitle: Text(tr('The morning before one is due')),
                 value: bills,
                 onChanged: (on) =>
                     setReminder(context, deps, 'remind.bills', on ? 'yes' : ''),
               ),
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Backup')),
                 subtitle: Text(tr('A month after the last one')),
                 value: backup,

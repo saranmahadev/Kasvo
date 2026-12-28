@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -43,19 +45,26 @@ class TemplatesScreen extends StatelessWidget {
                         subtitle: Text(
                           deps.money(Money(t.amount), currencies[t.accountId]),
                         ),
-                        onLongPress: () => deps.ledger.removeTemplate(t.id),
+                        onLongPress: () {
+                          cues.play(Cue.weighty);
+                          deps.ledger.removeTemplate(t.id);
+                        },
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               tooltip: tr('Remove'),
                               icon: const Icon(Icons.delete_outline),
-                              onPressed: () => deps.ledger.removeTemplate(t.id),
+                              onPressed: () {
+                                cues.play(Cue.weighty);
+                                deps.ledger.removeTemplate(t.id);
+                              },
                             ),
                             FilledButton.tonal(
                               onPressed: () async {
                                 final messenger = ScaffoldMessenger.of(context);
                                 final id = await deps.ledger.useTemplate(t.id);
+                                cues.play(Cue.saved);
                                 say(
                                   messenger,
                                   trf('Added {name}', {'name': t.name}),

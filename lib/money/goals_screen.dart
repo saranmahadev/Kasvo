@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -88,10 +90,19 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
     if (typed == null ||
         typed.minor <= 0 ||
         (use && typed.minor > g.saved.minor)) {
-      return say(ScaffoldMessenger.of(context), tr('Check the amount'));
+      return refuse(ScaffoldMessenger.of(context), tr('Check the amount'));
     }
     _amount.clear();
     await widget.deps.ledger.addToGoal(g.id, use ? -typed : typed);
+    if (!use && (g.saved + typed).compareTo(g.target) >= 0) {
+      await cues.rewardOnce(
+        widget.deps.ledger,
+        'goal.${g.id}',
+        otherwise: Cue.saved,
+      );
+    } else {
+      cues.play(Cue.saved);
+    }
   }
 
   @override
@@ -228,7 +239,7 @@ class _GoalFormState extends State<GoalForm> {
     final target = Money.tryParse(_target.text);
     final each = Money.tryParse(_each.text.isEmpty ? '0' : _each.text);
     if (name.isEmpty || target == null || target.minor <= 0 || each == null) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         tr('Enter a name and an amount'),
       );
@@ -242,6 +253,7 @@ class _GoalFormState extends State<GoalForm> {
       perPayday: each,
       accountId: _account,
     );
+    cues.play(Cue.saved);
   }
 
   @override
@@ -289,6 +301,7 @@ class _GoalFormState extends State<GoalForm> {
               ..pop()
               ..pop();
             await widget.deps.ledger.removeGoal(edit!.id);
+            cues.play(Cue.weighty);
           },
         ),
       ],

@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -215,6 +217,7 @@ class _SetAsideDialogState extends State<_SetAsideDialog> {
     }
     Navigator.pop(context);
     await widget.deps.ledger.addSetAside(_name.text.trim(), amount);
+    cues.play(Cue.saved);
   }
 
   @override

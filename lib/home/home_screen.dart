@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../activity/txn_row.dart';
@@ -57,6 +59,15 @@ class HomeData {
   final List<BillView> due;
   final List<TxnView> recent;
 
+  static Future<Milestone?> _milestone(Ledger ledger) async {
+    final m = await ledger.newMilestone();
+    if (m != null &&
+        const {'first', 'week', 'month', 'hundred'}.contains(m.id)) {
+      await cues.rewardOnce(ledger, 'milestone.${m.id}');
+    }
+    return m;
+  }
+
   static Future<HomeData> load(Deps deps) async {
     final ledger = deps.ledger;
     final now = ledger.clock();
@@ -76,7 +87,7 @@ class HomeData {
       ],
       recent: await ledger.txns(limit: 5),
       sample: await ledger.setting('sample') == 'yes',
-      milestone: await ledger.newMilestone(),
+      milestone: await _milestone(ledger),
       greeting: await deps.main.setting('seasonal') == 'off'
           ? null
           : season.greeting(now),

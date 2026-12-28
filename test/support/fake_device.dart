@@ -32,8 +32,11 @@ class FakeDevice implements Device {
   List<Cue> get cueNames => [for (final (c, _, _) in felt) c];
 
   @override
-  Future<void> feel(Cue cue, {required bool sound, required bool haptic}) async =>
-      felt.add((cue, sound, haptic));
+  Future<void> feel(
+    Cue cue, {
+    required bool sound,
+    required bool haptic,
+  }) async => felt.add((cue, sound, haptic));
 
   @override
   Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks) async {

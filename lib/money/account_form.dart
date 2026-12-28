@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
@@ -68,7 +71,7 @@ class _AccountFormState extends State<AccountForm> {
     final name = _name.text.trim();
     final opening = Money.tryParse(_opening.text.isEmpty ? '0' : _opening.text);
     if (name.isEmpty || opening == null) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         tr('Enter a name and a balance'),
       );
@@ -79,6 +82,7 @@ class _AccountFormState extends State<AccountForm> {
     final limit = Money.tryParse(_limit.text);
     final statement = _day(_statement.text), due = _day(_dueDay.text);
     Navigator.of(context).pop();
+    cues.play(Cue.saved);
     var id = edit?.id;
     if (id == null) {
       id = await ledger.addAccount(
@@ -164,7 +168,7 @@ class _AccountFormState extends State<AccountForm> {
         Field(label: tr('Due day of month'), controller: _dueDay, number: true),
       ],
       if (_type != AccountType.card)
-        SwitchListTile(
+        CueSwitch(
           title: Text(tr('Count in safe to spend')),
           subtitle: Text(tr('Turn off for money you keep aside')),
           value: _spendable,

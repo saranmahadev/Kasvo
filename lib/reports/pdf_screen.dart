@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../app/deps.dart';
 import '../data/pdf_report.dart';
 import '../design/widgets.dart';
@@ -40,10 +43,11 @@ class _PdfScreenState extends State<PdfScreen> {
             'kasvo-${widget.period.fileName}.pdf',
             bytes,
           )) {
+        cues.play(Cue.saved);
         say(messenger, tr('Report saved'));
       }
     } on Exception catch (_) {
-      say(messenger, tr('The report could not be made'));
+      refuse(messenger, tr('The report could not be made'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -61,12 +65,12 @@ class _PdfScreenState extends State<PdfScreen> {
       Panel(
         children: [ItemRow(title: tr('Period'), value: widget.period.label)],
       ),
-      SwitchListTile(
+      CueSwitch(
         title: Text(tr('Include every entry')),
         value: _entries,
         onChanged: (v) => setState(() => _entries = v),
       ),
-      SwitchListTile(
+      CueSwitch(
         title: Text(tr('Include receipt photos')),
         value: _receipts,
         onChanged: (v) => setState(() => _receipts = v),

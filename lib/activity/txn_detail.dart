@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -29,12 +31,14 @@ class TxnDetailScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
     await deps.ledger.deleteTxn(id);
+    cues.play(Cue.weighty);
     say(messenger, tr('Deleted'), undo: () => deps.ledger.restoreTxn(id));
   }
 
   Future<void> _repeat(BuildContext context, TxnView t) async {
     final messenger = ScaffoldMessenger.of(context);
     final copy = await deps.ledger.addTxn(t.toDraft());
+    cues.play(Cue.saved);
     say(
       messenger,
       tr('Added again for today'),
@@ -167,6 +171,7 @@ class TxnDetailScreen extends StatelessWidget {
                 onPressed: () async {
                   final messenger = ScaffoldMessenger.of(context);
                   await deps.ledger.templateFrom(id);
+                  cues.play(Cue.saved);
                   say(messenger, tr('Saved as a template'));
                 },
               ),

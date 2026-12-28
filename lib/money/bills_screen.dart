@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -23,8 +25,9 @@ Future<void> quickPay(BuildContext context, Deps deps, BillView bill) async {
       bill.accountId ??
       await deps.ledger.lastAccountId() ??
       (await deps.ledger.accounts(homeOnly: true)).firstOrNull?.id;
-  if (account == null) return say(messenger, tr('Add an account first'));
+  if (account == null) return refuse(messenger, tr('Add an account first'));
   final payment = await deps.ledger.payBill(bill.id, accountId: account);
+  cues.play(bill.kind == TxnKind.expense ? Cue.cleared : Cue.saved);
   say(
     messenger,
     '${bill.name} · ${doneWord(bill.kind)}',
@@ -142,11 +145,11 @@ class _BillFormState extends State<BillForm> {
   Money? _valid(ScaffoldMessengerState messenger) {
     final amount = Money.tryParse(_amount.text);
     if (_name.text.trim().isEmpty || amount == null || amount.minor <= 0) {
-      say(messenger, tr('Enter a name and an amount'));
+      refuse(messenger, tr('Enter a name and an amount'));
       return null;
     }
     if (_kind == TxnKind.transfer && (_to == null || _to == _account)) {
-      say(messenger, tr('Choose two different accounts'));
+      refuse(messenger, tr('Choose two different accounts'));
       return null;
     }
     return amount;
@@ -182,6 +185,7 @@ class _BillFormState extends State<BillForm> {
         toAccountId: _kind == TxnKind.transfer ? _to : null,
       );
     }
+    cues.play(Cue.saved);
   }
 
   /// Pays with the amount typed, and keeps it for next time.
@@ -197,6 +201,7 @@ class _BillFormState extends State<BillForm> {
       amount: amount,
       remember: true,
     );
+    cues.play(edit!.kind == TxnKind.expense ? Cue.cleared : Cue.saved);
     say(
       messenger,
       doneWord(edit!.kind),
@@ -277,6 +282,7 @@ class _BillFormState extends State<BillForm> {
           onPressed: () async {
             Navigator.of(context).pop();
             await widget.deps.ledger.removeBill(edit!.id);
+            cues.play(Cue.weighty);
           },
         ),
       ],

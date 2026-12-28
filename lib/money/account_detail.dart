@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -46,6 +48,7 @@ class AccountDetailScreen extends StatelessWidget {
             onPressed: () async {
               Navigator.of(context).pop();
               await deps.ledger.hideAccount(id);
+              cues.play(Cue.weighty);
             },
             icon: const Icon(Icons.visibility_off_outlined),
           ),

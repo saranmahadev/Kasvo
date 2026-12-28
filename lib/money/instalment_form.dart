@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -59,7 +61,7 @@ class _InstalmentFormState extends State<InstalmentForm> {
         months > 120 ||
         rate == null ||
         fee == null) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         tr('Choose a purchase and between 2 and 120 months'),
       );
@@ -78,6 +80,7 @@ class _InstalmentFormState extends State<InstalmentForm> {
       // The first part is on the statement after the purchase.
       firstStatement: firstOnAfter(parseDay(t.day), day ?? t.at.day),
     );
+    cues.play(Cue.saved);
   }
 
   @override

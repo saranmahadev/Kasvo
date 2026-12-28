@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../data/wealth.dart';
@@ -178,7 +181,7 @@ class _AssetFormState extends State<AssetForm> {
     final value = Money.tryParse(_value.text);
     final rate = parseRate(_rate.text);
     if (name.isEmpty || value == null || value.minor <= 0 || rate == null) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         tr('Enter a name and an amount'),
       );
@@ -195,6 +198,7 @@ class _AssetFormState extends State<AssetForm> {
       counted: _counted,
       from: edit == null && _from.isNotEmpty ? _from : null,
     );
+    cues.play(Cue.saved);
   }
 
   Future<void> _close() async {
@@ -203,6 +207,7 @@ class _AssetFormState extends State<AssetForm> {
     if (into == null || !mounted) return;
     Navigator.of(context).pop();
     await ledger.closeDeposit(edit!.id, into: into);
+    cues.play(Cue.cleared);
   }
 
   @override
@@ -247,7 +252,7 @@ class _AssetFormState extends State<AssetForm> {
             ],
           ),
         ],
-        SwitchListTile(
+        CueSwitch(
           title: Text(tr('Count in net worth')),
           value: _counted,
           onChanged: (v) => setState(() => _counted = v),
@@ -273,6 +278,7 @@ class _AssetFormState extends State<AssetForm> {
             onPressed: () async {
               Navigator.of(context).pop();
               await widget.deps.ledger.removeAsset(edit!.id);
+              cues.play(Cue.weighty);
             },
           ),
         ],

@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -54,7 +56,10 @@ class InboxScreen extends StatelessWidget {
                     'shortDay': shortDay(t.day),
                   }),
                   trailing: FilledButton.tonal(
-                    onPressed: () => deps.ledger.asRepayment(t.id, p.id),
+                    onPressed: () {
+                      cues.play(Cue.saved);
+                      deps.ledger.asRepayment(t.id, p.id);
+                    },
                     child: Text(tr('Yes')),
                   ),
                 ),

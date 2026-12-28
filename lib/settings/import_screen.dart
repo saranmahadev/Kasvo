@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'dart:convert';
 
 import '../l10n/tr.dart';
@@ -35,9 +37,13 @@ class _ImportScreenState extends State<ImportScreen> {
       final bytes = await widget.deps.device.openFile();
       if (bytes == null) return;
       final table = parseCsv(utf8.decode(bytes, allowMalformed: true));
-      if (table.length < 2) return say(messenger, tr('The file has no rows'));
+      if (table.length < 2) {
+        return refuse(messenger, tr('The file has no rows'));
+      }
       final accounts = await widget.deps.ledger.accounts();
-      if (accounts.isEmpty) return say(messenger, tr('Add an account first'));
+      if (accounts.isEmpty) {
+        return refuse(messenger, tr('Add an account first'));
+      }
       if (!mounted) return;
       setState(() {
         _table = table;
@@ -46,7 +52,7 @@ class _ImportScreenState extends State<ImportScreen> {
         _account = accounts.first.id;
       });
     } catch (_) {
-      say(messenger, tr('The file could not be read'));
+      refuse(messenger, tr('The file could not be read'));
     }
   }
 
@@ -57,6 +63,7 @@ class _ImportScreenState extends State<ImportScreen> {
       accountId: _account!,
     );
     if (mounted) setState(() => _done = done);
+    cues.play(Cue.cleared);
   }
 
   @override
@@ -82,6 +89,7 @@ class _ImportScreenState extends State<ImportScreen> {
             onPressed: () async {
               Navigator.pop(context);
               await undoImport(widget.deps.ledger, done);
+              cues.play(Cue.undone);
             },
           ),
         ],

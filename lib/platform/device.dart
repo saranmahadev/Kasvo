@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../feedback/cues.dart';
 import '../domain/reminders.dart';
 
 /// What Kasvo asks of the phone. Faked in tests.
@@ -29,6 +30,9 @@ abstract class Device {
 
   /// Gives the home screen widgets their words.
   Future<void> updateWidgets(Map<String, String> values);
+
+  /// Answers an action by touch, sound or both.
+  Future<void> feel(Cue cue, {required bool sound, required bool haptic});
 
   /// Shows a notification now.
   Future<void> notify(int id, String title, String body);
@@ -86,6 +90,14 @@ class AndroidDevice implements Device {
   @override
   Future<void> updateWidgets(Map<String, String> values) =>
       _channel.invokeMethod('updateWidgets', values);
+
+  @override
+  Future<void> feel(Cue cue, {required bool sound, required bool haptic}) =>
+      _channel.invokeMethod('feel', {
+        'cue': cue.name,
+        'sound': sound,
+        'haptic': haptic,
+      });
 
   @override
   Future<void> notify(int id, String title, String body) =>

@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -34,9 +36,10 @@ class _FixBalanceState extends State<FixBalance> {
   Future<void> _save() async {
     final typed = Money.tryParse(_actual.text);
     if (typed == null) {
-      return say(ScaffoldMessenger.of(context), tr('Enter the amount'));
+      return refuse(ScaffoldMessenger.of(context), tr('Enter the amount'));
     }
     Navigator.of(context).pop();
+    cues.play(Cue.saved);
     await widget.deps.ledger.checkBalance(
       widget.account.id,
       _card ? -typed : typed,

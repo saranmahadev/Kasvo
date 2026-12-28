@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'dart:convert';
 
 import '../l10n/tr.dart';
@@ -26,7 +28,7 @@ Future<bool> _saveFile(
   try {
     if (!await deps.device.saveFile(name, bytes)) return false;
   } catch (_) {
-    say(messenger, tr('The file could not be saved'));
+    refuse(messenger, tr('The file could not be saved'));
     return false;
   }
   say(messenger, trf('Saved {name}', {'name': name}));
@@ -70,7 +72,7 @@ class _BackupFormState extends State<BackupForm> {
     final deps = widget.deps;
     final messenger = ScaffoldMessenger.of(context);
     if (_pass.text.length < _minPassphrase) {
-      return say(
+      return refuse(
         messenger,
         trf('Use at least {minPassphrase} characters', {
           'minPassphrase': _minPassphrase,
@@ -78,7 +80,7 @@ class _BackupFormState extends State<BackupForm> {
       );
     }
     if (_pass.text != _again.text) {
-      return say(messenger, tr('The passphrases do not match'));
+      return refuse(messenger, tr('The passphrases do not match'));
     }
     setState(() => _busy = true);
     final bytes = widget.all
@@ -92,6 +94,9 @@ class _BackupFormState extends State<BackupForm> {
       bytes,
     );
     if (saved) await deps.ledger.setSetting('backup.last', deps.ledger.today);
+    if (saved) {
+      cues.play(Cue.cleared);
+    }
     if (!mounted) return;
     setState(() => _busy = false);
     if (saved) widget.onSaved();
@@ -146,7 +151,9 @@ class _ExportScreenState extends State<ExportScreen> {
   Future<void> _csv() async {
     final csv = utf8.encode(await exportCsv(deps.ledger, deps.currency));
     if (!mounted) return;
-    await _saveFile(context, deps, 'kasvo-${deps.ledger.today}.csv', csv);
+    if (await _saveFile(context, deps, 'kasvo-${deps.ledger.today}.csv', csv)) {
+      cues.play(Cue.saved);
+    }
   }
 
   Future<void> _deleteAll() async {
@@ -173,6 +180,7 @@ class _ExportScreenState extends State<ExportScreen> {
       ),
     );
     if (yes != true) return;
+    cues.play(Cue.weighty);
     navigator.popUntil((r) => r.isFirst);
     await deps.erase();
   }
@@ -239,7 +247,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
       final file = await widget.deps.device.openFile();
       if (file != null && mounted) setState(() => _file = file);
     } catch (_) {
-      say(messenger, tr('The file could not be read'));
+      refuse(messenger, tr('The file could not be read'));
     }
   }
 
@@ -252,12 +260,13 @@ class _RestoreScreenState extends State<RestoreScreen> {
       await deps.restore(_file!, _pass.text);
     } on BackupError catch (e) {
       if (mounted) setState(() => _busy = false);
-      return say(messenger, tr(e.message));
+      return refuse(messenger, tr(e.message));
     }
     await deps.load();
     await deps.device.setSecure(deps.secureScreen);
     navigator.popUntil((r) => r.isFirst);
     await deps.ledger.setSetting('setup.done', 'yes');
+    cues.play(Cue.cleared);
     say(messenger, tr('Backup restored'));
   }
 

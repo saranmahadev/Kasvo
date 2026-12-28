@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../app/deps.dart';
 import '../data/books.dart';
 import '../data/currencies.dart';
@@ -30,7 +33,10 @@ class BooksScreen extends StatelessWidget {
         ],
       ),
     );
-    if (yes == true) await deps.removeBook(b.id);
+    if (yes == true) {
+      cues.play(Cue.weighty);
+      await deps.removeBook(b.id);
+    }
   }
 
   @override
@@ -109,10 +115,11 @@ class _NewBookScreenState extends State<NewBookScreen> {
 
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
-      return say(ScaffoldMessenger.of(context), tr('Enter a name'));
+      return refuse(ScaffoldMessenger.of(context), tr('Enter a name'));
     }
     final name = _name.text;
     Navigator.of(context).pop();
+    cues.play(Cue.saved);
     await widget.deps.createBook(
       name,
       currency: _currency,
@@ -132,7 +139,7 @@ class _NewBookScreenState extends State<NewBookScreen> {
         value: _currency,
         onChanged: (c) => setState(() => _currency = c),
       ),
-      SwitchListTile(
+      CueSwitch(
         title: Text(tr('Copy my categories')),
         value: _copy,
         onChanged: (v) => setState(() => _copy = v),

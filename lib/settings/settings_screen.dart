@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'feedback_screen.dart';
 import '../app/deps.dart';
 import '../design/widgets.dart';
 import '../home/safe_screen.dart';
@@ -105,6 +106,16 @@ class SettingsScreen extends StatelessWidget {
           ),
           SectionLabel(tr('Appearance')),
           Appearance(deps: deps),
+          SectionLabel(tr('Feel')),
+          Panel(
+            children: [
+              row(
+                tr('Sound and touch'),
+                Icons.graphic_eq,
+                FeedbackScreen(deps: deps),
+              ),
+            ],
+          ),
           SectionLabel(tr('Language')),
           LanguageChoices(deps: deps),
           SectionLabel(tr('Currency')),

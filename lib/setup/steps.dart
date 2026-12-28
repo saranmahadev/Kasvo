@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -245,6 +247,7 @@ class _CurrencyStepState extends State<CurrencyStep> {
   Future<void> _continue() async {
     await widget.deps.setCurrency(_currency);
     await widget.deps.ledger.setPayday(_cycle, _payday);
+    cues.play(Cue.saved);
     widget.onNext();
   }
 
@@ -333,7 +336,7 @@ class _AccountsStepState extends State<AccountsStep> with _Inputs {
           (name, type, Money.tryParse(input(name).text)!),
     ];
     if (filled.isEmpty) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         tr('Fill at least one balance. Zero is fine.'),
       );
@@ -345,6 +348,7 @@ class _AccountsStepState extends State<AccountsStep> with _Inputs {
         opening: opening,
       );
     }
+    cues.play(Cue.saved);
     widget.onNext();
   }
 
@@ -423,6 +427,7 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
         categoryId: category,
       );
     }
+    cues.play(Cue.saved);
     widget.onNext();
   }
 
@@ -499,6 +504,7 @@ class _AsideStepState extends State<AsideStep> with _Inputs {
         if (typed != null) {
           await widget.deps.ledger.addSetAside(tr('Savings goal'), typed);
         }
+        cues.play(Cue.saved);
         widget.onNext();
       },
       onSkip: widget.onNext,

@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../app/deps.dart';
 import '../data/budgets.dart';
 import '../data/ledger.dart';
@@ -109,17 +112,18 @@ class _CategoryFormState extends State<CategoryForm> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      return say(ScaffoldMessenger.of(context), tr('Enter a name'));
+      return refuse(ScaffoldMessenger.of(context), tr('Enter a name'));
     }
     final limit = Money.tryParse(_limit.text.isEmpty ? '0' : _limit.text);
     if (limit == null) {
-      return say(ScaffoldMessenger.of(context), tr('Check the limit'));
+      return refuse(ScaffoldMessenger.of(context), tr('Check the limit'));
     }
     final ledger = widget.deps.ledger;
     final parent = _parent.isEmpty ? null : _parent;
     final canSit = _canSitUnder;
     Navigator.of(context).pop();
     final id = edit?.id ?? await ledger.addCategory(name, icon: _icon);
+    cues.play(Cue.saved);
     if (canSit) await ledger.setParent(id, parent);
     await ledger.updateCategory(
       id,
@@ -138,6 +142,7 @@ class _CategoryFormState extends State<CategoryForm> {
     );
     navigator.pop();
     await ledger.removeCategory(edit!.id, moveTo: other.id);
+    cues.play(Cue.weighty);
   }
 
   @override
@@ -166,7 +171,7 @@ class _CategoryFormState extends State<CategoryForm> {
           onChanged: (p) => setState(() => _parent = p),
         ),
       ],
-      SwitchListTile(
+      CueSwitch(
         title: Text(tr('Count in safe to spend')),
         value: _countsSafe,
         onChanged: (v) => setState(() => _countsSafe = v),

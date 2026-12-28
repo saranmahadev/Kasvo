@@ -257,6 +257,8 @@ const tamil = <String, String>{
       'ஒரு வாரம் அல்லது மாதத்தில் நீங்கள் செலவிடுவதை பட்ஜெட் கண்காணிக்கும்.',
   'Over by': 'அதிகமானது',
   'Left': 'மீதம்',
+  'The period before stayed within budget':
+      'முந்தைய காலம் பட்ஜெட்டுக்குள் இருந்தது',
   'Planned by today': 'இன்று வரை திட்டமிட்டது',
   'Actual by today': 'இன்று வரை உண்மையானது',
   'For each day left': 'மீதமுள்ள ஒவ்வொரு நாளுக்கும்',
@@ -466,6 +468,19 @@ const tamil = <String, String>{
       'உங்கள் முகப்புத் திரையைப் பார்ப்பவர்கள் அவற்றைப் படிக்கலாம்',
   'Festival greetings': 'பண்டிகை வாழ்த்துகள்',
   'Milestones': 'மைல்கற்கள்',
+  'Sound and touch': 'ஒலியும் தொடுதலும்',
+  'Sounds': 'ஒலிகள்',
+  'Silent when your phone is silent':
+      'உங்கள் ஃபோன் அமைதியில் இருந்தால் ஒலிக்காது',
+  'Haptics': 'அதிர்வு',
+  'Follows your phone’s touch feedback setting':
+      'உங்கள் ஃபோனின் தொடு அதிர்வு அமைப்பைப் பின்பற்றும்',
+  'Try them': 'சோதித்துப் பாருங்கள்',
+  'Key press': 'விசை அழுத்தம்',
+  'Record saved': 'பதிவு சேமிக்கப்பட்டது',
+  'Paid or settled': 'செலுத்தியது அல்லது தீர்த்தது',
+  'Achievement': 'சாதனை',
+  'Cannot save': 'சேமிக்க முடியாது',
   'Match phone': 'தொலைபேசியைப் பின்பற்று',
   'Light': 'வெளிர்',
   'Dark': 'இருள்',
@@ -529,6 +544,8 @@ const tamil = <String, String>{
   'Recurring bills': 'தொடர் கட்டணங்கள்',
   'Your data': 'உங்கள் தரவு',
   'Appearance': 'தோற்றம்',
+  'Feel': 'உணர்வு',
+  'Language': 'மொழி',
   'Open an expense and choose “Make template”.':
       'ஒரு செலவைத் திறந்து “வார்ப்புரு ஆக்கு” என்பதைத் தேர்ந்தெடுக்கவும்.',
   'Tap Add to record one for today.':
@@ -737,5 +754,4 @@ const tamil = <String, String>{
   'Wrong passphrase, or the file is damaged':
       'தவறான கடவுச்சொற்றொடர், அல்லது கோப்பு சேதமடைந்துள்ளது',
   'This backup is from a newer Kasvo. Update first.': 'இந்தக் காப்புப்பிரதி புதிய Kasvo பதிப்பிலிருந்து வந்தது. முதலில் புதுப்பிக்கவும்.',
-  'Language': 'மொழி',
 };

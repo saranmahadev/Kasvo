@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -45,6 +47,7 @@ class _LockScreenState extends State<LockScreen> {
     final wait = await widget.deps.lock.waitSeconds();
     if (!mounted) return;
     if (ok) return widget.onUnlocked();
+    cues.play(Cue.refused);
     setState(
       () => _message = wait > 0
           ? trf('Try again in {wait} seconds', {'wait': wait})
@@ -72,6 +75,7 @@ class _LockScreenState extends State<LockScreen> {
                         tr('Erase everything'),
                         quiet: true,
                         onPressed: () async {
+                          cues.play(Cue.weighty);
                           await widget.deps.erase();
                           widget.onUnlocked();
                         },

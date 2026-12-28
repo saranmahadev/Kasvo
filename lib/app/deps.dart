@@ -1,5 +1,7 @@
 import 'dart:ui' show PlatformDispatcher;
 
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/books.dart';
@@ -21,7 +23,9 @@ class Deps {
     this.deleteBook,
   }) : main = ledger,
        _ledger = ledger,
-       lock = LockService(ledger, rounds: pinRounds);
+       lock = LockService(ledger, rounds: pinRounds) {
+    cues.attach(device, ledger.clock);
+  }
 
   /// The Personal book, which also holds the lock and appearance.
   final Ledger main;
@@ -86,6 +90,8 @@ class Deps {
         ThemeMode.values.asNameMap()[await main.setting('theme')] ??
         ThemeMode.system;
     hideAmounts = await main.setting('hide.amounts') == 'yes';
+    cues.sound = await main.setting('cue.sound') != 'off';
+    cues.haptic = await main.setting('cue.haptic') != 'off';
     secureScreen = await main.setting('secure.screen') == 'yes';
     lockOn = await lock.enabled();
     lockAfter = int.parse(await main.setting('lock.after') ?? '60');
@@ -132,6 +138,18 @@ class Deps {
   Future<void> setLockAfter(String seconds) async {
     lockAfter = int.parse(seconds);
     await main.setSetting('lock.after', seconds);
+  }
+
+  Future<void> setSounds(bool on) async {
+    cues.sound = on;
+    await main.setSetting('cue.sound', on ? 'on' : 'off');
+    await ledger.changed();
+  }
+
+  Future<void> setHaptics(bool on) async {
+    cues.haptic = on;
+    await main.setSetting('cue.haptic', on ? 'on' : 'off');
+    await ledger.changed();
   }
 
   Future<void> setHideAmounts(bool on) async {

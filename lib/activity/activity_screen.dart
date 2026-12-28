@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -29,8 +31,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
     super.dispose();
   }
 
-  void _step(int by) =>
-      setState(() => _month = DateTime(_month.year, _month.month + by));
+  void _step(int by) {
+    cues.play(Cue.tick);
+    setState(() => _month = DateTime(_month.year, _month.month + by));
+  }
 
   @override
   Widget build(BuildContext context) {

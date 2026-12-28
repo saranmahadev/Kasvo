@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -115,7 +117,10 @@ class CardSection extends StatelessWidget {
         ],
       ),
     );
-    if (yes == true) await deps.ledger.removeInstalment(p.id);
+    if (yes == true) {
+      cues.play(Cue.weighty);
+      await deps.ledger.removeInstalment(p.id);
+    }
   }
 }
 
@@ -162,6 +167,7 @@ class _PaySheetState extends State<_PaySheet> {
     if (amount == null || amount.minor <= 0 || from == null) return;
     Navigator.of(context).pop();
     await widget.deps.ledger.payCard(widget.card, from, amount);
+    cues.play(Cue.cleared);
   }
 
   @override

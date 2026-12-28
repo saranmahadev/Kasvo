@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../data/budgets.dart';
@@ -119,6 +122,9 @@ class BudgetDetailScreen extends StatelessWidget {
       final b = (await deps.ledger.budgets())
           .where((b) => b.id == id)
           .firstOrNull;
+      if (b?.keptFrom case final from?) {
+        await cues.rewardOnce(deps.ledger, 'budget.$id.$from');
+      }
       return (
         b,
         b == null
@@ -147,6 +153,11 @@ class BudgetDetailScreen extends StatelessWidget {
             note: '${shortDay(dayOf(b.from))} – ${shortDay(dayOf(b.to))}',
             hero: true,
           ),
+          if (b.keptFrom != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(tr('The period before stayed within budget')),
+            ),
           const SizedBox(height: 12),
           Panel(
             children: [
@@ -231,11 +242,12 @@ class _BudgetFormState extends State<BudgetForm> {
   Future<void> _save() async {
     final amount = Money.tryParse(_amount.text);
     if (amount == null || amount.minor <= 0) {
-      return say(ScaffoldMessenger.of(context), tr('Enter an amount'));
+      return refuse(ScaffoldMessenger.of(context), tr('Enter an amount'));
     }
     final deps = widget.deps;
     final category = _category.isEmpty ? null : _category;
     Navigator.of(context).pop();
+    cues.play(Cue.saved);
     if (_alerts) await deps.device.requestNotifications();
     if (edit == null) {
       await deps.ledger.addBudget(
@@ -308,19 +320,19 @@ class _BudgetFormState extends State<BudgetForm> {
       ],
       const SizedBox(height: 8),
       if (_period != BudgetPeriod.custom)
-        SwitchListTile(
+        CueSwitch(
           title: Text(tr('Carry over what is left')),
           value: _carry,
           onChanged: (v) => setState(() => _carry = v),
         ),
-      SwitchListTile(
+      CueSwitch(
         title: Text(tr('Tell me at 80% and 100%')),
         subtitle: Text(tr('A notification with no amounts')),
         value: _alerts,
         onChanged: (v) => setState(() => _alerts = v),
       ),
       if (_period == BudgetPeriod.month)
-        SwitchListTile(
+        CueSwitch(
           title: Text(tr('Start on payday')),
           value: _onPayday,
           onChanged: (v) => setState(() => _onPayday = v),
@@ -335,6 +347,7 @@ class _BudgetFormState extends State<BudgetForm> {
               ..pop()
               ..pop();
             await widget.deps.ledger.removeBudget(edit!.id);
+            cues.play(Cue.weighty);
           },
         ),
       ],

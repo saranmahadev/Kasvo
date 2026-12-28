@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../activity/txn_row.dart';
@@ -221,6 +223,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   late int _day = _month.day;
 
   void _step(int by) => setState(() {
+    cues.play(Cue.tick);
     _month = DateTime(_month.year, _month.month + by);
     _day = 1;
   });
@@ -288,7 +291,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     borderRadius: BorderRadius.circular(12),
                     child: InkWell(
                       key: Key('day-$d'),
-                      onTap: () => setState(() => _day = d),
+                      onTap: () => setState(() {
+                        cues.play(Cue.tick);
+                        _day = d;
+                      }),
+                      enableFeedback: false,
                       borderRadius: BorderRadius.circular(12),
                       child: DefaultTextStyle.merge(
                         style: TextStyle(

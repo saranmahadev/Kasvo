@@ -28,5 +28,19 @@ ThemeData kasvoTheme(Brightness brightness) {
     scaffoldBackgroundColor: t.ground,
     fontFamily: 'Inter',
     extensions: [t],
+    // Cues are ours to give; the system click would double them.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(enableFeedback: false),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(enableFeedback: false),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(enableFeedback: false),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(enableFeedback: false),
+    ),
+    listTileTheme: const ListTileThemeData(enableFeedback: false),
   );
 }

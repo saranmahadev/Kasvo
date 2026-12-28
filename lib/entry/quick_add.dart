@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -146,7 +148,7 @@ class _QuickAddState extends State<QuickAdd> {
   Future<void> _openSplit() async {
     final total = evaluate(_keys);
     if (total == null || total.minor == 0) {
-      return say(ScaffoldMessenger.of(context), tr('Enter an amount first'));
+      return refuse(ScaffoldMessenger.of(context), tr('Enter an amount first'));
     }
     final result = await push<SplitResult>(
       context,
@@ -161,23 +163,23 @@ class _QuickAddState extends State<QuickAdd> {
     final messenger = ScaffoldMessenger.of(context);
     final amount = evaluate(_keys);
     if (amount == null || amount.minor == 0) {
-      return say(messenger, tr('Enter an amount'));
+      return refuse(messenger, tr('Enter an amount'));
     }
     if (_account == null && _split?.paidBy == null) {
-      return say(messenger, tr('Add an account first'));
+      return refuse(messenger, tr('Add an account first'));
     }
     final split = _split?.fit(amount);
     if (_split != null && split == null) {
-      return say(messenger, tr('Set up the split again'));
+      return refuse(messenger, tr('Set up the split again'));
     }
     final foreign = _foreign;
     final priced = foreign == null && _priced.isNotEmpty;
     final home = _code == null ? null : _homeValue(amount);
     if (_code != null && home == null) {
-      return say(messenger, tr('Set a rate for this currency first'));
+      return refuse(messenger, tr('Set a rate for this currency first'));
     }
     if (foreign != null && split != null) {
-      return say(messenger, tr('Another currency cannot be split'));
+      return refuse(messenger, tr('Another currency cannot be split'));
     }
     if (_saving) return;
     _saving = true;
@@ -201,6 +203,7 @@ class _QuickAddState extends State<QuickAdd> {
     final ledger = _ledger;
     Navigator.of(context).pop();
     final id = await ledger.addTxn(draft);
+    cues.play(Cue.saved);
     if (details.receipt != null) await ledger.setReceipt(id, details.receipt);
     if (details.template && draft.paidBy == null && account != null) {
       await ledger.addTemplate(
@@ -230,6 +233,7 @@ class _QuickAddState extends State<QuickAdd> {
     label: Text(c.name),
     selected: c.id == _category,
     onSelected: (_) => setState(() {
+      cues.play(Cue.tick);
       _category = c.id;
       _pickedCategory = true;
     }),
@@ -338,7 +342,10 @@ class _QuickAddState extends State<QuickAdd> {
                                     label: Text(
                                       '${u.title} ${widget.deps.money(u.amount, _currencyOf(u.accountId))}',
                                     ),
-                                    onPressed: () => _use(u),
+                                    onPressed: () {
+                                      cues.play(Cue.tick);
+                                      _use(u);
+                                    },
                                   ),
                               ],
                             ),
@@ -352,7 +359,10 @@ class _QuickAddState extends State<QuickAdd> {
                                   ActionChip(
                                     key: Key('template-${x.name}'),
                                     label: Text(x.name),
-                                    onPressed: () => _useTemplate(x),
+                                    onPressed: () {
+                                      cues.play(Cue.tick);
+                                      _useTemplate(x);
+                                    },
                                   ),
                               ],
                             ),
@@ -486,7 +496,9 @@ class Keypad extends StatelessWidget {
                       excludeSemantics: true,
                       child: InkWell(
                         key: Key('key-$k'),
+                        enableFeedback: false,
                         onTap: () {
+                          cues.play(Cue.tick);
                           for (final c in k == '00' ? ['0', '0'] : [k]) {
                             onKey(c);
                           }

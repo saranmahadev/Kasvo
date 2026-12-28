@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -55,7 +57,7 @@ class _RefundFormState extends State<RefundForm> {
         amount.minor <= 0 ||
         amount.minor > _left.minor ||
         _account == null) {
-      return say(
+      return refuse(
         messenger,
         trf('Enter up to {money}', {'money': widget.deps.money(_left)}),
       );
@@ -63,6 +65,7 @@ class _RefundFormState extends State<RefundForm> {
     final ledger = widget.deps.ledger;
     Navigator.of(context).pop();
     await ledger.refund(widget.txn.id, amount, accountId: _account!);
+    cues.play(Cue.saved);
     say(messenger, tr('Refund recorded'));
   }
 

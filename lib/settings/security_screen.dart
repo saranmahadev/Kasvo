@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../design/widgets.dart';
@@ -27,6 +30,7 @@ class SecurityScreen extends StatelessWidget {
             onDone: (pin) async {
               Navigator.of(context).pop();
               await deps.lock.setPin(pin);
+              cues.play(Cue.saved);
               deps.lockOn = true;
               await deps.ledger.changed();
             },
@@ -64,12 +68,13 @@ class SecurityScreen extends StatelessWidget {
                   icon: Icons.lock_open,
                   onTap: () async {
                     await deps.lock.removePin();
+                    cues.play(Cue.weighty);
                     deps.lockOn = false;
                     await deps.ledger.changed();
                   },
                 ),
               if (pin && available)
-                SwitchListTile(
+                CueSwitch(
                   title: Text(tr('Fingerprint or face')),
                   value: biometric,
                   onChanged: (on) => deps.ledger.setSetting(
@@ -94,13 +99,13 @@ class SecurityScreen extends StatelessWidget {
           SectionLabel(tr('Privacy')),
           Panel(
             children: [
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Block screenshots')),
                 subtitle: Text(tr('Also blanks the app-switcher preview')),
                 value: deps.secureScreen,
                 onChanged: deps.setSecureScreen,
               ),
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Hide amounts')),
                 subtitle: Text(tr('Shows dots in place of figures')),
                 value: deps.hideAmounts,

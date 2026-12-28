@@ -16,6 +16,7 @@ Kasvo is an offline-first personal expense tracker for Android. It counts your s
 - Widgets, reminders, milestones
 - CSV in and out, encrypted backups, PIN and fingerprint lock
 - English and Tamil; phone, foldable and tablet layouts
+- Gentle sounds and haptics that answer your actions, each with its own switch
 
 ## Stack
 

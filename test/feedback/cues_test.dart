@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/ledger.dart';
+import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/domain/money.dart';
+import 'package:kasvo/domain/schedule.dart';
 import 'package:kasvo/feedback/cues.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +57,9 @@ void main() {
     await typeKeys(t, '12');
     expect(h.device.cueNames, [Cue.tick, Cue.tick]);
     h.device.felt.clear();
+    // The refusal's message sits over Save until it leaves.
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
     await tapAndSettle(t, find.byKey(const Key('save')));
     // The first entry is also the first milestone, which replaces nothing.
     expect(h.device.cueNames, [Cue.saved, Cue.reward]);
@@ -63,9 +68,35 @@ void main() {
     expect(h.device.cueNames, [Cue.undone]);
   });
 
+  testWidgets('CUE-1 paying, deleting, and a reward only once', (t) async {
+    final h = await set(t);
+    final bank = (await h.ledger.accounts()).first.id;
+    await h.ledger.addBill(
+      name: 'Rent',
+      amount: const Money(100000),
+      frequency: Frequency.monthly,
+      due: h.ledger.clock(),
+      accountId: bank,
+    );
+    await t.pumpAndSettle();
+    h.device.felt.clear();
+    await tapAndSettle(t, find.text('Paid').first);
+    expect(h.device.cueNames, contains(Cue.cleared));
+
+    h.device.felt.clear();
+    await cues.rewardOnce(h.ledger, 'goal.x', otherwise: Cue.saved);
+    await cues.rewardOnce(h.ledger, 'goal.x', otherwise: Cue.saved);
+    expect(h.device.cueNames, [Cue.reward, Cue.saved]);
+  });
+
   testWidgets('CUE-3 each can be turned off', (t) async {
     final h = await set(t);
     await tapAndSettle(t, find.byKey(const Key('settings')));
+    await t.scrollUntilVisible(
+      find.text('Sound and touch'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tapAndSettle(t, find.text('Sound and touch'));
     await tapAndSettle(t, find.text('Sounds'));
     h.device.felt.clear();

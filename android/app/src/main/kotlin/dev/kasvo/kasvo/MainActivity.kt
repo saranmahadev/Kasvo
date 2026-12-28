@@ -35,6 +35,9 @@ const val EXTRA_OPEN = "open"
 private const val MAX_BYTES = 100 * 1024 * 1024
 
 class MainActivity : FlutterActivity() {
+    // Loaded once, so the first cue is not late.
+    private val cues by lazy { Cues(this) }
+
     // The one file request waiting for the picker to return.
     private var pending: MethodChannel.Result? = null
     private var pendingBytes: ByteArray? = null
@@ -68,6 +71,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        cues
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kasvo/device")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -124,6 +128,14 @@ class MainActivity : FlutterActivity() {
                     "updateWidgets" -> {
                         @Suppress("UNCHECKED_CAST")
                         saveWidgets(this, call.arguments as Map<String, String>)
+                        result.success(null)
+                    }
+                    "feel" -> {
+                        cues.feel(
+                            call.argument("cue")!!,
+                            call.argument<Boolean>("sound") == true,
+                            call.argument<Boolean>("haptic") == true,
+                        )
                         result.success(null)
                     }
                     "notify" -> {

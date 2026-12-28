@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -18,6 +20,7 @@ class _PinPadState extends State<PinPad> {
   String _pin = '';
 
   void _press(String k) {
+    cues.play(Cue.tick);
     setState(() {
       if (k == '<') {
         if (_pin.isNotEmpty) _pin = _pin.substring(0, _pin.length - 1);
@@ -122,6 +125,7 @@ class _NewPinState extends State<NewPin> {
         message: _message,
         onComplete: (pin) {
           if (_first == pin) return widget.onDone(pin);
+          if (_first != null) cues.play(Cue.refused);
           setState(() {
             _message = _first == null ? null : tr('They did not match');
             _first = _first == null ? pin : null;

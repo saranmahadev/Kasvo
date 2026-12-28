@@ -34,7 +34,10 @@ Future<void> setReminder(
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   if (value.isNotEmpty && !await deps.device.requestNotifications()) {
-    return say(messenger, tr('Allow notifications for Kasvo to use reminders'));
+    return refuse(
+      messenger,
+      tr('Allow notifications for Kasvo to use reminders'),
+    );
   }
   await deps.ledger.setSetting(key, value);
 }

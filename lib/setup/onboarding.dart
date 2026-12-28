@@ -1,3 +1,4 @@
+import '../feedback/cues.dart';
 import '../settings/habits_choices.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -70,6 +71,7 @@ class _OnboardingState extends State<Onboarding> {
         NewPin(
           onDone: (pin) async {
             await deps.lock.setPin(pin);
+            cues.play(Cue.saved);
             deps.lockOn = true;
             await _go('habits');
           },
@@ -124,7 +126,10 @@ class ReadyStep extends StatelessWidget {
                 const Spacer(),
                 BigButton(
                   tr('Go to Home'),
-                  onPressed: () => deps.ledger.setSetting('setup.done', 'yes'),
+                  onPressed: () {
+                    cues.play(Cue.reward);
+                    deps.ledger.setSetting('setup.done', 'yes');
+                  },
                 ),
               ],
             ),

@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -108,7 +110,7 @@ class _TxnFormState extends State<TxnForm> {
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final problem = _problem();
-    if (problem != null) return say(messenger, problem);
+    if (problem != null) return refuse(messenger, problem);
     if (_saving) return;
     _saving = true;
     final draft = TxnDraft(
@@ -130,6 +132,7 @@ class _TxnFormState extends State<TxnForm> {
     Navigator.of(context).pop();
     if (edit == null) {
       final id = await ledger.addTxn(draft);
+      cues.play(Cue.saved);
       say(
         messenger,
         trf('Saved {money}', {'money': widget.deps.money(draft.amount)}),
@@ -137,6 +140,7 @@ class _TxnFormState extends State<TxnForm> {
       );
     } else {
       await ledger.updateTxn(edit!.id, draft);
+      cues.play(Cue.saved);
     }
   }
 

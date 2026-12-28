@@ -25,7 +25,11 @@ class BudgetView {
     required this.carry,
     required this.alerts,
     required this.onPayday,
+    this.keptFrom,
   });
+
+  /// The first day of the period before, if it stayed within the amount.
+  final String? keptFrom;
 
   final String id, name;
   final String? icon, categoryId;
@@ -178,6 +182,15 @@ extension Budgeting on Ledger {
         }
       }
       final limit = r.amount + carried;
+      // Only for a period the budget saw from its first day.
+      String? kept;
+      if (period != BudgetPeriod.custom) {
+        final (a, b) = at(DateTime(from.year, from.month, from.day - 1));
+        if (r.createdDay.compareTo(dayOf(a)) <= 0 &&
+            await _used(r.categoryId, a, b) <= r.amount) {
+          kept = dayOf(a);
+        }
+      }
       final spentNow = await _used(r.categoryId, from, to);
       final days = daysBetween(from, to);
       final gone = daysBetween(from, now).clamp(0, days);
@@ -202,6 +215,7 @@ extension Budgeting on Ledger {
           carry: r.carry,
           alerts: r.alerts,
           onPayday: r.onPayday,
+          keptFrom: kept,
         ),
       );
     }

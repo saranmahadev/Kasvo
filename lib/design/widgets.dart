@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cues.dart';
 import '../l10n/tr.dart';
 import 'tokens.dart';
 
@@ -265,7 +266,10 @@ class Choices<T> extends StatelessWidget {
           key: Key('choice-$label'),
           label: Text(label),
           selected: option == value,
-          onSelected: (_) => onChanged(option),
+          onSelected: (_) {
+            cues.play(Cue.tick);
+            onChanged(option);
+          },
         ),
     ],
   );
@@ -395,7 +399,19 @@ void say(
         duration: const Duration(seconds: 5),
         action: undo == null
             ? null
-            : SnackBarAction(label: tr('Undo'), onPressed: undo),
+            : SnackBarAction(
+                label: tr('Undo'),
+                onPressed: () {
+                  cues.play(Cue.undone);
+                  undo();
+                },
+              ),
       ),
     );
+}
+
+/// Says why something cannot be done, and lets it be felt.
+void refuse(ScaffoldMessengerState messenger, String message) {
+  cues.play(Cue.refused);
+  say(messenger, message);
 }

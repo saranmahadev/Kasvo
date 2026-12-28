@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.0
+- Sound and touch: gentle cues that answer what you do, each with its own switch.
+
 ## 1.9.0
 - Side rail and centred layouts for tablets and foldables
 

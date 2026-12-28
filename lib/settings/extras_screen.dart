@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../app/deps.dart';
 import '../data/milestones.dart';
 import '../data/widget_snapshot.dart';
@@ -29,7 +30,7 @@ class ExtrasScreen extends StatelessWidget {
           return SubPage(
             title: tr('Widgets and milestones'),
             children: [
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Show amounts on widgets')),
                 subtitle: Text(
                   tr('Anyone who sees your home screen can read them'),
@@ -44,7 +45,7 @@ class ExtrasScreen extends StatelessWidget {
                   await deps.ledger.changed();
                 },
               ),
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Festival greetings')),
                 value: seasonal,
                 onChanged: (on) async {
@@ -52,7 +53,7 @@ class ExtrasScreen extends StatelessWidget {
                   await deps.ledger.changed();
                 },
               ),
-              SwitchListTile(
+              CueSwitch(
                 title: Text(tr('Milestones')),
                 value: milestones,
                 onChanged: (on) async {

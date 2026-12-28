@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
@@ -129,6 +131,7 @@ class PersonScreen extends StatelessWidget {
                     onTap: () async {
                       final messenger = ScaffoldMessenger.of(context);
                       await deps.ledger.deleteSettlement(s.id);
+                      cues.play(Cue.weighty);
                       say(messenger, tr('Payment removed'));
                     },
                   ),
@@ -250,7 +253,7 @@ class _SettleFormState extends State<SettleForm> {
     final open = widget.person.balance.minor.abs();
     final messenger = ScaffoldMessenger.of(context);
     if (amount == null || amount.minor <= 0 || amount.minor > open) {
-      return say(
+      return refuse(
         messenger,
         trf('Enter up to {Money}', {'Money': widget.deps.money(Money(open))}),
       );
@@ -263,6 +266,7 @@ class _SettleFormState extends State<SettleForm> {
       signed,
       accountId: _account,
     );
+    cues.play(amount.minor == open ? Cue.cleared : Cue.saved);
     say(messenger, tr('Recorded'), undo: () => ledger.deleteSettlement(id));
   }
 

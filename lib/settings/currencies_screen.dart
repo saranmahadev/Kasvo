@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -30,7 +32,7 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
     final micros = parseMicros(_rate.text);
     final code = _code;
     if (code == null || micros == null) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         tr('Choose a currency and enter a rate'),
       );
@@ -38,6 +40,7 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
     _rate.clear();
     FocusManager.instance.primaryFocus?.unfocus();
     await widget.deps.ledger.setRate(code, micros);
+    cues.play(Cue.saved);
   }
 
   @override

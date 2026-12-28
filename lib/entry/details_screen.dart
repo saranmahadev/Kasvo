@@ -1,4 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'dart:typed_data';
+
+import '../feedback/cue_widgets.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -108,8 +112,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
             FilterChip(
               label: Text(t.name),
               selected: _chosen.contains(t.id),
-              onSelected: (on) =>
-                  setState(() => on ? _chosen.add(t.id) : _chosen.remove(t.id)),
+              onSelected: (on) {
+                cues.play(Cue.tick);
+                setState(() => on ? _chosen.add(t.id) : _chosen.remove(t.id));
+              },
             ),
         ],
       ),
@@ -169,7 +175,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         ],
       ),
       const SizedBox(height: 8),
-      SwitchListTile(
+      CueSwitch(
         title: Text(tr('Save as a template')),
         subtitle: Text(tr('One tap next time')),
         value: _template,

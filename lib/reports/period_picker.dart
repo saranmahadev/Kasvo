@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../design/widgets.dart';
@@ -117,7 +119,10 @@ class PeriodPicker extends StatelessWidget {
             tooltip: tr('Earlier'),
             onPressed: value.span == Span.custom
                 ? null
-                : () => onChanged(value.before),
+                : () {
+                    cues.play(Cue.tick);
+                    onChanged(value.before);
+                  },
             icon: const Icon(Icons.chevron_left),
           ),
           Expanded(
@@ -131,7 +136,10 @@ class PeriodPicker extends StatelessWidget {
             tooltip: tr('Later'),
             onPressed: value.span == Span.custom
                 ? null
-                : () => onChanged(value.after),
+                : () {
+                    cues.play(Cue.tick);
+                    onChanged(value.after);
+                  },
             icon: const Icon(Icons.chevron_right),
           ),
         ],

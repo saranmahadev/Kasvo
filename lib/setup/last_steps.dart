@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
@@ -43,6 +46,7 @@ class _HabitsStepState extends State<HabitsStep> {
         for (final c in _categories)
           if (_picked.contains(c.id)) c.id,
       ]);
+      cues.play(Cue.saved);
       widget.onNext();
     },
     children: [
@@ -55,8 +59,10 @@ class _HabitsStepState extends State<HabitsStep> {
               key: Key('choice-${c.name}'),
               label: Text(c.name),
               selected: _picked.contains(c.id),
-              onSelected: (on) =>
-                  setState(() => on ? _picked.add(c.id) : _picked.remove(c.id)),
+              onSelected: (on) {
+                cues.play(Cue.tick);
+                setState(() => on ? _picked.add(c.id) : _picked.remove(c.id));
+              },
             ),
         ],
       ),
@@ -69,7 +75,7 @@ class _HabitsStepState extends State<HabitsStep> {
         ),
         builder: (context, on) => Panel(
           children: [
-            SwitchListTile(
+            CueSwitch(
               title: Text(tr('Evening check-in')),
               subtitle: Text(tr('At 9 pm, only if nothing was logged')),
               value: on.$1,
@@ -80,7 +86,7 @@ class _HabitsStepState extends State<HabitsStep> {
                 v ? '${21 * 60}' : '',
               ),
             ),
-            SwitchListTile(
+            CueSwitch(
               title: Text(tr('Bills')),
               subtitle: Text(tr('The morning before one is due')),
               value: on.$2,
@@ -119,7 +125,7 @@ class _BackupStepState extends State<BackupStep> {
     ),
     onSkip: widget.onNext,
     children: [
-      SwitchListTile(
+      CueSwitch(
         title: Text(tr('Remind me to back up')),
         subtitle: Text(tr('Once a month, on this phone')),
         value: _remind,

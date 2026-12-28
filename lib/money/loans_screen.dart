@@ -1,3 +1,5 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -9,9 +11,19 @@ import '../domain/money.dart';
 import '../l10n/tr.dart';
 import 'instalment_form.dart' show parseRate;
 
+/// The bigger cue when nothing is left to repay.
+Future<void> _paid(Deps deps, String id, Cue otherwise) async {
+  final open = (await deps.ledger.loans()).any(
+    (l) => l.id == id && l.left.minor > 0,
+  );
+  if (open) return cues.play(otherwise);
+  await cues.rewardOnce(deps.ledger, 'loan.$id', otherwise: otherwise);
+}
+
 Future<void> _pay(BuildContext context, Deps deps, LoanView loan) async {
   final messenger = ScaffoldMessenger.of(context);
   final done = await deps.ledger.payLoan(loan.id);
+  await _paid(deps, loan.id, Cue.cleared);
   say(
     messenger,
     '${loan.name} · ${tr('Paid')}',
@@ -109,10 +121,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
   Future<void> _payExtra(LoanView loan) async {
     final amount = Money.tryParse(_extra.text);
     if (amount == null || amount.minor <= 0 || amount.minor > loan.left.minor) {
-      return say(ScaffoldMessenger.of(context), tr('Check the amount'));
+      return refuse(ScaffoldMessenger.of(context), tr('Check the amount'));
     }
     _extra.clear();
     await widget.deps.ledger.payLoanExtra(loan.id, amount);
+    await _paid(widget.deps, loan.id, Cue.saved);
   }
 
   @override
@@ -135,6 +148,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
               onPressed: () async {
                 Navigator.of(context).pop();
                 await deps.ledger.hideAccount(l.id);
+                cues.play(Cue.weighty);
               },
             ),
           ],
@@ -264,7 +278,7 @@ class _LoanFormState extends State<LoanForm> {
         months == null ||
         months < 1 ||
         months > 600) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         tr('Enter a name, amount, rate and months'),
       );
@@ -278,6 +292,7 @@ class _LoanFormState extends State<LoanForm> {
       firstDue: _first,
       payFrom: _from,
     );
+    cues.play(Cue.saved);
   }
 
   @override

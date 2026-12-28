@@ -1,5 +1,8 @@
+import '../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/cue_widgets.dart';
 import '../l10n/tr.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
@@ -148,7 +151,7 @@ class _SplitScreenState extends State<SplitScreen> {
   void _done() {
     final result = _result();
     if (result == null) {
-      return say(
+      return refuse(
         ScaffoldMessenger.of(context),
         trf('The split does not fit {money}', {
           'money': widget.deps.money(widget.total),
@@ -197,8 +200,10 @@ class _SplitScreenState extends State<SplitScreen> {
                 key: Key('with-${p.name}'),
                 label: Text(p.name),
                 selected: _with.contains(p.id),
-                onSelected: (on) =>
-                    setState(() => on ? _with.add(p.id) : _with.remove(p.id)),
+                onSelected: (on) {
+                  cues.play(Cue.tick);
+                  setState(() => on ? _with.add(p.id) : _with.remove(p.id));
+                },
               ),
             ActionChip(label: Text(tr('+ Person')), onPressed: _add),
           ],
@@ -223,7 +228,7 @@ class _SplitScreenState extends State<SplitScreen> {
           onChanged: (m) => setState(() => _mode = m),
         ),
         if (_mode == _Mode.equal)
-          SwitchListTile(
+          CueSwitch(
             title: Text(tr('I am part of it')),
             subtitle: Text(tr('Turn off if someone repays all of it')),
             value: _includeMe,
