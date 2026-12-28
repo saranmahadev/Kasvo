@@ -16,10 +16,17 @@ class Harness {
     var n = 0;
     db = AppDatabase(NativeDatabase.memory());
     ledger = Ledger(db, clock: () => this.now, newId: () => 'id${n++}');
-    deps = Deps(ledger: ledger, device: device, pinRounds: 10);
+    deps = Deps(
+      ledger: ledger,
+      device: device,
+      pinRounds: 10,
+      openBook: (id) async => _books[id] ??= AppDatabase(NativeDatabase.memory()),
+      deleteBook: (id) async => _books.remove(id),
+    );
   }
 
   DateTime now;
+  final _books = <String, AppDatabase>{};
   final device = FakeDevice();
   late final AppDatabase db;
   late final Ledger ledger;
