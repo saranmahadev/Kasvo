@@ -7,6 +7,7 @@ import '../money/bills_screen.dart';
 import '../money/categories_screen.dart';
 import 'export_screen.dart';
 import 'import_screen.dart';
+import 'reminders_screen.dart';
 import 'security_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -28,6 +29,23 @@ class SettingsScreen extends StatelessWidget {
           Panel(
             children: [
               row('Security', Icons.lock_outline, SecurityScreen(deps: deps)),
+            ],
+          ),
+          const SectionLabel('Make it quicker'),
+          Panel(
+            children: [
+              row(
+                'Reminders',
+                Icons.notifications_none,
+                RemindersScreen(deps: deps),
+              ),
+              const ItemRow(
+                title: 'Widget, shortcut and tile',
+                subtitle:
+                    'Long-press the app icon, or add the Kasvo widget or '
+                    'quick settings tile from your phone',
+                icon: Icons.bolt_outlined,
+              ),
             ],
           ),
           const SectionLabel('Your money'),

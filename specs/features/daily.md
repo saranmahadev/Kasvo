@@ -8,12 +8,12 @@ Boards: `Inbox`, `Reminders`, `Shortcuts`, `Insights`, `Review`, `FixBalance`, `
 
 Data (schema 5): `txn.worth` (worth it, not worth it, or unsaid).
 
-- [ ] DAY-1 To review lists pending jobs and each can be done from the list
-- [ ] DAY-2 Matching income can be turned into a repayment
-- [ ] DAY-3 A balance check records the difference as a fix, which is not spending
-- [ ] DAY-4 A category has a monthly limit, shows progress, and can be left out of the daily amount
-- [ ] DAY-5 A month review compares with last month by category
-- [ ] DAY-6 A purchase can be marked worth it or not
-- [ ] DAY-7 Reminders are planned only when turned on, and reveal nothing
-- [ ] DAY-8 A shortcut opens quick entry
+- [x] DAY-1 To review lists pending jobs and each can be done from the list
+- [x] DAY-2 Matching income can be turned into a repayment
+- [x] DAY-3 A balance check records the difference as a fix, which is not spending
+- [x] DAY-4 A category has a monthly limit, shows progress, and can be left out of the daily amount
+- [x] DAY-5 A month review compares with last month by category
+- [x] DAY-6 A purchase can be marked worth it or not
+- [x] DAY-7 Reminders are planned only when turned on, and reveal nothing
+- [x] DAY-8 A shortcut opens quick entry
 - [?] DAY-9 Notifications, widget, shortcut and tile work on a real phone

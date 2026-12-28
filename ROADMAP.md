@@ -63,11 +63,11 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 7: Daily ease
 **Release 0.8.0. Exit gate:** pending jobs are cleared from one list; an expense can be started from the home screen.
 
-- [ ] To-review inbox
-- [ ] Local reminders, off until chosen
-- [ ] Home screen widget, app shortcuts, quick settings tile
-- [ ] Month review, category limits, "was it worth it" tag
-- [ ] Balance check
+- [x] To-review inbox
+- [x] Local reminders, off until chosen
+- [x] Home screen widget, app shortcuts, quick settings tile
+- [x] Month review, category limits, "was it worth it" tag
+- [x] Balance check
 
 ## Phase 8: Polish and release
 **Release 0.9.0. Exit gate:** all design screens reachable in light and dark; release build.

@@ -1,10 +1,12 @@
 package dev.kasvo.kasvo
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
+import android.os.Bundle
 import android.os.CancellationSignal
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
@@ -14,12 +16,41 @@ import java.io.ByteArrayOutputStream
 
 private const val SAVE = 41
 private const val OPEN = 42
+private const val NOTIFY = 43
+const val EXTRA_OPEN = "open"
 private const val MAX_BYTES = 20 * 1024 * 1024
 
 class MainActivity : FlutterActivity() {
     // The one file request waiting for the picker to return.
     private var pending: MethodChannel.Result? = null
     private var pendingBytes: ByteArray? = null
+    private var pendingNotify: MethodChannel.Result? = null
+    private var launchAction: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) launchAction = intent?.getStringExtra(EXTRA_OPEN)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN)?.let { launchAction = it }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode != NOTIFY) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            return
+        }
+        pendingNotify?.success(
+            grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED,
+        )
+        pendingNotify = null
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -53,6 +84,30 @@ class MainActivity : FlutterActivity() {
                     )
                     "openFile" ->
                         pick(result, Intent(Intent.ACTION_OPEN_DOCUMENT), OPEN, null)
+                    "takeLaunchAction" -> {
+                        result.success(launchAction)
+                        launchAction = null
+                    }
+                    "requestNotifications" -> when {
+                        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                            PackageManager.PERMISSION_GRANTED -> result.success(true)
+                        pendingNotify != null -> result.success(false)
+                        else -> {
+                            pendingNotify = result
+                            requestPermissions(
+                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                NOTIFY,
+                            )
+                        }
+                    }
+                    "scheduleReminders" -> {
+                        Reminders.replace(
+                            this,
+                            call.argument<List<Map<String, Any>>>("reminders") ?: emptyList(),
+                        )
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }

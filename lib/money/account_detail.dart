@@ -7,6 +7,7 @@ import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../entry/txn_form.dart';
 import 'account_form.dart';
+import 'fix_balance.dart';
 
 class AccountDetailScreen extends StatelessWidget {
   const AccountDetailScreen({super.key, required this.deps, required this.id});
@@ -57,6 +58,12 @@ class AccountDetailScreen extends StatelessWidget {
               context,
               TxnForm(deps: deps, kind: TxnKind.income, from: a.id),
             ),
+          ),
+          const SizedBox(height: 8),
+          BigButton(
+            'Check balance',
+            quiet: true,
+            onPressed: () => push(context, FixBalance(deps: deps, account: a)),
           ),
           const SectionLabel('This month'),
           if (txns.isEmpty)

@@ -145,7 +145,10 @@ class TxnView {
     this.shares = const {},
     this.refundOf,
     this.billId,
+    this.worth,
   });
+
+  final bool? worth;
 
   /// Your part before refunds; equals [amount] unless shared.
   final Money share;

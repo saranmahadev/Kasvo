@@ -4,6 +4,7 @@ import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/icons.dart';
 import '../design/widgets.dart';
+import '../domain/money.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key, required this.deps});
@@ -27,6 +28,9 @@ class CategoriesScreen extends StatelessWidget {
               ItemRow(
                 title: c.name,
                 icon: categoryIcon(c.icon),
+                subtitle: c.limitMinor == null
+                    ? null
+                    : 'Limit ${deps.money(Money(c.limitMinor!))} a month',
                 onTap: () => push(context, CategoryForm(deps: deps, edit: c)),
               ),
           ],
@@ -50,10 +54,15 @@ class _CategoryFormState extends State<CategoryForm> {
   late final edit = widget.edit;
   late final _name = TextEditingController(text: edit?.name);
   late String _icon = edit?.icon ?? 'home';
+  late final _limit = TextEditingController(
+    text: edit?.limitMinor == null ? '' : Money(edit!.limitMinor!).plain,
+  );
+  late bool _countsSafe = edit?.countsSafe ?? true;
 
   @override
   void dispose() {
     _name.dispose();
+    _limit.dispose();
     super.dispose();
   }
 
@@ -62,16 +71,20 @@ class _CategoryFormState extends State<CategoryForm> {
     if (name.isEmpty) {
       return say(ScaffoldMessenger.of(context), 'Enter a name');
     }
-    Navigator.of(context).pop();
-    if (edit == null) {
-      await widget.deps.ledger.addCategory(name, icon: _icon);
-    } else {
-      await widget.deps.ledger.updateCategory(
-        edit!.id,
-        name: name,
-        icon: _icon,
-      );
+    final limit = Money.tryParse(_limit.text.isEmpty ? '0' : _limit.text);
+    if (limit == null) {
+      return say(ScaffoldMessenger.of(context), 'Check the limit');
     }
+    final ledger = widget.deps.ledger;
+    Navigator.of(context).pop();
+    final id = edit?.id ?? await ledger.addCategory(name, icon: _icon);
+    await ledger.updateCategory(
+      id,
+      name: name,
+      icon: _icon,
+      limit: limit,
+      countsSafe: _countsSafe,
+    );
   }
 
   Future<void> _remove() async {
@@ -90,6 +103,16 @@ class _CategoryFormState extends State<CategoryForm> {
     footer: BigButton('Save', key: const Key('save'), onPressed: _save),
     children: [
       Field(label: 'Name', controller: _name),
+      Field(
+        label: 'Monthly limit (optional)',
+        controller: _limit,
+        number: true,
+      ),
+      SwitchListTile(
+        title: const Text('Count in safe to spend'),
+        value: _countsSafe,
+        onChanged: (v) => setState(() => _countsSafe = v),
+      ),
       const SectionLabel('Icon'),
       Wrap(
         spacing: 8,

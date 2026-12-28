@@ -8,3 +8,4 @@
 - Phase 4: recurring bills with pay and undo, payday cycles, set-asides, daily amount with breakdown, affordability check, over-budget state.
 - Phase 5: loading screen, intro, guided setup with resume, sample data, settings, PIN with backoff, fingerprint, auto-lock, screenshot block, hidden amounts.
 - Phase 6: CSV import with mapping, duplicate check and undo, CSV export, passphrase-encrypted backup and restore, delete everything.
+- Phase 7: to-review list, repayment matching, balance check, category limits, month review, worth-it tag, local reminders, widget, shortcut and quick settings tile.

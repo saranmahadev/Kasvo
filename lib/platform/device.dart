@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../domain/reminders.dart';
+
 /// What Kasvo asks of the phone. Faked in tests.
 abstract class Device {
   /// Opens the system share sheet with [text].
@@ -18,6 +20,15 @@ abstract class Device {
 
   /// The chosen file's content, or null if they cancel.
   Future<Uint8List?> openFile();
+
+  /// Asks for permission to notify; true if allowed.
+  Future<bool> requestNotifications();
+
+  /// Replaces whatever was scheduled before.
+  Future<void> scheduleReminders(List<Reminder> all);
+
+  /// What a shortcut, widget or tile asked for, once.
+  Future<String?> takeLaunchAction();
 }
 
 /// Talks to `MainActivity.kt`.
@@ -51,4 +62,26 @@ class AndroidDevice implements Device {
 
   @override
   Future<Uint8List?> openFile() => _channel.invokeMethod<Uint8List>('openFile');
+
+  @override
+  Future<bool> requestNotifications() async =>
+      await _channel.invokeMethod<bool>('requestNotifications') ?? false;
+
+  @override
+  Future<void> scheduleReminders(List<Reminder> all) =>
+      _channel.invokeMethod('scheduleReminders', {
+        'reminders': [
+          for (final r in all)
+            {
+              'id': r.id,
+              'at': r.at.millisecondsSinceEpoch,
+              'title': r.title,
+              'body': r.body,
+            },
+        ],
+      });
+
+  @override
+  Future<String?> takeLaunchAction() =>
+      _channel.invokeMethod<String>('takeLaunchAction');
 }

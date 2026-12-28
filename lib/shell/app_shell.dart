@@ -21,6 +21,26 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _launched);
+    _launched();
+  }
+
+  /// Opens quick entry if a shortcut, widget or tile asked for it.
+  Future<void> _launched() async {
+    final action = await widget.deps.device.takeLaunchAction();
+    if (mounted && action == 'add') _add();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   late final _screens = [
     HomeScreen(deps: widget.deps),

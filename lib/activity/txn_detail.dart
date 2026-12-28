@@ -75,13 +75,13 @@ class TxnDetailScreen extends StatelessWidget {
           Row(
             children: [
               for (final (key, label, action) in [
-                if (t.kind != TxnKind.refund)
+                if (t.kind != TxnKind.refund && t.kind != TxnKind.adjustment)
                   (
                     'edit',
                     'Edit',
                     () => push(context, TxnForm(deps: deps, edit: t)),
                   ),
-                if (t.kind != TxnKind.refund)
+                if (t.kind != TxnKind.refund && t.kind != TxnKind.adjustment)
                   ('repeat', 'Repeat', () => _repeat(context, t)),
                 if (t.kind == TxnKind.expense && t.amount != t.refunded)
                   (
@@ -137,6 +137,13 @@ class TxnDetailScreen extends StatelessWidget {
             ],
           ),
           if (t.kind == TxnKind.expense) ...[
+            const SectionLabel('Was it worth it?'),
+            Choices<bool>(
+              options: const [(true, 'Worth it'), (false, 'Not worth it')],
+              value: t.worth,
+              onChanged: (v) =>
+                  deps.ledger.setWorth(id, v == t.worth ? null : v),
+            ),
             const SizedBox(height: 12),
             BigButton(
               t.isShared ? 'Edit split' : 'Split',

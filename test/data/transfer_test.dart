@@ -120,7 +120,8 @@ void main() {
     );
     await h.deps.lock.setPin('123456');
     final file = await makeBackup(h.ledger, 'correct horse', rounds: 10);
-    expect(utf8.decode(file), isNot(contains('Dev')));
+    // Quotes never occur inside the base64 of the encrypted records.
+    expect(utf8.decode(file), isNot(contains('"name"')));
 
     final (other, _) = await set();
     await other.deps.lock.setPin('999999');

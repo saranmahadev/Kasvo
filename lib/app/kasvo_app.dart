@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/insights.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../lock/lock_screen.dart';
@@ -27,6 +28,16 @@ class _KasvoAppState extends State<KasvoApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onStateChange: _changed);
+    deps.ledger.addListener(_remind);
+    _remind();
+  }
+
+  Future<void> _remind() async {
+    try {
+      await deps.device.scheduleReminders(await deps.ledger.reminders());
+    } on Exception catch (_) {
+      // A reminder that cannot be set must not stop the app.
+    }
   }
 
   Future<void> _changed(AppLifecycleState state) async {
@@ -44,6 +55,7 @@ class _KasvoAppState extends State<KasvoApp> {
 
   @override
   void dispose() {
+    deps.ledger.removeListener(_remind);
     _lifecycle.dispose();
     super.dispose();
   }

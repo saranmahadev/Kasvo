@@ -19,6 +19,7 @@ class TxnTile extends StatelessWidget {
     final sign = switch (txn.kind) {
       TxnKind.income || TxnKind.refund => '+',
       TxnKind.expense => '−',
+      // A fix carries its own sign.
       _ => '',
     };
     return ItemRow(

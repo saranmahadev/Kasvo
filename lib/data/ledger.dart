@@ -205,9 +205,19 @@ class Ledger extends ChangeNotifier {
     String id, {
     required String name,
     required String icon,
+    Money? limit,
+    bool? countsSafe,
   }) async {
     await (db.update(db.categories)..where((c) => c.id.equals(id))).write(
-      CategoriesCompanion(name: Value(name), icon: Value(icon)),
+      CategoriesCompanion(
+        name: Value(name),
+        icon: Value(icon),
+        // A zero limit removes it.
+        limitMinor: limit == null
+            ? const Value.absent()
+            : Value(limit.minor > 0 ? limit.minor : null),
+        countsSafe: Value.absentIfNull(countsSafe),
+      ),
     );
     notifyListeners();
   }
@@ -363,6 +373,13 @@ class Ledger extends ChangeNotifier {
     ];
   }
 
+  Future<void> setWorth(String id, bool? worth) async {
+    await (db.update(
+      db.txns,
+    )..where((t) => t.id.equals(id))).write(TxnsCompanion(worth: Value(worth)));
+    notifyListeners();
+  }
+
   Future<void> deleteTxn(String id) => _setDeleted(id, _nowMs);
   Future<void> restoreTxn(String id) => _setDeleted(id, null);
 
@@ -473,6 +490,7 @@ class Ledger extends ChangeNotifier {
           paidByName: r.readNullable<String>('payer'),
           refundOf: r.readNullable<String>('refund_of'),
           billId: r.readNullable<String>('bill_id'),
+          worth: r.readNullable<bool>('worth'),
           shares: shares[r.read<String>('id')] ?? const {},
         ),
     ];

@@ -75,6 +75,9 @@ class Txns extends Table {
   TextColumn get refundOf => text().nullable()();
   TextColumn get billId => text().nullable()();
 
+  /// Whether it was worth it; null if unsaid.
+  BoolColumn get worth => boolean().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -175,7 +178,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -205,6 +208,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(setAsides);
         if (from >= 2) await m.addColumn(txns, txns.billId);
       }
+      if (from < 5 && from >= 2) await m.addColumn(txns, txns.worth);
     },
     onCreate: (m) async {
       await m.createAll();

@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
+import '../daily/inbox_screen.dart';
+import '../daily/review_screen.dart';
+import '../data/insights.dart';
 import '../data/ledger.dart';
 import '../data/plan.dart';
 import '../design/tokens.dart';
@@ -21,7 +24,10 @@ class HomeData {
     required this.due,
     required this.recent,
     required this.sample,
+    required this.pending,
   });
+
+  final int pending;
 
   final bool sample;
 
@@ -51,6 +57,7 @@ class HomeData {
       ],
       recent: await ledger.txns(limit: 5),
       sample: await ledger.setting('sample') == 'yes',
+      pending: (await ledger.inbox()).count,
     );
   }
 }
@@ -167,6 +174,22 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ],
+          const SizedBox(height: 12),
+          Panel(
+            children: [
+              if (data.pending > 0)
+                ItemRow(
+                  title: 'To review (${data.pending})',
+                  icon: Icons.inbox_outlined,
+                  onTap: () => push(context, InboxScreen(deps: deps)),
+                ),
+              ItemRow(
+                title: 'Month review',
+                icon: Icons.insights_outlined,
+                onTap: () => push(context, ReviewScreen(deps: deps)),
+              ),
+            ],
+          ),
           const SectionLabel('Recent'),
           if (data.recent.isEmpty)
             const Panel(
