@@ -139,3 +139,17 @@ class TxnView {
     at: at,
   );
 }
+
+/// An expense logged often enough to offer as one tap.
+class Usual {
+  const Usual({
+    required this.title,
+    required this.amount,
+    required this.accountId,
+    required this.categoryId,
+  });
+
+  final String title, accountId;
+  final String? categoryId;
+  final Money amount;
+}

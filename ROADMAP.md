@@ -26,10 +26,10 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 2: Quick entry and Home
 **Release 0.3.0. Exit gate:** a usual purchase is logged in three taps or fewer.
 
-- [ ] Keypad with `+` and `−`, category tiles, account chips, date and note
-- [ ] "Usuals" and remembered category per merchant
-- [ ] Save with undo
-- [ ] Home: today's spending and recent entries
+- [x] Keypad with `+` and `−`, category tiles, account chips, date and note
+- [x] "Usuals" and remembered category per merchant
+- [x] Save with undo
+- [x] Home: today's spending and recent entries
 
 ## Phase 3: Shared money
 **Release 0.4.0. Exit gate:** a split dinner counts only your share and the rest is tracked until paid.

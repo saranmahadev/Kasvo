@@ -4,7 +4,7 @@ import '../activity/activity_screen.dart';
 import '../app/deps.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
-import '../entry/txn_form.dart';
+import '../entry/quick_add.dart';
 import '../home/home_screen.dart';
 import '../money/money_screen.dart';
 import '../shared/shared_screen.dart';
@@ -29,7 +29,7 @@ class _AppShellState extends State<AppShell> {
     MoneyScreen(deps: widget.deps),
   ];
 
-  void _add() => push(context, TxnForm(deps: widget.deps));
+  void _add() => push(context, QuickAdd(deps: widget.deps));
 
   @override
   Widget build(BuildContext context) {

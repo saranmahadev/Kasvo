@@ -3,3 +3,4 @@
 ## Unreleased
 - Phase 0: Flutter project, light and dark themes, money, split and safe-to-spend calculations, encrypted database with its key in the Android Keystore, five-position shell.
 - Phase 1: accounts, categories, expenses, income, transfers, monthly activity with search, edit, repeat and undo.
+- Phase 2: keypad quick entry with sums, usual purchases, remembered category and account, undo, Home with today and recent.

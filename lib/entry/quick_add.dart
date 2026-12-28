@@ -1,0 +1,309 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/deps.dart';
+import '../data/ledger.dart';
+import '../design/icons.dart';
+import '../design/tokens.dart';
+import '../design/widgets.dart';
+import '../domain/day.dart';
+import '../domain/keypad.dart';
+import 'txn_form.dart';
+
+/// The fast path for an expense: keypad, category, account, save.
+class QuickAdd extends StatefulWidget {
+  const QuickAdd({super.key, required this.deps});
+
+  final Deps deps;
+
+  @override
+  State<QuickAdd> createState() => _QuickAddState();
+}
+
+class _QuickAddState extends State<QuickAdd> {
+  String _keys = '';
+  final _title = TextEditingController();
+  final _note = TextEditingController();
+  String? _account, _category;
+  late DateTime _at = widget.deps.ledger.clock();
+  List<AccountView> _accounts = [];
+  List<CategoryRow> _categories = [];
+  List<Usual> _usuals = [];
+  bool _loaded = false, _saving = false, _pickedCategory = false;
+
+  Ledger get _ledger => widget.deps.ledger;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final accounts = await _ledger.accounts();
+    final categories = await _ledger.categories();
+    final usuals = await _ledger.usuals();
+    final last = await _ledger.lastAccountId();
+    if (!mounted) return;
+    setState(() {
+      _accounts = accounts;
+      _categories = categories;
+      _usuals = usuals;
+      _account = last ?? accounts.firstOrNull?.id;
+      _category = categories.firstOrNull?.id;
+      _loaded = true;
+    });
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _titleChanged(String text) async {
+    if (_pickedCategory) return;
+    final known = await _ledger.categoryFor(text);
+    if (mounted && known != null) setState(() => _category = known);
+  }
+
+  void _use(Usual u) => setState(() {
+    _keys = u.amount.plain;
+    _title.text = u.title;
+    _account = u.accountId;
+    _category = u.categoryId;
+    _pickedCategory = true;
+  });
+
+  Future<void> _pickDate() async {
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _at,
+      firstDate: DateTime(2000),
+      lastDate: _ledger.clock(),
+    );
+    if (day == null) return;
+    setState(
+      () => _at = DateTime(day.year, day.month, day.day, _at.hour, _at.minute),
+    );
+  }
+
+  Future<void> _save() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final amount = evaluate(_keys);
+    if (amount == null || amount.minor == 0) {
+      return say(messenger, 'Enter an amount');
+    }
+    if (_account == null) return say(messenger, 'Add an account first');
+    if (_saving) return;
+    _saving = true;
+    final draft = TxnDraft.expense(
+      amount,
+      _account!,
+      categoryId: _category,
+      title: _title.text,
+      note: _note.text,
+      at: _at,
+    );
+    final ledger = _ledger;
+    Navigator.of(context).pop();
+    final id = await ledger.addTxn(draft);
+    say(
+      messenger,
+      'Saved ${widget.deps.money(amount)}',
+      undo: () => ledger.deleteTxn(id),
+    );
+  }
+
+  Future<void> _other(TxnKind kind) => Navigator.of(context).pushReplacement(
+    MaterialPageRoute(
+      builder: (_) => TxnForm(deps: widget.deps, kind: kind),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final total = evaluate(_keys);
+    final sum = _keys.contains(RegExp(r'[+\-]'));
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('New expense'),
+        backgroundColor: t.ground,
+        actions: [
+          TextButton(
+            onPressed: () => _other(TxnKind.income),
+            child: const Text('Income'),
+          ),
+          TextButton(
+            onPressed: () => _other(TxnKind.transfer),
+            child: const Text('Transfer'),
+          ),
+        ],
+      ),
+      body: !_loaded
+          ? const SizedBox.shrink()
+          : SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        Center(
+                          child: Text(
+                            total == null || _keys.isEmpty
+                                ? widget.deps.money(evaluate('0')!)
+                                : widget.deps.money(total),
+                            key: const Key('total'),
+                            style: const TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (sum)
+                          Center(
+                            child: Text(
+                              _keys,
+                              style: TextStyle(color: t.inkMuted),
+                            ),
+                          ),
+                        if (_usuals.isNotEmpty) ...[
+                          const SectionLabel('Usuals'),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final u in _usuals)
+                                ActionChip(
+                                  key: Key('usual-${u.title}'),
+                                  label: Text(
+                                    '${u.title} ${widget.deps.money(u.amount)}',
+                                  ),
+                                  onPressed: () => _use(u),
+                                ),
+                            ],
+                          ),
+                        ],
+                        const SectionLabel('Category'),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final c in _categories)
+                              ChoiceChip(
+                                avatar: Icon(categoryIcon(c.icon), size: 18),
+                                showCheckmark: false,
+                                label: Text(c.name),
+                                selected: c.id == _category,
+                                onSelected: (_) => setState(() {
+                                  _category = c.id;
+                                  _pickedCategory = true;
+                                }),
+                              ),
+                          ],
+                        ),
+                        const SectionLabel('Paid from'),
+                        Choices<String>(
+                          options: [for (final a in _accounts) (a.id, a.name)],
+                          value: _account,
+                          onChanged: (a) => setState(() => _account = a),
+                        ),
+                        Field(
+                          key: const Key('title'),
+                          label: 'Title (optional)',
+                          controller: _title,
+                          onChanged: _titleChanged,
+                        ),
+                        Field(label: 'Note (optional)', controller: _note),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _pickDate,
+                            icon: const Icon(Icons.event, size: 18),
+                            label: Text(dayLabel(dayOf(_at), _ledger.clock())),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Keypad(
+                    onKey: (k) => setState(() => _keys = pressKey(_keys, k)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: BigButton(
+                      'Save',
+                      key: const Key('save'),
+                      onPressed: _save,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+class Keypad extends StatelessWidget {
+  const Keypad({super.key, required this.onKey, this.sums = true});
+
+  final ValueChanged<String> onKey;
+
+  /// Whether `+` and `−` are offered.
+  final bool sums;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [
+      ['1', '2', '3', if (sums) '+'],
+      ['4', '5', '6', if (sums) '-'],
+      ['7', '8', '9', '<'],
+      ['.', '0', '00'],
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        children: [
+          for (final row in rows)
+            Row(
+              children: [
+                for (final k in row)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      label: switch (k) {
+                        '<' => 'Delete',
+                        '-' => 'Minus',
+                        '+' => 'Plus',
+                        _ => k,
+                      },
+                      excludeSemantics: true,
+                      child: InkWell(
+                        key: Key('key-$k'),
+                        onTap: () {
+                          for (final c in k == '00' ? ['0', '0'] : [k]) {
+                            onKey(c);
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          height: 48,
+                          child: Center(
+                            child: k == '<'
+                                ? const Icon(Icons.backspace_outlined)
+                                : Text(
+                                    k == '-' ? '−' : k,
+                                    style: const TextStyle(fontSize: 22),
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
