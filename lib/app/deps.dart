@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart';
+
 import '../data/ledger.dart';
 import '../domain/money.dart';
 import '../lock/lock_service.dart';
@@ -14,6 +16,7 @@ class Deps {
   final int pinRounds;
 
   String currency = 'INR';
+  final themeMode = ValueNotifier(ThemeMode.system);
   bool hideAmounts = false;
   bool secureScreen = false;
   bool lockOn = false;
@@ -23,6 +26,9 @@ class Deps {
 
   Future<void> load() async {
     currency = await ledger.setting('currency') ?? 'INR';
+    themeMode.value =
+        ThemeMode.values.asNameMap()[await ledger.setting('theme')] ??
+        ThemeMode.system;
     hideAmounts = await ledger.setting('hide.amounts') == 'yes';
     secureScreen = await ledger.setting('secure.screen') == 'yes';
     lockOn = await lock.enabled();
@@ -32,6 +38,11 @@ class Deps {
   Future<void> setCurrency(String code) async {
     currency = code;
     await ledger.setSetting('currency', code);
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    themeMode.value = mode;
+    await ledger.setSetting('theme', mode.name);
   }
 
   Future<void> setLockAfter(String seconds) async {

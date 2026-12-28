@@ -101,9 +101,13 @@ class PersonScreen extends StatelessWidget {
                   'Send a reminder',
                   key: const Key('remind'),
                   quiet: true,
-                  onPressed: () => deps.device.shareText(
-                    'Hi ${person.name}, a gentle reminder: '
-                    '${deps.money(open)} is pending between us. Thanks!',
+                  onPressed: () => push(
+                    context,
+                    RemindScreen(
+                      deps: deps,
+                      name: person.name,
+                      amount: deps.money(open),
+                    ),
                   ),
                 ),
               ],
@@ -139,6 +143,61 @@ class PersonScreen extends StatelessWidget {
           );
         },
       );
+}
+
+enum _Tone { friendly, short, formal }
+
+/// Kasvo writes the message; the person's own app sends it.
+class RemindScreen extends StatefulWidget {
+  const RemindScreen({
+    super.key,
+    required this.deps,
+    required this.name,
+    required this.amount,
+  });
+
+  final Deps deps;
+  final String name, amount;
+
+  @override
+  State<RemindScreen> createState() => _RemindScreenState();
+}
+
+class _RemindScreenState extends State<RemindScreen> {
+  _Tone _tone = _Tone.friendly;
+
+  String get _message => switch (_tone) {
+    _Tone.friendly =>
+      'Hi ${widget.name}, a gentle reminder: ${widget.amount} is pending '
+          'between us. Thanks!',
+    _Tone.short => '${widget.name}: ${widget.amount} pending.',
+    _Tone.formal =>
+      'Dear ${widget.name}, ${widget.amount} remains outstanding. Please '
+          'settle it at your convenience.',
+  };
+
+  @override
+  Widget build(BuildContext context) => SubPage(
+    title: 'Send a reminder',
+    footer: BigButton(
+      'Share message',
+      onPressed: () => widget.deps.device.shareText(_message),
+    ),
+    children: [
+      const SectionLabel('Tone'),
+      Choices<_Tone>(
+        options: const [
+          (_Tone.friendly, 'Friendly'),
+          (_Tone.short, 'Short'),
+          (_Tone.formal, 'Formal'),
+        ],
+        value: _tone,
+        onChanged: (v) => setState(() => _tone = v),
+      ),
+      const SizedBox(height: 12),
+      Panel(padding: const EdgeInsets.all(16), children: [Text(_message)]),
+    ],
+  );
 }
 
 /// Full or part payment.

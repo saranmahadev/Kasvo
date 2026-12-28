@@ -7,6 +7,7 @@ import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../lock/pin_pad.dart';
 import '../settings/export_screen.dart';
+import 'last_steps.dart';
 import 'steps.dart';
 import 'sample.dart';
 
@@ -60,17 +61,19 @@ class _OnboardingState extends State<Onboarding> {
       number: 5,
       title: 'Protect Kasvo',
       why: 'The PIN locks the app. Your data is already encrypted.',
-      onSkip: () => _go('ready'),
+      onSkip: () => _go('habits'),
       children: [
         NewPin(
           onDone: (pin) async {
             await deps.lock.setPin(pin);
             deps.lockOn = true;
-            await _go('ready');
+            await _go('habits');
           },
         ),
       ],
     ),
+    'habits' => HabitsStep(deps: deps, onNext: () => _go('backup')),
+    'backup' => BackupStep(deps: deps, onNext: () => _go('ready')),
     _ => ReadyStep(deps: deps),
   };
 }

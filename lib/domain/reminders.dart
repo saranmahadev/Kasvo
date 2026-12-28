@@ -14,6 +14,7 @@ List<Reminder> reminderPlan({
   required bool loggedToday,
   required List<DateTime> billDays,
   int? checkIn,
+  DateTime? backupDue,
 }) {
   final out = <Reminder>[];
   if (checkIn != null) {
@@ -37,6 +38,18 @@ List<Reminder> reminderPlan({
   for (final (i, at) in (days.toList()..sort()).indexed) {
     out.add(
       Reminder(200 + i, at, 'A bill is due tomorrow', 'Open Kasvo to see it.'),
+    );
+  }
+  if (backupDue != null) {
+    var at = DateTime(backupDue.year, backupDue.month, backupDue.day, 10);
+    if (!at.isAfter(now)) at = DateTime(now.year, now.month, now.day + 1, 10);
+    out.add(
+      Reminder(
+        300,
+        at,
+        'Time to back up',
+        'A recent backup is the only way back if this phone is lost.',
+      ),
     );
   }
   return out;

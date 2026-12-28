@@ -154,7 +154,14 @@ extension Insights on Ledger {
     final checkIn = int.tryParse(await setting('remind.checkin') ?? '');
     final billsOn = await setting('remind.bills') == 'yes';
     final logged = (await txns(from: today, to: today, limit: 1)).isNotEmpty;
+    DateTime? backupDue;
+    if (await setting('remind.backup') == 'yes') {
+      final last = await setting('backup.last');
+      final from = last == null ? clock() : parseDay(last);
+      backupDue = DateTime(from.year, from.month, from.day + 30);
+    }
     return reminderPlan(
+      backupDue: backupDue,
       now: clock(),
       checkIn: checkIn,
       loggedToday: logged,

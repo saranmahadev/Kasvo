@@ -63,12 +63,18 @@ class _KasvoAppState extends State<KasvoApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+    valueListenable: deps.themeMode,
+    builder: (context, mode, _) => _app(mode),
+  );
+
+  Widget _app(ThemeMode mode) => MaterialApp(
     title: 'Kasvo',
     scaffoldMessengerKey: _messenger,
     debugShowCheckedModeBanner: false,
     theme: kasvoTheme(Brightness.light),
     darkTheme: kasvoTheme(Brightness.dark),
+    themeMode: mode,
     // Kept alive underneath, so unlocking returns to the same screen.
     builder: (context, child) => Stack(
       children: [

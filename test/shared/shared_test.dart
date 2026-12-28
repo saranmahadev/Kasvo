@@ -104,7 +104,10 @@ void main() {
     expect(find.text('₹500'), findsWidgets);
     await tapAndSettle(t, find.text('Arjun'));
     await tapAndSettle(t, find.byKey(const Key('remind')));
+    await tapAndSettle(t, find.text('Share message'));
     expect(h.device.shared.single, contains('₹500'));
+    await t.pageBack();
+    await t.pumpAndSettle();
     await tapAndSettle(t, find.byKey(const Key('settle')));
     await tapAndSettle(t, find.byKey(const Key('save')));
     expect(await owes(h), 0);

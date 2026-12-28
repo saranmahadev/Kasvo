@@ -9,6 +9,6 @@ Flow: three intro pages → start (set up, restore a backup, or explore with sam
 - [x] SET-3 Closing the app part-way resumes at the same step
 - [x] SET-4 Sample data can be explored and erased
 - [x] SET-5 A loading screen shows while the data is opened, and says if it cannot be
-- [ ] SET-6 Setup picks frequent categories, reminders and light or dark, and appearance can be changed later
-- [ ] SET-7 Setup offers a first backup and a monthly reminder to back up
-- [ ] SET-8 When over today, a set-aside is one tap away; a reminder to a friend has a choice of tone
+- [x] SET-6 Setup picks frequent categories, reminders and light or dark, and appearance can be changed later
+- [x] SET-7 Setup offers a first backup and a monthly reminder to back up
+- [x] SET-8 When over today, a set-aside is one tap away; a reminder to a friend has a choice of tone

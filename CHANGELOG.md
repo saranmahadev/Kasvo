@@ -10,3 +10,4 @@
 - Phase 6: CSV import with mapping, duplicate check and undo, CSV export, passphrase-encrypted backup and restore, delete everything.
 - Phase 7: to-review list, repayment matching, balance check, category limits, month review, worth-it tag, local reminders, widget, shortcut and quick settings tile.
 - Phase 8: app icon and launch screen, release signing from a supplied key, manual release build workflow, large-text fix, immediate re-lock, import no longer repeats transfers and repayments, stronger backup key.
+- Setup: frequent categories, reminders, appearance and first backup steps; light or dark setting; reminder tones; set-aside shortcut when over.

@@ -158,12 +158,12 @@ class SetupStep extends StatelessWidget {
     body: SafeArea(
       child: Column(
         children: [
-          LinearProgressIndicator(value: number / 5),
+          LinearProgressIndicator(value: number / 7),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                Text('$number of 5'),
+                Text('$number of 7'),
                 TabTitle(title),
                 Text(why),
                 ...children,

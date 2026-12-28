@@ -22,6 +22,9 @@ void main() {
     await t.enterText(find.byKey(const Key('set-aside')), '100');
     await tapAndSettle(t, find.text('Continue'));
     await tapAndSettle(t, find.text('Skip for now'));
+    // Habits, then the first backup.
+    await tapAndSettle(t, find.text('Continue'));
+    await tapAndSettle(t, find.text('Skip for now'));
     expect(find.text('You’re ready'), findsOneWidget);
     await tapAndSettle(t, find.text('Go to Home'));
     expect(find.byKey(const Key('screen-home')), findsOneWidget);

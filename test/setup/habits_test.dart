@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/ledger.dart';
+import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/domain/reminders.dart';
 import 'package:material_ui/material_ui.dart';

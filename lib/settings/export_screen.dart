@@ -11,30 +11,45 @@ import '../domain/day.dart';
 
 const _minPassphrase = 8;
 
-class ExportScreen extends StatefulWidget {
-  const ExportScreen({super.key, required this.deps});
-
-  final Deps deps;
-
-  @override
-  State<ExportScreen> createState() => _ExportScreenState();
+/// True if the person chose a place and the file was written.
+Future<bool> _saveFile(
+  BuildContext context,
+  Deps deps,
+  String name,
+  Uint8List bytes,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    if (!await deps.device.saveFile(name, bytes)) return false;
+  } catch (_) {
+    say(messenger, 'The file could not be saved');
+    return false;
+  }
+  say(messenger, 'Saved $name');
+  return true;
 }
 
-class _ExportScreenState extends State<ExportScreen> {
+/// Passphrase twice, then an encrypted backup file.
+class BackupForm extends StatefulWidget {
+  const BackupForm({
+    super.key,
+    required this.deps,
+    required this.button,
+    required this.onSaved,
+  });
+
+  final Deps deps;
+  final String button;
+  final VoidCallback onSaved;
+
+  @override
+  State<BackupForm> createState() => _BackupFormState();
+}
+
+class _BackupFormState extends State<BackupForm> {
   final _pass = TextEditingController();
   final _again = TextEditingController();
   bool _busy = false;
-  String? _lastBackup;
-
-  Deps get deps => widget.deps;
-
-  @override
-  void initState() {
-    super.initState();
-    deps.ledger.setting('backup.last').then((d) {
-      if (mounted) setState(() => _lastBackup = d);
-    });
-  }
 
   @override
   void dispose() {
@@ -43,30 +58,8 @@ class _ExportScreenState extends State<ExportScreen> {
     super.dispose();
   }
 
-  Future<void> _save(
-    String name,
-    Uint8List bytes, {
-    bool backup = false,
-  }) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      if (!await deps.device.saveFile(name, bytes)) return;
-    } catch (_) {
-      return say(messenger, 'The file could not be saved');
-    }
-    if (backup) {
-      await deps.ledger.setSetting('backup.last', deps.ledger.today);
-      if (mounted) setState(() => _lastBackup = deps.ledger.today);
-    }
-    say(messenger, 'Saved $name');
-  }
-
-  Future<void> _csv() async => _save(
-    'kasvo-${deps.ledger.today}.csv',
-    utf8.encode(await exportCsv(deps.ledger, deps.currency)),
-  );
-
   Future<void> _backup() async {
+    final deps = widget.deps;
     final messenger = ScaffoldMessenger.of(context);
     if (_pass.text.length < _minPassphrase) {
       return say(messenger, 'Use at least $_minPassphrase characters');
@@ -80,8 +73,69 @@ class _ExportScreenState extends State<ExportScreen> {
       _pass.text,
       rounds: deps.pinRounds * 5,
     );
-    await _save('kasvo-${deps.ledger.today}.kasvo', bytes, backup: true);
-    if (mounted) setState(() => _busy = false);
+    if (!mounted) return;
+    final saved = await _saveFile(
+      context,
+      deps,
+      'kasvo-${deps.ledger.today}.kasvo',
+      bytes,
+    );
+    if (saved) await deps.ledger.setSetting('backup.last', deps.ledger.today);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (saved) widget.onSaved();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Field(
+        key: const Key('passphrase'),
+        label: 'Passphrase',
+        controller: _pass,
+        obscure: true,
+      ),
+      Field(
+        key: const Key('passphrase-again'),
+        label: 'Passphrase again',
+        controller: _again,
+        obscure: true,
+      ),
+      const SizedBox(height: 4),
+      const Text('Write it down somewhere safe. It cannot be reset.'),
+      const SizedBox(height: 8),
+      BigButton(widget.button, onPressed: _busy ? null : _backup),
+    ],
+  );
+}
+
+class ExportScreen extends StatefulWidget {
+  const ExportScreen({super.key, required this.deps});
+
+  final Deps deps;
+
+  @override
+  State<ExportScreen> createState() => _ExportScreenState();
+}
+
+class _ExportScreenState extends State<ExportScreen> {
+  String? _lastBackup;
+
+  Deps get deps => widget.deps;
+
+  @override
+  void initState() {
+    super.initState();
+    deps.ledger.setting('backup.last').then((d) {
+      if (mounted) setState(() => _lastBackup = d);
+    });
+  }
+
+  Future<void> _csv() async {
+    final csv = utf8.encode(await exportCsv(deps.ledger, deps.currency));
+    if (!mounted) return;
+    await _saveFile(context, deps, 'kasvo-${deps.ledger.today}.csv', csv);
   }
 
   Future<void> _deleteAll() async {
@@ -127,20 +181,11 @@ class _ExportScreenState extends State<ExportScreen> {
         'Everything, locked with a passphrase. Without the passphrase the file '
         'cannot be opened.',
       ),
-      Field(
-        key: const Key('passphrase'),
-        label: 'Passphrase',
-        controller: _pass,
-        obscure: true,
+      BackupForm(
+        deps: deps,
+        button: 'Save backup',
+        onSaved: () => setState(() => _lastBackup = deps.ledger.today),
       ),
-      Field(
-        key: const Key('passphrase-again'),
-        label: 'Passphrase again',
-        controller: _again,
-        obscure: true,
-      ),
-      const SizedBox(height: 8),
-      BigButton('Save backup', onPressed: _busy ? null : _backup),
       const SizedBox(height: 8),
       BigButton(
         'Restore a backup',

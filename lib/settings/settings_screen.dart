@@ -6,6 +6,7 @@ import '../home/safe_screen.dart';
 import '../money/bills_screen.dart';
 import '../money/categories_screen.dart';
 import 'export_screen.dart';
+import 'habits_choices.dart';
 import 'import_screen.dart';
 import 'reminders_screen.dart';
 import 'security_screen.dart';
@@ -79,6 +80,8 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SectionLabel('Appearance'),
+          Appearance(deps: deps),
           const SectionLabel('Currency'),
           Choices<String>(
             options: const [

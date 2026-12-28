@@ -140,6 +140,14 @@ class HomeScreen extends StatelessWidget {
                       '${shortDay(dayOf(data.plan.payday))}',
             hero: true,
           ),
+          if (over && data.plan.setAside.minor > 0)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => push(context, PaydayScreen(deps: deps)),
+                child: const Text('Use a set-aside'),
+              ),
+            ),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(

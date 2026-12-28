@@ -13,3 +13,7 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 | txn | 1 | kind (expense, income, transfer, adjustment), amount, account, to_account, fee, category, time, note |
 | person, share, settlement | 3 | splits and repayments; `txn` gained `my_share`, `paid_by`, `refund_of` |
 | bill, set_aside | 4 | upcoming costs and savings; `txn` gained `bill_id` |
+| txn.worth | 5 | worth it, not worth it, or unsaid |
+
+## Settings keys
+`currency`, `theme`, `payday.cycle`, `payday.anchor`, `setup.step`, `setup.done`, `sample`, `secure.screen`, `hide.amounts`, `remind.checkin`, `remind.bills`, `remind.backup`, `backup.last`, `checked.<account id>`, and `lock.*` (never backed up).

@@ -26,6 +26,8 @@ class Harness {
   late final Deps deps;
 
   Future<void> start(WidgetTester tester, {bool setUp = true}) async {
+    // A tap that misses fails the test instead of passing quietly.
+    WidgetController.hitTestWarningShouldBeFatal = true;
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -45,6 +47,8 @@ Future<void> typeKeys(WidgetTester tester, String keys) async {
 
 Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
+  // The scroll has to be laid out before the tap can land.
+  await tester.pump();
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }

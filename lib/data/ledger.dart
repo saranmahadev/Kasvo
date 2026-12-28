@@ -184,6 +184,25 @@ class Ledger extends ChangeNotifier {
             ..orderBy([(c) => OrderingTerm.asc(c.sort)]))
           .get();
 
+  /// Puts [ids] first, keeping the rest in their order.
+  Future<void> preferCategories(List<String> ids) async {
+    final all = await categories();
+    final ordered = [
+      for (final c in all)
+        if (ids.contains(c.id)) c,
+      for (final c in all)
+        if (!ids.contains(c.id)) c,
+    ];
+    await db.transaction(() async {
+      for (final (i, c) in ordered.indexed) {
+        await (db.update(db.categories)..where((x) => x.id.equals(c.id))).write(
+          CategoriesCompanion(sort: Value(i)),
+        );
+      }
+    });
+    notifyListeners();
+  }
+
   Future<String> addCategory(String name, {required String icon}) async {
     final id = newId();
     final count = (await db.select(db.categories).get()).length;
