@@ -14,10 +14,11 @@ import 'platform/device.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const Bootstrap(open: _open));
+  runApp(Bootstrap(open: () => openKasvo(AndroidDevice())));
 }
 
-Future<Deps> _open() async {
+/// Opens the books on disk. End-to-end tests pass their own [device].
+Future<Deps> openKasvo(Device device) async {
   final dir = await getApplicationSupportDirectory();
   final key = await SecureKeyStore().getOrCreateKey();
   AppDatabase at(String file) =>
@@ -28,7 +29,7 @@ Future<Deps> _open() async {
   await ledger.seedDefaults();
   final deps = Deps(
     ledger: ledger,
-    device: AndroidDevice(),
+    device: device,
     openBook: (id) async => at('kasvo_$id.db'),
     deleteBook: (id) async {
       for (final suffix in ['', '-wal', '-shm', '-journal']) {

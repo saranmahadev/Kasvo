@@ -15,3 +15,10 @@ Flutter, Android first. Feature-first `lib/`; pure domain; repositories over Dri
 | cryptography | PBKDF2 for the PIN, AES-GCM for backups; pure Dart |
 
 Device features (share sheet, later files and reminders) go through `lib/platform/device.dart` to `MainActivity.kt`, so no package or permission is added for them.
+
+## End-to-end tests
+
+`integration_test/` drives the whole app on the Linux desktop target with the
+real encrypted database and key storage; `scripts/e2e.sh` runs it. Device
+features are faked. `linux/` exists only for these tests and is not released.
+`integration_test` (Flutter SDK) is a development dependency for them.

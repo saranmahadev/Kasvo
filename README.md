@@ -35,6 +35,9 @@ flutter analyze && flutter test
 flutter build apk --debug
 ```
 
+End-to-end tests of the whole app: `scripts/e2e.sh` (Linux, needs GTK, libsecret,
+gnome-keyring, dbus and Xvfb).
+
 ## Release signing
 
 Create a key once and keep it safe: an app signed with a different key cannot update the installed one.
