@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:kasvo/domain/reminders.dart';
+import 'package:kasvo/feedback/cues.dart';
 import 'package:kasvo/platform/device.dart';
 
 class FakeDevice implements Device {
@@ -25,6 +26,14 @@ class FakeDevice implements Device {
       widgets = values;
 
   List<Map<String, Object?>> pdf = [];
+
+  /// Every cue asked for, and whether it was to sound and be felt.
+  final felt = <(Cue, bool, bool)>[];
+  List<Cue> get cueNames => [for (final (c, _, _) in felt) c];
+
+  @override
+  Future<void> feel(Cue cue, {required bool sound, required bool haptic}) async =>
+      felt.add((cue, sound, haptic));
 
   @override
   Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks) async {

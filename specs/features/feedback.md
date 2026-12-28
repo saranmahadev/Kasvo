@@ -1,4 +1,4 @@
-# Sound and haptics (planned, phase 19)
+# Sound and haptics (phase 19)
 
 Purpose: the phone confirms what you did, so you need not look twice. Quiet by design.
 
@@ -32,7 +32,7 @@ Older Android versions fall back to the nearest constant.
 | Person, shared | tone | part payment | settled up in full | | undone |
 | Refund | account | Record | | | |
 | Bills and repeating, inbox | | income received, transfer made | bill paid | | undone |
-| Budgets | period, switches | budget saved | | a whole period kept, on opening its result once | |
+| Budgets | period, switches | budget saved | | the period before kept, said on the budget, once | weighty: remove |
 | Goals | | money added | | goal reached | |
 | Loans, instalments | | extra payment | instalment paid | loan paid off | |
 | Accounts, assets, currencies, books, categories | choices | saved | deposit closed | | weighty: remove |
@@ -46,13 +46,13 @@ Older Android versions fall back to the nearest constant.
 - Sound plays only when the ringer is on normal; silent and vibrate modes mute it.
 - Touch follows the phone's own touch feedback setting. No `VIBRATE` permission.
 - Sounds are silent while a screen reader speaks.
-- No two sounds within 600 ms; a batch (import, mark several) gives one cue.
+- Sounds never overlap: within 600 ms only a bigger cue sounds, replacing the smaller; a batch (import, mark several) gives one cue.
 - Nothing plays from background work, widgets or reminders (Android's notification sound covers those).
 - A reward plays once per achievement, ever.
 
 ## Settings
 Settings, "Sound and touch": Sounds on/off, Haptics on/off, a "Try" row for each cue.
-Proposed default: both on.
+Both are on until turned off.
 
 ## Build
 - `Cue` enum in Dart; `Device.feel(cue)`; `FakeDevice` records cues so tests can assert them.
@@ -61,7 +61,7 @@ Proposed default: both on.
 
 ## Criteria
 - [ ] CUE-1 Each action in the table gives exactly its cue; browsing gives none
-- [ ] CUE-2 A bigger cue replaces a smaller one, and sounds are at least 600 ms apart
+- [ ] CUE-2 Sounds never overlap: within 600 ms only a bigger cue sounds
 - [ ] CUE-3 Sounds and haptics can each be turned off
 - [?] CUE-4 Silent mode, the system touch setting and a screen reader are respected
 - [?] CUE-5 The cues feel distinct and gentle on a real phone
