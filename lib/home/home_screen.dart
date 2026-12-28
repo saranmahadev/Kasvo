@@ -114,7 +114,7 @@ class HomeScreen extends StatelessWidget {
               icon: const Icon(Icons.settings_outlined),
             ),
           ),
-          if (data.sample)
+          if (data.sample) ...[
             Panel(
               color: context.tokens.tint,
               padding: const EdgeInsets.all(12),
@@ -126,6 +126,8 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+          ],
           Figure(
             caption: over ? 'Over today by' : 'Left to spend today',
             value: deps.money(over ? -r.leftToday : r.leftToday),
