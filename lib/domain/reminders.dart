@@ -9,7 +9,7 @@ class Reminder {
   final String title, body;
 }
 
-/// What to schedule for the next two weeks of check-ins and two months of
+/// What to schedule for the next two months of check-ins and
 /// bills. [checkIn] is minutes after midnight, or null if off.
 List<Reminder> reminderPlan({
   required DateTime now,
@@ -20,7 +20,7 @@ List<Reminder> reminderPlan({
 }) {
   final out = <Reminder>[];
   if (checkIn != null) {
-    for (var i = loggedToday ? 1 : 0; i < 14; i++) {
+    for (var i = loggedToday ? 1 : 0; i < 60; i++) {
       final at = DateTime(now.year, now.month, now.day + i, 0, checkIn);
       if (at.isAfter(now)) {
         out.add(

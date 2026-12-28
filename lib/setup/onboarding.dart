@@ -48,8 +48,33 @@ class _OnboardingState extends State<Onboarding> {
     await deps.ledger.setSetting('setup.done', 'yes');
   }
 
+  static const _before = {
+    'currency': 'start',
+    'accounts': 'currency',
+    'bills': 'accounts',
+    'aside': 'bills',
+    'pin': 'aside',
+    'habits': 'pin',
+    'backup': 'habits',
+    'ready': 'backup',
+  };
+
   @override
-  Widget build(BuildContext context) => switch (_step) {
+  Widget build(BuildContext context) {
+    final before = _before[_step];
+    return PopScope(
+      canPop: before == null,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && before != null) _go(before);
+      },
+      child: SetupBack(
+        onBack: before == null ? null : () => _go(before),
+        child: _page(),
+      ),
+    );
+  }
+
+  Widget _page() => switch (_step) {
     null => const Scaffold(),
     'intro' => Intro(onDone: () => _go('start')),
     'start' => SetupStart(
@@ -120,9 +145,19 @@ class ReadyStep extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  trf('{length} accounts added', {'length': accounts.length}),
+                  accounts.length == 1
+                      ? tr('1 account added')
+                      : trf('{length} accounts added', {
+                          'length': accounts.length,
+                        }),
                 ),
-                Text(trf('{length} bills scheduled', {'length': bills.length})),
+                Text(
+                  bills.length == 1
+                      ? tr('1 bill scheduled')
+                      : trf('{length} bills scheduled', {
+                          'length': bills.length,
+                        }),
+                ),
                 const Spacer(),
                 BigButton(
                   tr('Go to Home'),

@@ -171,7 +171,17 @@ class PaydayScreen extends StatelessWidget {
                       ItemRow(
                         title: a.name,
                         value: deps.money(Money(a.amount)),
-                        onTap: () => deps.ledger.removeSetAside(a.id),
+                        onTap: () async {
+                          final yes = await confirm(
+                            context,
+                            title: trf('Release {name}?', {'name': a.name}),
+                            body: tr(
+                              'This money goes back into your daily number.',
+                            ),
+                            action: tr('Release'),
+                          );
+                          if (yes) await deps.ledger.removeSetAside(a.id);
+                        },
                       ),
                   ],
                 ),

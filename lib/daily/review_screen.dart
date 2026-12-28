@@ -19,7 +19,11 @@ class ReviewScreen extends StatefulWidget {
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  late DateTime _month = widget.deps.ledger.clock();
+  /// A month a few days old says little, so it opens on the one before.
+  late DateTime _month = () {
+    final now = widget.deps.ledger.clock();
+    return now.day <= 5 ? DateTime(now.year, now.month - 1) : now;
+  }();
 
   void _step(int by) =>
       setState(() => _month = DateTime(_month.year, _month.month + by));
@@ -53,7 +57,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 Figure(
                   caption: tr('Spent'),
                   value: deps.money(r.total),
-                  note: change.isNegative
+                  note: r.before.minor == 0
+                      ? null
+                      : change.isNegative
                       ? trf('{money} less than the month before', {
                           'money': deps.money(-change),
                         })

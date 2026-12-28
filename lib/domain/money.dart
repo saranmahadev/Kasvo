@@ -20,7 +20,13 @@ class Money implements Comparable<Money> {
   /// Reads `1,234.5`; null if it is not an amount with at most two decimals.
   static Money? tryParse(String text) {
     final m = RegExp(r'^(\d{1,12})(?:\.(\d{0,2}))?$')
-        .firstMatch(text.replaceAll(RegExp(r'[,\s]'), ''));
+        // As people write rupees: `₹500`, `Rs. 500`, `500/-`.
+        .firstMatch(
+          text
+              .replaceAll(RegExp(r'[,\s]'), '')
+              .replaceFirst(RegExp(r'^(₹|rs\.?|inr)', caseSensitive: false), '')
+              .replaceFirst(RegExp(r'/-?$'), ''),
+        );
     if (m == null) return null;
     return Money(
       int.parse(m[1]!) * 100 + int.parse((m[2] ?? '').padRight(2, '0')),

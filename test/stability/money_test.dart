@@ -28,13 +28,12 @@ Future<int> balance(Harness h, String id) async =>
 
 Future<void> openAccount(WidgetTester t) async {
   await tapAndSettle(t, find.byKey(const Key('tab-money')));
-  final row = find.widgetWithText(ListTile, 'Bank').first;
-  await t.scrollUntilVisible(
-    row,
-    200,
-    scrollable: find.byType(Scrollable).last,
-  );
-  await tapAndSettle(t, row);
+  final rows = find.widgetWithText(ListTile, 'Bank');
+  while (rows.evaluate().isEmpty) {
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -200));
+    await t.pumpAndSettle();
+  }
+  await tapAndSettle(t, rows.first);
 }
 
 void main() {

@@ -184,7 +184,10 @@ void main() {
     await t.pumpAndSettle();
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('Card').first, 200);
+    while (find.text('Card').evaluate().isEmpty) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, 200));
+      await t.pumpAndSettle();
+    }
     await tapAndSettle(t, find.text('Card').first);
     expect(find.text('Statement due'), findsOneWidget);
     await tapAndSettle(t, find.text('Pay statement'));

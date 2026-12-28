@@ -60,57 +60,6 @@ class MoneyScreen extends StatelessWidget {
             value: deps.money(spendable),
             note: tr('Bank and cash counted in the daily number'),
           ),
-          const SizedBox(height: 12),
-          Watch<NetWorth>(
-            on: deps.ledger,
-            load: deps.ledger.netWorth,
-            builder: (context, worth) => Panel(
-              children: [
-                ItemRow(
-                  title: tr('Net worth'),
-                  value: deps.money(worth.total),
-                  onTap: () => push(context, NetWorthScreen(deps: deps)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Panel(
-            children: [
-              ItemRow(
-                title: tr('Budgets'),
-                icon: Icons.track_changes,
-                onTap: () => push(context, BudgetsScreen(deps: deps)),
-              ),
-              ItemRow(
-                title: tr('Repeating'),
-                icon: Icons.event_repeat,
-                onTap: () => push(context, BillsScreen(deps: deps)),
-              ),
-              ItemRow(
-                title: tr('Loans'),
-                icon: Icons.account_balance_outlined,
-                onTap: () => push(context, LoansScreen(deps: deps)),
-              ),
-              ItemRow(
-                title: tr('Goals'),
-                icon: Icons.flag_outlined,
-                onTap: () => push(context, GoalsScreen(deps: deps)),
-              ),
-              ItemRow(
-                title: tr('Deposits and assets'),
-                icon: Icons.shield_outlined,
-                onTap: () => push(context, AssetsScreen(deps: deps)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          BigButton(
-            tr('Transfer'),
-            quiet: true,
-            onPressed: () =>
-                push(context, TxnForm(deps: deps, kind: TxnKind.transfer)),
-          ),
           for (final MapEntry(key: name, value: list) in groups.entries)
             if (list.isNotEmpty) ...[
               SectionLabel(name),
@@ -135,6 +84,65 @@ class MoneyScreen extends StatelessWidget {
             tr('Add account'),
             key: const Key('add-account'),
             onPressed: () => push(context, AccountForm(deps: deps)),
+          ),
+          const SizedBox(height: 12),
+          Watch<NetWorth>(
+            on: deps.ledger,
+            load: deps.ledger.netWorth,
+            builder: (context, worth) => Panel(
+              children: [
+                ItemRow(
+                  title: tr('Net worth'),
+                  subtitle: tr('What you have, less what you owe'),
+                  value: deps.money(worth.total),
+                  onTap: () => push(context, NetWorthScreen(deps: deps)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Panel(
+            children: [
+              ItemRow(
+                title: tr('Budgets'),
+                subtitle: tr('A limit for what you spend'),
+                icon: Icons.track_changes,
+                onTap: () => push(context, BudgetsScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Repeating'),
+                subtitle: tr('Rent, salary and subscriptions'),
+                icon: Icons.event_repeat,
+                onTap: () => push(context, BillsScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Loans'),
+                subtitle: tr('What you borrowed and repay'),
+                icon: Icons.account_balance_outlined,
+                onTap: () => push(context, LoansScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Goals'),
+                subtitle: tr('Save for something you want'),
+                icon: Icons.flag_outlined,
+                onTap: () => push(context, GoalsScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Deposits and assets'),
+                subtitle: tr('Fixed deposits, gold and more'),
+                icon: Icons.shield_outlined,
+                onTap: () => push(context, AssetsScreen(deps: deps)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(tr('Transfer moves money between your own accounts.')),
+          const SizedBox(height: 4),
+          BigButton(
+            tr('Transfer'),
+            quiet: true,
+            onPressed: () =>
+                push(context, TxnForm(deps: deps, kind: TxnKind.transfer)),
           ),
           Watch<List<AccountRow>>(
             on: deps.ledger,
@@ -167,16 +175,19 @@ class MoneyScreen extends StatelessWidget {
             children: [
               ItemRow(
                 title: tr('Payday and set-asides'),
+                subtitle: tr('Money kept out of your daily number'),
                 icon: Icons.savings_outlined,
                 onTap: () => push(context, PaydayScreen(deps: deps)),
               ),
               ItemRow(
                 title: tr('Templates'),
+                subtitle: tr('Expenses you repeat, saved for one tap'),
                 icon: Icons.bolt_outlined,
                 onTap: () => push(context, TemplatesScreen(deps: deps)),
               ),
               ItemRow(
                 title: tr('Categories'),
+                subtitle: tr('Food, travel and so on'),
                 icon: Icons.category_outlined,
                 onTap: () => push(context, CategoriesScreen(deps: deps)),
               ),

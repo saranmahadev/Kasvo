@@ -18,6 +18,7 @@ void main() {
     await t.enterText(find.byKey(const Key('balance-Bank')), '1000');
     await tapAndSettle(t, find.text('Continue'));
     await t.enterText(find.byKey(const Key('bill-Rent')), '300');
+    await t.enterText(find.byKey(const Key('day-Rent')), '5');
     await tapAndSettle(t, find.text('Continue'));
     await t.enterText(find.byKey(const Key('set-aside')), '100');
     await tapAndSettle(t, find.text('Continue'));

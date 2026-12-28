@@ -45,7 +45,7 @@ class TxnDetailScreen extends StatelessWidget {
         tr('Added again for today'),
         undo: () => deps.ledger.deleteTxn(copy),
       );
-    });
+    }, settle: const Duration(milliseconds: 600));
   }
 
   Future<void> _split(BuildContext context, TxnView t) async {

@@ -85,7 +85,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           ],
         ),
         Field(
-          label: tr('Search title, note, tag, place or amount'),
+          label: tr('Search this month'),
           controller: _query,
           onChanged: (_) => setState(() {}),
         ),

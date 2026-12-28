@@ -30,7 +30,7 @@ Future<void> _pay(BuildContext context, Deps deps, LoanView loan) {
       '${loan.name} · ${tr('Paid')}',
       undo: () => deps.ledger.undoLoanPayment(done),
     );
-  });
+  }, settle: const Duration(milliseconds: 600));
 }
 
 /// An instalment due soon, with its Paid button.

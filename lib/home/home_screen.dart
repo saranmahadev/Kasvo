@@ -15,6 +15,8 @@ import '../data/milestones.dart';
 import '../data/plan.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
+import '../money/account_form.dart';
+import '../entry/txn_form.dart';
 import '../settings/settings_screen.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
@@ -34,6 +36,7 @@ class HomeData {
     required this.due,
     required this.recent,
     required this.sample,
+    required this.noMoney,
     required this.pending,
     required this.near,
     required this.loansDue,
@@ -51,6 +54,8 @@ class HomeData {
   final int pending;
 
   final bool sample;
+
+  final bool noMoney;
 
   final Plan plan;
   final Money today, month, owed;
@@ -87,6 +92,11 @@ class HomeData {
       ],
       recent: await ledger.txns(limit: 5),
       sample: await ledger.setting('sample') == 'yes',
+      // Balances left blank and no income: there is nothing to divide yet.
+      noMoney:
+          (await ledger.accounts(loans: true))
+              .every((a) => a.opening.minor == 0) &&
+          (await ledger.txns(kind: TxnKind.income, limit: 1)).isEmpty,
       milestone: await _milestone(ledger),
       greeting: await deps.main.setting('seasonal') == 'off'
           ? null
@@ -214,24 +224,52 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
           ],
-          Figure(
-            caption: over ? tr('Over today by') : tr('Left to spend today'),
-            value: deps.money(over ? -r.leftToday : r.leftToday),
-            note: r.free.isNegative
-                ? trf('Short by {money} before payday', {
-                    'money': deps.money(-r.free),
-                  })
-                : over
-                ? trf(
-                    '{money} a day for the next {rest} days keeps you on track',
-                    {'money': deps.money(later), 'rest': rest},
-                  )
-                : trf('{money} a day until {dayOf}', {
-                    'money': deps.money(r.daily),
-                    'dayOf': shortDay(dayOf(data.plan.payday)),
-                  }),
-            hero: true,
-          ),
+          if (data.noMoney)
+            Panel(
+              key: const Key('add-money'),
+              color: context.tokens.tint,
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  tr('Add your money to see what you can spend today'),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(tr('Enter your salary, or what your account holds now.')),
+                const SizedBox(height: 12),
+                BigButton(
+                  tr('Add income'),
+                  onPressed: () =>
+                      push(context, TxnForm(deps: deps, kind: TxnKind.income)),
+                ),
+                TextButton(
+                  onPressed: () => push(context, AccountForm(deps: deps)),
+                  child: Text(tr('Add account')),
+                ),
+              ],
+            )
+          else
+            Figure(
+              caption: over ? tr('Over today by') : tr('Left to spend today'),
+              value: deps.money(over ? -r.leftToday : r.leftToday),
+              note: r.free.isNegative
+                  ? trf('Short by {money} before payday', {
+                      'money': deps.money(-r.free),
+                    })
+                  : over
+                  ? trf(
+                      '{money} a day for the next {rest} days keeps you on track',
+                      {'money': deps.money(later), 'rest': rest},
+                    )
+                  : trf('{money} a day until {dayOf}', {
+                      'money': deps.money(r.daily),
+                      'dayOf': shortDay(dayOf(data.plan.payday)),
+                    }),
+              hero: true,
+            ),
           if (over && data.plan.setAside.minor > 0)
             Align(
               alignment: Alignment.centerRight,
@@ -240,13 +278,14 @@ class HomeScreen extends StatelessWidget {
                 child: Text(tr('Use a set-aside')),
               ),
             ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => push(context, SafeToSpendScreen(deps: deps)),
-              child: Text(tr('See how')),
+          if (!data.noMoney)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => push(context, SafeToSpendScreen(deps: deps)),
+                child: Text(tr('See how')),
+              ),
             ),
-          ),
           Panel(
             children: [
               ItemRow(title: tr('Spent today'), value: deps.money(data.today)),

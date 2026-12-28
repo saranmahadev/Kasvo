@@ -129,7 +129,7 @@ class SetupStart extends StatelessWidget {
               children: [
                 ItemRow(
                   title: tr('Set up my money'),
-                  subtitle: tr('Five short steps'),
+                  subtitle: tr('Seven short steps'),
                   icon: Icons.tune,
                   onTap: onSetUp,
                 ),
@@ -158,6 +158,19 @@ class SetupStart extends StatelessWidget {
   );
 }
 
+/// How a step goes back to the one before it.
+class SetupBack extends InheritedWidget {
+  const SetupBack({super.key, required this.onBack, required super.child});
+
+  final VoidCallback? onBack;
+
+  static VoidCallback? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SetupBack>()?.onBack;
+
+  @override
+  bool updateShouldNotify(SetupBack old) => true;
+}
+
 /// The shape of every setup step.
 class SetupStep extends StatelessWidget {
   const SetupStep({
@@ -182,6 +195,16 @@ class SetupStep extends StatelessWidget {
         child: Column(
           children: [
             LinearProgressIndicator(value: number / 7),
+            if (SetupBack.of(context) case final back?)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  key: const Key('setup-back'),
+                  tooltip: tr('Back'),
+                  onPressed: back,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+              ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(24),
@@ -232,6 +255,22 @@ class _CurrencyStepState extends State<CurrencyStep> {
     final now = widget.deps.ledger.clock();
     return DateTime(now.year, now.month + 1);
   }();
+
+  @override
+  void initState() {
+    super.initState();
+    _restore();
+  }
+
+  Future<void> _restore() async {
+    if (await widget.deps.ledger.setting('payday.anchor') == null) return;
+    final (cycle, anchor) = await widget.deps.ledger.payday();
+    if (!mounted) return;
+    setState(() {
+      _cycle = cycle;
+      _payday = anchor;
+    });
+  }
 
   Future<void> _pick() async {
     final now = widget.deps.ledger.clock();
@@ -329,28 +368,54 @@ class _AccountsStepState extends State<AccountsStep> with _Inputs {
     (tr('Credit card'), AccountType.card),
   ];
 
-  Future<void> _continue() async {
-    final filled = [
-      for (final (name, type) in _kinds)
-        if (Money.tryParse(input(name).text) != null)
-          (name, type, Money.tryParse(input(name).text)!),
-    ];
-    if (filled.isEmpty) {
-      return refuse(
-        ScaffoldMessenger.of(context),
-        tr('Fill at least one balance. Zero is fine.'),
-      );
+  @override
+  void initState() {
+    super.initState();
+    widget.deps.ledger.accounts().then((accounts) {
+      if (!mounted) return;
+      for (final (name, type) in _kinds) {
+        final a = accounts.where((a) => a.type == type && a.name == name);
+        if (a.isNotEmpty) {
+          input(name).text = Money(a.first.opening.minor.abs()).plain;
+        }
+      }
+    });
+  }
+
+  Future<void> _continue() => once('setup.accounts', () async {
+    final messenger = ScaffoldMessenger.of(context);
+    final filled = <(String, AccountType, Money)>[];
+    for (final (name, type) in _kinds) {
+      final text = input(name).text.trim();
+      if (text.isEmpty) continue;
+      final value = Money.tryParse(text);
+      if (value == null) {
+        return refuse(
+          messenger,
+          trf('Check the amount for {name}', {'name': name}),
+        );
+      }
+      filled.add((name, type, value));
     }
+    if (filled.isEmpty) {
+      return refuse(messenger, tr('Fill at least one balance. Zero is fine.'));
+    }
+    final had = await widget.deps.ledger.accounts();
     for (final (name, type, opening) in filled) {
-      await widget.deps.ledger.addAccount(
-        name: name,
-        type: type,
-        opening: opening,
-      );
+      final old = had.where((a) => a.type == type && a.name == name);
+      if (old.isEmpty) {
+        await widget.deps.ledger.addAccount(
+          name: name,
+          type: type,
+          opening: opening,
+        );
+      } else {
+        await widget.deps.ledger.updateAccount(old.first.id, opening: opening);
+      }
     }
     cues.play(Cue.saved);
     widget.onNext();
-  }
+  });
 
   @override
   Widget build(BuildContext context) => SetupStep(
@@ -407,29 +472,64 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
         : here;
   }
 
-  Future<void> _continue() async {
+  @override
+  void initState() {
+    super.initState();
+    widget.deps.ledger.bills().then((bills) {
+      if (!mounted) return;
+      for (final b in bills.where((b) => _names.contains(b.name))) {
+        input(b.name).text = b.amount.plain;
+        input('day ${b.name}').text = '${b.dayOfMonth}';
+      }
+    });
+  }
+
+  Future<void> _continue() => once('setup.bills', () async {
+    final messenger = ScaffoldMessenger.of(context);
+    final filled = <(String, Money, int)>[];
+    for (final name in _names) {
+      final text = input(name).text.trim();
+      if (text.isEmpty) continue;
+      final value = Money.tryParse(text);
+      if (value == null) {
+        return refuse(
+          messenger,
+          trf('Check the amount for {name}', {'name': name}),
+        );
+      }
+      if (value.minor == 0) continue;
+      final day = int.tryParse(input('day $name').text.trim());
+      if (day == null || day < 1 || day > 31) {
+        return refuse(
+          messenger,
+          trf('Which day of the month is {name} due?', {'name': name}),
+        );
+      }
+      filled.add((name, value, day));
+    }
     final ledger = widget.deps.ledger;
     final account = (await ledger.accounts()).firstOrNull?.id;
     final category = (await ledger.categories())
         .where((c) => c.icon == 'bills')
         .firstOrNull
         ?.id;
-    for (final name in _names) {
-      final value = amount(name);
-      if (value == null) continue;
-      final day = int.tryParse(input('day $name').text) ?? 1;
+    final had = await ledger.bills();
+    for (final (name, value, day) in filled) {
+      for (final old in had.where((b) => b.name == name)) {
+        await ledger.removeBill(old.id);
+      }
       await ledger.addBill(
         name: name,
         amount: value,
         frequency: Frequency.monthly,
-        due: _next(day.clamp(1, 31)),
+        due: _next(day),
         accountId: account,
         categoryId: category,
       );
     }
     cues.play(Cue.saved);
     widget.onNext();
-  }
+  });
 
   @override
   Widget build(BuildContext context) => SetupStep(
@@ -454,6 +554,7 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
             const SizedBox(width: 8),
             Expanded(
               child: Field(
+                key: Key('day-$name'),
                 label: tr('Day'),
                 controller: input('day $name'),
                 number: true,
@@ -484,6 +585,12 @@ class _AsideStepState extends State<AsideStep> with _Inputs {
     widget.deps.ledger.plan().then((p) {
       if (mounted) setState(() => _plan = p);
     });
+    widget.deps.ledger.setAsides().then((asides) {
+      final mine = asides.where((a) => a.name == tr('Kept aside'));
+      if (mounted && mine.isNotEmpty) {
+        setState(() => input('aside').text = Money(mine.first.amount).plain);
+      }
+    });
   }
 
   Money _daily(Plan p, Money aside) {
@@ -499,14 +606,24 @@ class _AsideStepState extends State<AsideStep> with _Inputs {
       number: 4,
       title: tr('Put something aside?'),
       why: tr('Kasvo keeps this out of your daily number.'),
-      onContinue: () async {
-        final typed = amount('aside');
-        if (typed != null) {
-          await widget.deps.ledger.addSetAside(tr('Savings goal'), typed);
+      onContinue: () => once('setup.aside', () async {
+        final text = input('aside').text.trim();
+        final typed = Money.tryParse(text);
+        if (text.isNotEmpty && typed == null) {
+          return refuse(ScaffoldMessenger.of(context), tr('Check the amount'));
+        }
+        final ledger = widget.deps.ledger;
+        for (final old in await ledger.setAsides()) {
+          if (old.name == tr('Kept aside')) {
+            await ledger.removeSetAside(old.id);
+          }
+        }
+        if (typed != null && typed.minor > 0) {
+          await ledger.addSetAside(tr('Kept aside'), typed);
         }
         cues.play(Cue.saved);
         widget.onNext();
-      },
+      }),
       onSkip: widget.onNext,
       children: [
         Field(

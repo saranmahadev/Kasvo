@@ -39,7 +39,7 @@ Future<void> quickPay(BuildContext context, Deps deps, BillView bill) {
       '${bill.name} · ${doneWord(bill.kind)}',
       undo: () => deps.ledger.undoPayment(payment),
     );
-  });
+  }, settle: const Duration(milliseconds: 600));
 }
 
 class BillsScreen extends StatelessWidget {

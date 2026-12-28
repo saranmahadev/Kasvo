@@ -5,8 +5,7 @@ const tamil = <String, String>{
   'Reports': 'அறிக்கைகள்',
   'Previous month': 'முந்தைய மாதம்',
   'Next month': 'அடுத்த மாதம்',
-  'Search title, note, tag, place or amount':
-      'தலைப்பு, குறிப்பு, குறிச்சொல், இடம், தொகை தேடு',
+  'Search this month': 'இந்த மாதத்தில் தேடு',
   'All': 'அனைத்தும்',
   'Expenses': 'செலவுகள்',
   'Income': 'வருமானம்',
@@ -160,6 +159,11 @@ const tamil = <String, String>{
   'Nice': 'அருமை',
   'You are looking at sample data.': 'நீங்கள் மாதிரித் தரவைப் பார்க்கிறீர்கள்.',
   'Erase and set up': 'அழித்து அமை',
+  'Add your money to see what you can spend today':
+      'இன்று எவ்வளவு செலவிடலாம் எனப் பார்க்க உங்கள் பணத்தைச் சேருங்கள்',
+  'Enter your salary, or what your account holds now.':
+      'உங்கள் சம்பளத்தை அல்லது கணக்கில் இப்போது உள்ளதை உள்ளிடுங்கள்.',
+  'Add account': 'கணக்கு சேர்',
   'Over today by': 'இன்று அதிகமாகச் செலவானது',
   'Left to spend today': 'இன்று செலவிட மீதம்',
   'Short by {money} before payday': 'சம்பள நாளுக்குள் {money} பற்றாக்குறை',
@@ -197,6 +201,10 @@ const tamil = <String, String>{
   'How often are you paid?': 'எவ்வளவு இடைவெளியில் சம்பளம் வருகிறது?',
   'A payday': 'ஒரு சம்பள நாள்',
   'Set aside (tap to release)': 'ஒதுக்கியவை (விடுவிக்கத் தட்டவும்)',
+  'Release {name}?': '{name} தொகையை விடுவிக்கவா?',
+  'This money goes back into your daily number.':
+      'இந்தப் பணம் உங்கள் தினசரித் தொகையில் மீண்டும் சேரும்.',
+  'Release': 'விடுவி',
   'Set money aside': 'பணம் ஒதுக்கு',
   'For': 'எதற்காக',
   'Cancel': 'ரத்துசெய்',
@@ -319,6 +327,7 @@ const tamil = <String, String>{
   'New goal': 'புதிய இலக்கு',
   'A goal keeps money aside for something you want.':
       'நீங்கள் விரும்பும் ஒன்றுக்காக இலக்கு பணத்தை ஒதுக்கி வைக்கும்.',
+  'Kept out of your daily number': 'தினசரித் தொகையில் சேராமல் ஒதுக்கியது',
   '{saved} of {target}': '{target} இல் {saved}',
   'Check the amount': 'தொகையைச் சரிபார்க்கவும்',
   'Saved': 'சேமித்தது',
@@ -376,11 +385,23 @@ const tamil = <String, String>{
   'Bank and cash counted in the daily number':
       'தினசரித் தொகையில் சேரும் வங்கியும் ரொக்கமும்',
   'Net worth': 'நிகர மதிப்பு',
+  'What you have, less what you owe': 'உள்ளது, கடனைக் கழித்து',
+  'A limit for what you spend': 'செலவுக்கு ஒரு வரம்பு',
+  'Rent, salary and subscriptions': 'வாடகை, சம்பளம், சந்தாக்கள்',
+  'What you borrowed and repay': 'வாங்கிய கடனும் திருப்பிச் செலுத்துவதும்',
+  'Save for something you want': 'விரும்பும் ஒன்றுக்காகச் சேமியுங்கள்',
   'Deposits and assets': 'வைப்புகளும் சொத்துகளும்',
-  'Add account': 'கணக்கு சேர்',
+  'Fixed deposits, gold and more': 'வைப்புத்தொகை, தங்கம் மற்றும் பிற',
+  'Transfer moves money between your own accounts.':
+      'பரிமாற்றம் உங்கள் சொந்தக் கணக்குகளுக்கு இடையே பணத்தை நகர்த்தும்.',
   'Hidden accounts': 'மறைத்த கணக்குகள்',
   'Restore': 'மீட்டெடு',
   'Organise': 'ஒழுங்குபடுத்து',
+  'Money kept out of your daily number':
+      'தினசரித் தொகையில் சேராமல் ஒதுக்கிய பணம்',
+  'Expenses you repeat, saved for one tap':
+      'மீண்டும் வரும் செலவுகள், ஒரே தட்டலில்',
+  'Food, travel and so on': 'உணவு, பயணம் போன்றவை',
   'Bank and cash': 'வங்கியும் ரொக்கமும்',
   'Deposits': 'வைப்புகள்',
   'Other assets': 'பிற சொத்துகள்',
@@ -583,7 +604,9 @@ const tamil = <String, String>{
   'You’re ready': 'நீங்கள் தயார்',
   'Safe to spend each day': 'ஒவ்வொரு நாளும் செலவிடலாம்',
   '{days} days until payday': 'சம்பள நாளுக்கு {days} நாட்கள்',
+  '1 account added': '1 கணக்கு சேர்க்கப்பட்டது',
   '{length} accounts added': '{length} கணக்குகள் சேர்க்கப்பட்டன',
+  '1 bill scheduled': '1 பில் திட்டமிடப்பட்டது',
   '{length} bills scheduled': '{length} கட்டணங்கள் திட்டமிடப்பட்டன',
   'Go to Home': 'முகப்புக்குச் செல்',
   'Sample bank': 'மாதிரி வங்கி',
@@ -613,7 +636,7 @@ const tamil = <String, String>{
   'Setup takes about two minutes. Every step can be changed later.':
       'அமைக்க ஏறக்குறைய இரண்டு நிமிடங்கள் ஆகும். எதையும் பின்னர் மாற்றலாம்.',
   'Set up my money': 'என் பணத்தை அமை',
-  'Five short steps': 'ஐந்து சிறு படிகள்',
+  'Seven short steps': 'ஏழு சிறிய படிகள்',
   'I have used Kasvo before': 'முன்பு Kasvo பயன்படுத்தியுள்ளேன்',
   'Explore with sample data': 'மாதிரித் தரவுடன் பார்',
   'Look around first, erase any time':
@@ -631,6 +654,7 @@ const tamil = <String, String>{
   'Bank': 'வங்கி',
   'Savings': 'சேமிப்பு',
   'Credit card': 'கடன் அட்டை',
+  'Check the amount for {name}': '{name} தொகையைச் சரிபாருங்கள்',
   'Fill at least one balance. Zero is fine.':
       'குறைந்தது ஓர் இருப்பை நிரப்பவும். பூஜ்ஜியமும் சரி.',
   'Where is your money now?': 'உங்கள் பணம் இப்போது எங்கே உள்ளது?',
@@ -642,6 +666,8 @@ const tamil = <String, String>{
   'Internet': 'இணையம்',
   'Phone': 'தொலைபேசி',
   'Music': 'இசை',
+  'Which day of the month is {name} due?':
+      '{name} மாதத்தின் எந்தத் தேதியில் செலுத்த வேண்டும்?',
   'Which bills repeat?': 'எந்தக் கட்டணங்கள் திரும்பத் திரும்ப வரும்?',
   'They are held back so you never spend rent by accident.':
       'வாடகைப் பணத்தைத் தவறுதலாகச் செலவிடாதபடி இவை ஒதுக்கி வைக்கப்படும்.',
@@ -650,7 +676,6 @@ const tamil = <String, String>{
   'Put something aside?': 'ஏதாவது ஒதுக்கி வைக்கலாமா?',
   'Kasvo keeps this out of your daily number.':
       'Kasvo இதை உங்கள் தினசரித் தொகையில் சேர்க்காது.',
-  'Savings goal': 'சேமிப்பு இலக்கு',
   'Daily number without this: {daily}': 'இது இல்லாமல் தினசரித் தொகை: {daily}',
   'With it set aside: {daily}': 'இதை ஒதுக்கினால்: {daily}',
   'Add person': 'நபரைச் சேர்',

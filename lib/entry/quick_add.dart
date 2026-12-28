@@ -250,9 +250,12 @@ class _QuickAddState extends State<QuickAdd> {
     final t = context.tokens;
     final total = evaluate(_keys);
     final sum = _keys.contains(RegExp(r'[+\-]'));
+    // The keypad steps aside for the keyboard, and shrinks on short phones.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final short = MediaQuery.sizeOf(context).height < 720;
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('New expense')),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('New expense'))),
         backgroundColor: t.ground,
         actions: [
           // Capped like the bar's own title, so large text cannot overflow it.
@@ -367,6 +370,25 @@ class _QuickAddState extends State<QuickAdd> {
                               ],
                             ),
                           ],
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: _pickDate,
+                              icon: const Icon(Icons.event, size: 18),
+                              label: Text(
+                                dayLabel(dayOf(_at), _ledger.clock()),
+                              ),
+                            ),
+                          ),
+                          SectionLabel(tr('Paid from')),
+                          if (_split?.paidBy == null)
+                            Choices<String>(
+                              options: [
+                                for (final a in _accounts) (a.id, a.name),
+                              ],
+                              value: _account,
+                              onChanged: (a) => setState(() => _account = a),
+                            ),
                           SectionLabel(tr('Category')),
                           Wrap(
                             spacing: 8,
@@ -382,15 +404,6 @@ class _QuickAddState extends State<QuickAdd> {
                                 for (final c in _categories)
                                   if (c.parentId == _group) _categoryChip(c),
                               ],
-                            ),
-                          SectionLabel(tr('Paid from')),
-                          if (_split?.paidBy == null)
-                            Choices<String>(
-                              options: [
-                                for (final a in _accounts) (a.id, a.name),
-                              ],
-                              value: _account,
-                              onChanged: (a) => setState(() => _account = a),
                             ),
                           Align(
                             alignment: Alignment.centerLeft,
@@ -428,22 +441,18 @@ class _QuickAddState extends State<QuickAdd> {
                             label: tr('Note (optional)'),
                             controller: _note,
                           ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton.icon(
-                              onPressed: _pickDate,
-                              icon: const Icon(Icons.event, size: 18),
-                              label: Text(
-                                dayLabel(dayOf(_at), _ledger.clock()),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
-                    Keypad(
-                      onKey: (k) => setState(() => _keys = pressKey(_keys, k)),
-                    ),
+                    if (!typing)
+                      Keypad(
+                        height: short ? 40 : 48,
+                        onKey: (k) {
+                          // A message must not sit over Save.
+                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          setState(() => _keys = pressKey(_keys, k));
+                        },
+                      ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                       child: BigButton(
@@ -461,7 +470,14 @@ class _QuickAddState extends State<QuickAdd> {
 }
 
 class Keypad extends StatelessWidget {
-  const Keypad({super.key, required this.onKey, this.sums = true});
+  const Keypad({
+    super.key,
+    required this.onKey,
+    this.sums = true,
+    this.height = 48,
+  });
+
+  final double height;
 
   final ValueChanged<String> onKey;
 
@@ -505,7 +521,7 @@ class Keypad extends StatelessWidget {
                         },
                         borderRadius: BorderRadius.circular(12),
                         child: SizedBox(
-                          height: 48,
+                          height: height,
                           child: Center(
                             child: k == '<'
                                 ? const Icon(Icons.backspace_outlined)

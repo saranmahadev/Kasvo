@@ -21,16 +21,16 @@ Money and data
 - [x] STAB-13 A person can be renamed, and removed when settled
 
 First run and daily use
-- [ ] STAB-14 Setup steps can be gone back to without creating things twice
-- [ ] STAB-15 Setup never drops what was typed: it reads ₹, Rs and /-, or says which box it cannot read
-- [ ] STAB-16 Money kept aside is named where it shows, and releasing it asks first
-- [ ] STAB-17 With nothing to spend yet, Home asks for money or salary and does not call it overspending
-- [ ] STAB-18 On a small phone the amount, account and Save are usable, also with the keyboard up
-- [ ] STAB-19 Labels are not cut off on small phones, with large text or in Tamil
-- [ ] STAB-20 Counts read correctly for one, and a bill without a day asks for it
-- [ ] STAB-21 The month review starts on the last month in its first days and compares only with a month that has data
+- [x] STAB-14 Setup steps can be gone back to without creating things twice
+- [x] STAB-15 Setup never drops what was typed: it reads ₹, Rs and /-, or says which box it cannot read
+- [x] STAB-16 Money kept aside is named where it shows, and releasing it asks first
+- [x] STAB-17 With nothing to spend yet, Home asks for money or salary and does not call it overspending
+- [x] STAB-18 On a small phone the amount, account and Save are usable, also with the keyboard up
+- [x] STAB-19 Labels are not cut off on small phones, with large text or in Tamil
+- [x] STAB-20 Counts read correctly for one, and a bill without a day asks for it
+- [x] STAB-21 The month review starts on the last month in its first days and compares only with a month that has data
 
 Bringing data in, and coming back
 - [ ] STAB-22 A bank CSV with lines above the header, a Dr/Cr column or Rs. amounts is read correctly
 - [ ] STAB-23 Importing rows from before the account was added leaves its balance as entered, and can be undone
-- [ ] STAB-24 Check-in reminders continue for two months without opening the app
+- [x] STAB-24 Check-in reminders continue for two months without opening the app

@@ -132,13 +132,20 @@ class _AppShellState extends State<AppShell> {
                 ),
                 child: Icon(icon, size: 22, color: t.ink),
               ),
-              Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: _tab == i ? t.ink : t.inkMuted,
-                  fontWeight: _tab == i ? FontWeight.w700 : FontWeight.w500,
+              // Shrinks rather than losing letters.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: _tab == i ? t.ink : t.inkMuted,
+                      fontWeight: _tab == i ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ],

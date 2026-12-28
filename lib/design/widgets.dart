@@ -415,13 +415,15 @@ final _running = <String>{};
 final _ran = <String, DateTime>{};
 
 /// Runs [action] once for a double tap: a second call for [key] while it runs,
-/// or just after, does nothing.
-Future<void> once(String key, Future<void> Function() action) async {
+/// or within [settle] after, does nothing.
+Future<void> once(
+  String key,
+  Future<void> Function() action, {
+  Duration settle = Duration.zero,
+}) async {
   final last = _ran[key];
   if (_running.contains(key) ||
-      (last != null &&
-          DateTime.now().difference(last) <
-              const Duration(milliseconds: 600))) {
+      (last != null && DateTime.now().difference(last) < settle)) {
     return;
   }
   _running.add(key);
