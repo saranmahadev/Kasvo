@@ -17,11 +17,11 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 ## Phase 1: Accounts and transactions
 **Release 0.2.0. Exit gate:** add an expense, income and transfer and see every balance stay correct.
 
-- [ ] Accounts (bank, cash, card, wallet, savings) with opening balance
-- [ ] Categories with defaults
-- [ ] Expense, income, transfer (with fee); card bill payment
-- [ ] Activity by month with search and filters
-- [ ] Expense detail, edit, repeat, delete with undo
+- [x] Accounts (bank, cash, card, wallet, savings) with opening balance
+- [x] Categories with defaults
+- [x] Expense, income, transfer (with fee); card bill payment
+- [x] Activity by month with search and filters
+- [x] Expense detail, edit, repeat, delete with undo
 
 ## Phase 2: Quick entry and Home
 **Release 0.3.0. Exit gate:** a usual purchase is logged in three taps or fewer.

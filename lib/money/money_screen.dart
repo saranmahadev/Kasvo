@@ -1,14 +1,89 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../design/empty_screen.dart';
+import '../app/deps.dart';
+import '../data/ledger.dart';
+import '../design/icons.dart';
+import '../design/widgets.dart';
+import '../domain/money.dart';
+import '../entry/txn_form.dart';
+import 'account_detail.dart';
+import 'account_form.dart';
+import 'categories_screen.dart';
 
 class MoneyScreen extends StatelessWidget {
-  const MoneyScreen({super.key});
+  const MoneyScreen({super.key, required this.deps});
+
+  final Deps deps;
 
   @override
-  Widget build(BuildContext context) => const EmptyScreen(
-    key: Key('screen-money'),
-    title: 'Money',
-    message: 'No accounts yet',
+  Widget build(BuildContext context) => Watch<List<AccountView>>(
+    key: const Key('screen-money'),
+    on: deps.ledger,
+    load: deps.ledger.accounts,
+    builder: (context, accounts) {
+      final net = accounts.fold<Money>(Money.zero, (s, a) => s + a.balance);
+      final groups = {
+        'Spendable': accounts.where(
+          (a) => a.spendable && a.type != AccountType.card,
+        ),
+        'Kept aside': accounts.where(
+          (a) => !a.spendable && a.type != AccountType.card,
+        ),
+        'To pay': accounts.where((a) => a.type == AccountType.card),
+      };
+      return ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const TabTitle('Money'),
+          Figure(
+            caption: 'Net balance',
+            value: deps.money(net),
+            note: 'All accounts, minus card dues',
+          ),
+          const SizedBox(height: 12),
+          BigButton(
+            'Transfer',
+            quiet: true,
+            onPressed: () =>
+                push(context, TxnForm(deps: deps, kind: TxnKind.transfer)),
+          ),
+          for (final MapEntry(key: name, value: list) in groups.entries)
+            if (list.isNotEmpty) ...[
+              SectionLabel(name),
+              Panel(
+                children: [
+                  for (final a in list)
+                    ItemRow(
+                      title: a.name,
+                      subtitle: a.type.label,
+                      icon: accountIcon(a.type),
+                      value: deps.money(a.balance),
+                      onTap: () => push(
+                        context,
+                        AccountDetailScreen(deps: deps, id: a.id),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          const SizedBox(height: 16),
+          BigButton(
+            'Add account',
+            key: const Key('add-account'),
+            onPressed: () => push(context, AccountForm(deps: deps)),
+          ),
+          const SectionLabel('Organise'),
+          Panel(
+            children: [
+              ItemRow(
+                title: 'Categories',
+                icon: Icons.category_outlined,
+                onTap: () => push(context, CategoriesScreen(deps: deps)),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
   );
 }

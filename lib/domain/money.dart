@@ -7,6 +7,25 @@ class Money implements Comparable<Money> {
   static const zero = Money(0);
   static const _symbols = {'INR': '₹', 'USD': r'$', 'EUR': '€', 'GBP': '£'};
 
+  /// Reads `1,234.5`; null if it is not an amount with at most two decimals.
+  static Money? tryParse(String text) {
+    final m = RegExp(r'^(\d{1,12})(?:\.(\d{0,2}))?$')
+        .firstMatch(text.replaceAll(RegExp(r'[,\s]'), ''));
+    if (m == null) return null;
+    return Money(
+      int.parse(m[1]!) * 100 + int.parse((m[2] ?? '').padRight(2, '0')),
+    );
+  }
+
+  /// `1234.50`, for text fields and files: no symbol, no grouping.
+  String get plain {
+    final abs = minor.abs();
+    final cents = abs % 100;
+    return '${isNegative ? '-' : ''}${abs ~/ 100}'
+        '${cents == 0 ? '' : '.${'$cents'.padLeft(2, '0')}'}';
+  }
+
+  Money operator -() => Money(-minor);
   Money operator +(Money other) => Money(minor + other.minor);
   Money operator -(Money other) => Money(minor - other.minor);
   bool get isNegative => minor < 0;

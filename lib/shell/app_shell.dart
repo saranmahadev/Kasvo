@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../activity/activity_screen.dart';
+import '../app/deps.dart';
 import '../design/tokens.dart';
+import '../design/widgets.dart';
+import '../entry/txn_form.dart';
 import '../home/home_screen.dart';
 import '../money/money_screen.dart';
 import '../shared/shared_screen.dart';
 
 /// Home, Activity, add, Shared, Money, as in the design boards.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, required this.deps});
+
+  final Deps deps;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -17,22 +22,14 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
 
-  static const _screens = [
-    HomeScreen(),
-    ActivityScreen(),
-    SharedScreen(),
-    MoneyScreen(),
+  late final _screens = [
+    HomeScreen(deps: widget.deps),
+    ActivityScreen(deps: widget.deps),
+    const SharedScreen(),
+    MoneyScreen(deps: widget.deps),
   ];
 
-  void _add() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Adding expenses comes in the next phase'),
-        ),
-      );
-  }
+  void _add() => push(context, TxnForm(deps: widget.deps));
 
   @override
   Widget build(BuildContext context) {

@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'app/deps.dart';
 import 'app/kasvo_app.dart';
 import 'data/database.dart';
 import 'data/key_store.dart';
+import 'data/ledger.dart';
 import 'data/secure_database.dart';
 
 Future<void> main() async {
@@ -16,7 +18,10 @@ Future<void> main() async {
       await SecureKeyStore().getOrCreateKey(),
     ),
   );
+  final ledger = Ledger(db);
   // Opens the file now, so a key or cipher problem stops start-up.
-  await db.getSetting('currency');
-  runApp(const KasvoApp());
+  await ledger.seedDefaults();
+  final deps = Deps(ledger: ledger);
+  await deps.load();
+  runApp(KasvoApp(deps: deps));
 }

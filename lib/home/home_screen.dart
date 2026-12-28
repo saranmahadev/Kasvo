@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../design/empty_screen.dart';
+import '../app/deps.dart';
+import '../design/widgets.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.deps});
+
+  final Deps deps;
 
   @override
-  Widget build(BuildContext context) => const EmptyScreen(
-    key: Key('screen-home'),
-    title: 'Today',
-    message: 'No expenses yet',
+  Widget build(BuildContext context) => ListView(
+    key: const Key('screen-home'),
+    padding: const EdgeInsets.all(20),
+    children: const [TabTitle('Today'), Text('No expenses yet')],
   );
 }

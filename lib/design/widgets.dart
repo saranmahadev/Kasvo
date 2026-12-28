@@ -1,0 +1,382 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'tokens.dart';
+
+/// Loads with [load] and loads again whenever [on] changes.
+class Watch<T> extends StatefulWidget {
+  const Watch({
+    super.key,
+    required this.on,
+    required this.load,
+    required this.builder,
+  });
+
+  final Listenable on;
+  final Future<T> Function() load;
+  final Widget Function(BuildContext context, T value) builder;
+
+  @override
+  State<Watch<T>> createState() => _WatchState<T>();
+}
+
+class _WatchState<T> extends State<Watch<T>> {
+  T? _value;
+  bool _loaded = false;
+  int _run = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.on.addListener(_reload);
+    _reload();
+  }
+
+  @override
+  void didUpdateWidget(Watch<T> old) {
+    super.didUpdateWidget(old);
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    widget.on.removeListener(_reload);
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    final run = ++_run;
+    final value = await widget.load();
+    // A slower, older load never overwrites a newer one.
+    if (!mounted || run != _run) return;
+    setState(() {
+      _value = value;
+      _loaded = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _loaded ? widget.builder(context, _value as T) : const SizedBox.shrink();
+}
+
+/// A pushed screen: back button, title, scrolling body and pinned footer.
+class SubPage extends StatelessWidget {
+  const SubPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.actions,
+    this.footer,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final List<Widget>? actions;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(title),
+      backgroundColor: context.tokens.ground,
+      actions: actions,
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              children: children,
+            ),
+          ),
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: footer,
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The heading of a tab.
+class TabTitle extends StatelessWidget {
+  const TabTitle(this.text, {super.key, this.trailing});
+
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+          ),
+        ),
+        ?trailing,
+      ],
+    ),
+  );
+}
+
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key, this.trailing});
+
+  final String text;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: context.tokens.inkMuted,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(text, style: style)),
+          if (trailing != null) Text(trailing!, style: style),
+        ],
+      ),
+    );
+  }
+}
+
+/// A rounded surface holding rows or content.
+class Panel extends StatelessWidget {
+  const Panel({super.key, required this.children, this.color, this.padding});
+
+  final List<Widget> children;
+  final Color? color;
+  final EdgeInsets? padding;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: color ?? context.tokens.surface,
+    borderRadius: BorderRadius.circular(18),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(
+      padding: padding ?? EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    ),
+  );
+}
+
+class ItemRow extends StatelessWidget {
+  const ItemRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.value,
+    this.valueColor,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final String? subtitle, value;
+  final IconData? icon;
+  final Color? valueColor;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return ListTile(
+      onTap: onTap,
+      minTileHeight: 56,
+      leading: icon == null
+          ? null
+          : CircleAvatar(
+              backgroundColor: t.tint,
+              child: Icon(icon, size: 20, color: t.ink),
+            ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: subtitle == null || subtitle!.isEmpty
+          ? null
+          : Text(subtitle!, style: TextStyle(color: t.inkMuted)),
+      trailing:
+          trailing ??
+          (value == null
+              ? null
+              : Text(
+                  value!,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: valueColor ?? t.ink,
+                  ),
+                )),
+    );
+  }
+}
+
+/// One choice among a few, as chips that wrap.
+class Choices<T> extends StatelessWidget {
+  const Choices({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<(T, String)> options;
+  final T? value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    children: [
+      for (final (option, label) in options)
+        ChoiceChip(
+          key: Key('choice-$label'),
+          label: Text(label),
+          selected: option == value,
+          onSelected: (_) => onChanged(option),
+        ),
+    ],
+  );
+}
+
+class Field extends StatelessWidget {
+  const Field({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.number = false,
+    this.obscure = false,
+    this.onChanged,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final bool number, obscure;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: TextField(
+      controller: controller,
+      obscureText: obscure,
+      onChanged: onChanged,
+      keyboardType: number
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.text,
+      decoration: InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: context.tokens.surface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+  );
+}
+
+class BigButton extends StatelessWidget {
+  const BigButton(
+    this.label, {
+    super.key,
+    required this.onPressed,
+    this.quiet = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) {
+    const size = Size.fromHeight(52);
+    final child = Text(label, textAlign: TextAlign.center);
+    return quiet
+        ? OutlinedButton(
+            onPressed: onPressed,
+            style: OutlinedButton.styleFrom(minimumSize: size),
+            child: child,
+          )
+        : FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(minimumSize: size),
+            child: child,
+          );
+  }
+}
+
+/// A large figure with a caption, on the hero or a plain surface.
+class Figure extends StatelessWidget {
+  const Figure({
+    super.key,
+    required this.caption,
+    required this.value,
+    this.note,
+    this.hero = false,
+  });
+
+  final String caption, value;
+  final String? note;
+  final bool hero;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final ink = hero ? t.onHero : t.ink;
+    return Panel(
+      color: hero ? t.hero : null,
+      padding: const EdgeInsets.all(20),
+      children: [
+        Text(caption, style: TextStyle(color: ink)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: 40,
+              fontWeight: FontWeight.w800,
+              color: ink,
+            ),
+          ),
+        ),
+        if (note != null) Text(note!, style: TextStyle(color: ink)),
+      ],
+    );
+  }
+}
+
+Future<T?> push<T>(BuildContext context, Widget screen) =>
+    Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => screen));
+
+/// A short message with an optional Undo.
+void say(
+  ScaffoldMessengerState messenger,
+  String message, {
+  VoidCallback? undo,
+}) {
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        persist: false,
+        duration: const Duration(seconds: 5),
+        action: undo == null
+            ? null
+            : SnackBarAction(label: 'Undo', onPressed: undo),
+      ),
+    );
+}
