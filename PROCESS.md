@@ -45,7 +45,7 @@ A phase closes only when its exit gate in `ROADMAP.md` is met and the full gate 
 - Screens never write a colour; they read `KasvoTokens`.
 - Money is stored and calculated in integer minor units.
 - Every number on screen comes from stored data; every device-facing package sits behind an interface with a fake in `test/`.
-- A new kind of record goes into backup, CSV export and delete-everything before it can be created in the UI.
+- A new kind of record goes into backup and delete-everything before it can be created in the UI; money movements also go into CSV export.
 - Migrations are additive; never drop user tables.
 - Anything not verifiable in the container (device, biometrics, Keystore) is marked `[?]`.
 
