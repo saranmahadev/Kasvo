@@ -79,9 +79,11 @@ class Ledger extends ChangeNotifier {
     return id;
   }
 
-  /// A card's opening amount is what is owed.
+  /// The opening amount of a card or loan is what is owed.
   int _signed(AccountType type, Money opening) =>
-      type == AccountType.card ? -opening.minor.abs() : opening.minor;
+      type == AccountType.card || type == AccountType.loan
+      ? -opening.minor.abs()
+      : opening.minor;
 
   Future<void> updateAccount(
     String id, {
@@ -114,36 +116,49 @@ class Ledger extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<AccountView>> accounts() async {
-    final rows = await db.customSelect('''
+  /// Loans are left out unless asked for: nothing is paid from one. [asOf]
+  /// counts only what happened up to that day.
+  Future<List<AccountView>> accounts({bool loans = false, String? asOf}) async {
+    // A day far past every record, when no day is asked for.
+    final until = asOf ?? '9999-12-31';
+    final rows = await db
+        .customSelect(
+          '''
       SELECT a.*, a.opening
         + COALESCE((SELECT SUM(CASE t.kind
               WHEN 'expense' THEN -t.amount
               WHEN 'transfer' THEN -t.amount - t.fee
               ELSE t.amount END)
-            FROM txn t WHERE t.account_id = a.id AND t.deleted_at IS NULL), 0)
+            FROM txn t WHERE t.account_id = a.id AND t.deleted_at IS NULL
+              AND t.local_day <= ?1), 0)
         + COALESCE((SELECT SUM(t.amount) FROM txn t
             WHERE t.to_account_id = a.id AND t.kind = 'transfer'
-              AND t.deleted_at IS NULL), 0)
+              AND t.deleted_at IS NULL AND t.local_day <= ?1), 0)
         + COALESCE((SELECT SUM(s.amount) FROM settlement s
-            WHERE s.account_id = a.id AND s.deleted_at IS NULL), 0) AS balance
+            WHERE s.account_id = a.id AND s.deleted_at IS NULL
+              AND s.local_day <= ?1), 0) AS balance
       FROM account a WHERE a.deleted_at IS NULL
-      ORDER BY a.created_at, a.rowid''').get();
+      ORDER BY a.created_at, a.rowid''',
+          variables: [Variable(until)],
+        )
+        .get();
     return [
       for (final r in rows)
-        AccountView(
-          id: r.read<String>('id'),
-          name: r.read<String>('name'),
-          type: AccountType.values.byName(r.read<String>('type')),
-          opening: Money(r.read<int>('opening')),
-          balance: Money(r.read<int>('balance')),
-          spendable: r.read<bool>('spendable'),
-        ),
+        if (loans || r.read<String>('type') != AccountType.loan.name)
+          AccountView(
+            id: r.read<String>('id'),
+            name: r.read<String>('name'),
+            type: AccountType.values.byName(r.read<String>('type')),
+            opening: Money(r.read<int>('opening')),
+            balance: Money(r.read<int>('balance')),
+            spendable: r.read<bool>('spendable'),
+          ),
     ];
   }
 
   Future<Money> netBalance() async =>
-      (await accounts()).fold<Money>(Money.zero, (sum, a) => sum + a.balance);
+      (await accounts(loans: true))
+          .fold<Money>(Money.zero, (sum, a) => sum + a.balance);
 
   // Categories
 
@@ -350,19 +365,20 @@ class Ledger extends ChangeNotifier {
     localDay: Value(dayOf(at)),
   );
 
-  Future<String> addTxn(TxnDraft d) async {
+  /// [id] is given only for entries that must never be made twice.
+  Future<String> addTxn(TxnDraft d, {String? id}) async {
     _check(d);
-    final id = newId();
+    final key = id ?? newId();
     final row = _values(
       d,
       d.at ?? clock(),
-    ).copyWith(id: Value(id), createdAt: Value(_nowMs));
+    ).copyWith(id: Value(key), createdAt: Value(_nowMs));
     await db.transaction(() async {
       await db.into(db.txns).insert(row);
-      await _writeShares(id, d);
+      await _writeShares(key, d);
     });
     notifyListeners();
-    return id;
+    return key;
   }
 
   Future<void> updateTxn(String id, TxnDraft d) async {

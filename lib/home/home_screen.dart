@@ -7,6 +7,7 @@ import '../daily/review_screen.dart';
 import '../data/budgets.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
+import '../data/loans.dart';
 import '../data/plan.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -16,6 +17,7 @@ import '../domain/money.dart';
 import '../l10n/tr.dart';
 import '../money/bills_screen.dart';
 import '../money/budgets_screen.dart';
+import '../money/loans_screen.dart';
 import 'safe_screen.dart';
 
 class HomeData {
@@ -29,7 +31,10 @@ class HomeData {
     required this.sample,
     required this.pending,
     required this.near,
+    required this.loansDue,
   });
+
+  final List<LoanView> loansDue;
 
   final List<BudgetView> near;
 
@@ -64,6 +69,10 @@ class HomeData {
       recent: await ledger.txns(limit: 5),
       sample: await ledger.setting('sample') == 'yes',
       pending: (await ledger.inbox()).count,
+      loansDue: [
+        for (final l in await ledger.loans())
+          if (l.left.minor > 0 && l.nextDue.compareTo(soon) <= 0) l,
+      ],
       near: [
         for (final b in await ledger.budgets())
           if (b.percent >= 80) b,
@@ -192,6 +201,12 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
+          ],
+          if (data.loansDue.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Panel(
+              children: [for (final l in data.loansDue) LoanDueRow(deps, l)],
             ),
           ],
           if (data.near.isNotEmpty) ...[

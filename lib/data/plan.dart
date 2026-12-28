@@ -4,8 +4,10 @@ import '../domain/day.dart';
 import '../domain/money.dart';
 import '../domain/safe_to_spend.dart';
 import '../domain/schedule.dart';
+import 'cards.dart';
 import 'database.dart';
 import 'ledger.dart';
+import 'loans.dart';
 
 class BillView {
   const BillView({
@@ -266,7 +268,12 @@ extension Planning on Ledger {
     final all = await accounts();
     for (final a in all) {
       if (a.type == AccountType.card) {
-        if (a.balance.isNegative) cardDue -= a.balance.minor;
+        if (a.balance.isNegative) {
+          // Instalments not yet billed are not due yet.
+          final unbilled = (await cardStatus(a.id)).unbilled.minor;
+          final owed = -a.balance.minor - unbilled;
+          if (owed > 0) cardDue += owed;
+        }
       } else if (a.spendable) {
         spendable += a.balance.minor;
       }
@@ -292,6 +299,12 @@ extension Planning on Ledger {
       for (var i = 0; i < 60 && dayOf(date).compareTo(end) < 0; i++) {
         due += b.amount.minor;
         date = nextDue(b.frequency, date, b.dayOfMonth);
+      }
+    }
+    for (final loan in await loans()) {
+      for (final i in loan.schedule) {
+        if (dayOf(i.due).compareTo(end) >= 0) break;
+        due += i.principal + i.interest;
       }
     }
     var youOwe = 0;

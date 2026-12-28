@@ -21,3 +21,8 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 ## Schema 6
 - `budget`: amount, period, category (null is everything), custom dates, carry, alerts, payday start, created day.
 - `bill` gains `kind` and `to_account_id`.
+
+## Schema 7
+- `account` gains `credit_limit`, `statement_day`, `due_day`; type `loan`.
+- `instalment`: card, purchase, name, total, months, yearly rate, first statement.
+- `loan` (shares its account id): borrowed, rate, months, instalment, next due, day of month, paid from.

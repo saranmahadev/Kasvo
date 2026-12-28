@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/budgets.dart';
+import '../data/cards.dart';
 import '../data/insights.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
@@ -41,6 +42,7 @@ class _KasvoAppState extends State<KasvoApp> {
 
   Future<void> _tell() async {
     try {
+      await deps.ledger.postInterest();
       await deps.device.scheduleReminders(await deps.ledger.reminders());
       for (final a in await deps.ledger.takeBudgetAlerts()) {
         await deps.device.notify(a.id, a.title, a.body);

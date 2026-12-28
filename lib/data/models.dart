@@ -5,7 +5,8 @@ enum AccountType {
   cash('Cash'),
   card('Card'),
   wallet('Wallet'),
-  savings('Savings');
+  savings('Savings'),
+  loan('Loan');
 
   const AccountType(this.label);
   final String label;

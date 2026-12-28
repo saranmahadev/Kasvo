@@ -4,6 +4,8 @@ import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../design/widgets.dart';
 import '../domain/money.dart';
+import '../data/cards.dart';
+import '../l10n/tr.dart';
 
 class AccountForm extends StatefulWidget {
   const AccountForm({super.key, required this.deps, this.edit});
@@ -23,11 +25,36 @@ class _AccountFormState extends State<AccountForm> {
     text: edit == null ? '' : Money(edit!.opening.minor.abs()).plain,
   );
   late bool _spendable = edit?.spendable ?? true;
+  final _limit = TextEditingController();
+  final _statement = TextEditingController();
+  final _dueDay = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (edit?.type == AccountType.card) _loadTerms();
+  }
+
+  Future<void> _loadTerms() async {
+    final c = await widget.deps.ledger.cardStatus(edit!.id);
+    if (!mounted) return;
+    _limit.text = c.limit?.plain ?? '';
+    _statement.text = c.statementDay?.day.toString() ?? '';
+    _dueDay.text = c.dueDay?.day.toString() ?? '';
+  }
+
+  static int? _day(String text) {
+    final n = int.tryParse(text.trim());
+    return n == null || n < 1 || n > 31 ? null : n;
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _opening.dispose();
+    _limit.dispose();
+    _statement.dispose();
+    _dueDay.dispose();
     super.dispose();
   }
 
@@ -39,9 +66,13 @@ class _AccountFormState extends State<AccountForm> {
     }
     final spendable = _type != AccountType.card && _spendable;
     final ledger = widget.deps.ledger;
+    final type = _type;
+    final limit = Money.tryParse(_limit.text);
+    final statement = _day(_statement.text), due = _day(_dueDay.text);
     Navigator.of(context).pop();
-    if (edit == null) {
-      await ledger.addAccount(
+    var id = edit?.id;
+    if (id == null) {
+      id = await ledger.addAccount(
         name: name,
         type: _type,
         opening: opening,
@@ -56,6 +87,14 @@ class _AccountFormState extends State<AccountForm> {
         spendable: spendable,
       );
     }
+    if (type == AccountType.card) {
+      await ledger.setCardTerms(
+        id,
+        limit: limit,
+        statementDay: statement,
+        dueDay: due,
+      );
+    }
   }
 
   @override
@@ -64,7 +103,10 @@ class _AccountFormState extends State<AccountForm> {
     footer: BigButton('Save', key: const Key('save'), onPressed: _save),
     children: [
       Choices<AccountType>(
-        options: [for (final t in AccountType.values) (t, t.label)],
+        options: [
+          for (final t in AccountType.values)
+            if (t != AccountType.loan) (t, tr(t.label)),
+        ],
         value: _type,
         onChanged: (t) => setState(() {
           _type = t;
@@ -80,6 +122,19 @@ class _AccountFormState extends State<AccountForm> {
         controller: _opening,
         number: true,
       ),
+      if (_type == AccountType.card) ...[
+        Field(
+          label: tr('Credit limit (optional)'),
+          controller: _limit,
+          number: true,
+        ),
+        Field(
+          label: tr('Statement day of month'),
+          controller: _statement,
+          number: true,
+        ),
+        Field(label: tr('Due day of month'), controller: _dueDay, number: true),
+      ],
       if (_type != AccountType.card)
         SwitchListTile(
           title: const Text('Count in safe to spend'),

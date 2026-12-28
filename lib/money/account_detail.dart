@@ -6,6 +6,7 @@ import '../data/ledger.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../entry/txn_form.dart';
+import 'card_section.dart';
 import 'account_form.dart';
 import 'fix_balance.dart';
 
@@ -49,7 +50,10 @@ class AccountDetailScreen extends StatelessWidget {
           ),
         ],
         children: [
-          Figure(caption: 'Balance', value: deps.money(a.balance)),
+          if (a.type == AccountType.card)
+            CardSection(deps: deps, account: a)
+          else
+            Figure(caption: 'Balance', value: deps.money(a.balance)),
           const SizedBox(height: 12),
           BigButton(
             'Add income',

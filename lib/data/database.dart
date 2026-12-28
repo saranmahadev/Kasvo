@@ -26,6 +26,11 @@ class Accounts extends Table {
   IntColumn get createdAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
 
+  /// Card terms.
+  IntColumn get creditLimit => integer().nullable()();
+  IntColumn get statementDay => integer().nullable()();
+  IntColumn get dueDay => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -174,6 +179,46 @@ class Budgets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('InstalmentRow')
+class Instalments extends Table {
+  @override
+  String get tableName => 'instalment';
+
+  TextColumn get id => text()();
+  TextColumn get accountId => text()();
+  TextColumn get txnId => text()();
+  TextColumn get name => text()();
+  IntColumn get total => integer()();
+  IntColumn get months => integer()();
+
+  /// Yearly, in hundredths of a percent.
+  IntColumn get rateBp => integer()();
+  TextColumn get firstDay => text()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The terms of an account of type loan, which shares its id.
+@DataClassName('LoanRow')
+class Loans extends Table {
+  @override
+  String get tableName => 'loan';
+
+  TextColumn get id => text()();
+  IntColumn get principal => integer()();
+  IntColumn get rateBp => integer()();
+  IntColumn get months => integer()();
+  IntColumn get emi => integer()();
+  TextColumn get nextDue => text()();
+  IntColumn get dayOfMonth => integer()();
+  TextColumn get payFrom => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('SetAsideRow')
 class SetAsides extends Table {
   @override
@@ -200,13 +245,15 @@ class SetAsides extends Table {
     Bills,
     SetAsides,
     Budgets,
+    Instalments,
+    Loans,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -245,6 +292,15 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(bills, bills.toAccountId);
         }
         await limitsToBudgets();
+      }
+      if (from < 7) {
+        await m.createTable(instalments);
+        await m.createTable(loans);
+        if (from >= 2) {
+          await m.addColumn(accounts, accounts.creditLimit);
+          await m.addColumn(accounts, accounts.statementDay);
+          await m.addColumn(accounts, accounts.dueDay);
+        }
       }
     },
     onCreate: (m) async {

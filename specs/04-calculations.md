@@ -19,3 +19,8 @@ The next payday is strictly after today. Monthly keeps the day of the month (the
 
 ## Recurring bills
 Weekly, monthly or yearly from the due date; monthly and yearly keep the day, clamped to the month's end. Every unpaid occurrence before payday is held back, overdue ones included.
+
+## Cards and loans
+- Instalment: `P·r·(1+r)^n / ((1+r)^n − 1)` in whole numbers, to the nearest rupee; `r` is a twelfth of the yearly rate.
+- Month interest: outstanding × rate ÷ 12, to the paisa.
+- Statement due: owed on the statement date − unbilled instalments − paid since.

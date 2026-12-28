@@ -25,6 +25,7 @@ IconData accountIcon(AccountType type) => switch (type) {
   AccountType.card => Icons.credit_card,
   AccountType.wallet => Icons.account_balance_wallet_outlined,
   AccountType.savings => Icons.savings_outlined,
+  AccountType.loan => Icons.directions_car_outlined,
 };
 
 IconData txnIcon(TxnView t) => switch (t.kind) {

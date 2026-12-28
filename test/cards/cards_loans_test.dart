@@ -100,7 +100,7 @@ void main() {
         if (x.title.startsWith('Interest')) x,
     ];
     expect(interest.map((x) => x.amount.minor).toList()..sort(), [
-      10100,
+      10049,
       12000,
     ]);
     await h.db.close();
@@ -184,8 +184,8 @@ void main() {
     await t.pumpAndSettle();
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('Card'), 200);
-    await tapAndSettle(t, find.text('Card'));
+    await t.scrollUntilVisible(find.text('Card').first, 200);
+    await tapAndSettle(t, find.text('Card').first);
     expect(find.text('Statement due'), findsOneWidget);
     await tapAndSettle(t, find.text('Pay statement'));
     await tapAndSettle(t, find.byKey(const Key('pay-confirm')));

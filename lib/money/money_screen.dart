@@ -13,6 +13,7 @@ import '../l10n/tr.dart';
 import 'bills_screen.dart';
 import 'budgets_screen.dart';
 import 'categories_screen.dart';
+import 'loans_screen.dart';
 
 class MoneyScreen extends StatelessWidget {
   const MoneyScreen({super.key, required this.deps});
@@ -23,9 +24,13 @@ class MoneyScreen extends StatelessWidget {
   Widget build(BuildContext context) => Watch<List<AccountView>>(
     key: const Key('screen-money'),
     on: deps.ledger,
-    load: deps.ledger.accounts,
-    builder: (context, accounts) {
-      final net = accounts.fold<Money>(Money.zero, (s, a) => s + a.balance);
+    load: () => deps.ledger.accounts(loans: true),
+    builder: (context, all) {
+      final accounts = [
+        for (final a in all)
+          if (a.type != AccountType.loan) a,
+      ];
+      final net = all.fold<Money>(Money.zero, (s, a) => s + a.balance);
       final groups = {
         'Spendable': accounts.where(
           (a) => a.spendable && a.type != AccountType.card,
@@ -42,7 +47,7 @@ class MoneyScreen extends StatelessWidget {
           Figure(
             caption: 'Net balance',
             value: deps.money(net),
-            note: 'All accounts, minus card dues',
+            note: tr('All accounts, minus cards and loans'),
           ),
           const SizedBox(height: 12),
           Panel(
@@ -56,6 +61,11 @@ class MoneyScreen extends StatelessWidget {
                 title: tr('Repeating'),
                 icon: Icons.event_repeat,
                 onTap: () => push(context, BillsScreen(deps: deps)),
+              ),
+              ItemRow(
+                title: tr('Loans'),
+                icon: Icons.account_balance_outlined,
+                onTap: () => push(context, LoansScreen(deps: deps)),
               ),
             ],
           ),

@@ -4,6 +4,7 @@ import '../domain/period.dart';
 import '../domain/reminders.dart';
 import 'budgets.dart';
 import 'ledger.dart';
+import 'loans.dart';
 import 'plan.dart';
 
 /// Jobs waiting for the person.
@@ -176,6 +177,9 @@ extension Insights on Ledger {
         if (billsOn)
           for (final b in await bills())
             if (b.kind == TxnKind.expense) parseDay(b.due),
+        if (billsOn)
+          for (final l in await loans())
+            if (l.left.minor > 0) parseDay(l.nextDue),
       ],
     );
   }

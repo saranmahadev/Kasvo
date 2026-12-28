@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0
+- Credit card statements and instalment plans; loans with schedules
+
 ## 1.1.0
 - Budgets with alerts, planned against actual; repeating income and transfers
 
