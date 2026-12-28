@@ -2,7 +2,7 @@
 
 Boards: `Widgets`, `Achievements`, `Celebration`, `Seasonal`, `HomePlus`.
 
-- [x] WID-1 Home screen widgets show what is left today, the nearest budget and the next bill
+- [?] WID-1 Home screen widgets show what is left today, the nearest budget and the next bill
 - [x] WID-2 Widgets show and store no amounts or names unless the person turns that on; hidden amounts always win
 - [x] MIL-1 Milestones come from habits such as logging, backing up and reaching a goal, never from spending
 - [x] MIL-2 A new milestone is shown once on Home and can be turned off

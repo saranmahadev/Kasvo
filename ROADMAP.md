@@ -77,9 +77,11 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 - [x] Release workflow
 
 ## Checkpoint: device testing
-- [ ] Walk every `[?]` item on a real phone, then `v1.0.0`
+- [ ] Walk every `[?]` item on a real phone before the first public release
+- [ ] Added in phases 9 to 17: camera and gallery receipts, PDF drawing (including Tamil), the three new widgets, budget notifications, books on the real database, tablet or foldable layout
+- [ ] A native Tamil speaker reviews `lib/l10n/tamil.dart`
 
-## Phases 9 to 18 (planned)
+## Phases 9 to 18
 Scope and constraints: [`specs/decisions/0003-feature-parity.md`](specs/decisions/0003-feature-parity.md). Boards: `specs/design/`.
 
 | Phase | Release | Work | Exit gate |
@@ -93,7 +95,7 @@ Scope and constraints: [`specs/decisions/0003-feature-parity.md`](specs/decision
 | 15 Widgets and delight | 1.7.0 ✅ | Widget set, milestones, seasonal touches, both can be turned off | Widgets hide amounts until the user allows them |
 | 16 Languages | 1.8.0 ✅ | Bundled translations | Every screen works in each language at large text |
 | 17 Large screens | 1.9.0 ✅ | Tablet and foldable layouts | Every screen is usable at 1024 dp wide |
-| 18 Apple platforms | 2.0.0 | iPhone, iPad, Mac | Needs a Mac and an Apple developer account |
+| 18 Apple platforms (deferred) | 2.0.0 | iPhone, iPad, Mac | Needs a Mac and an Apple developer account |
 
 ## Not planned
 Bank sync, investment trading or price feeds, tax filing, AI features, accounts or cloud, Google Drive backup, extra themes and colours, reordering Home or navigation.
