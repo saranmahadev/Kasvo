@@ -76,6 +76,12 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 - [x] App icon and splash, release signing
 - [x] Release workflow
 
+## Version 1.1 (proposed)
+
+Phases 20 to 27: theme and category colours, profile card, onboarding, goals
+from accounts, reports and trends, streaks, awards, release. Detail and exit
+gates: [decision 0004](specs/decisions/0004-v1.1.md).
+
 ## 1.0.0
 
 Phases 0 to 19 and the beginner audit ([criteria](specs/features/stability.md))
