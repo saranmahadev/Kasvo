@@ -296,7 +296,6 @@ void main() {
     await deps.erase();
     // The last journey stopped part-way through setup: begin from new.
     await restart(t);
-    await tapText(t, 'Skip intro');
     await tapText(t, 'Explore with sample data');
     expect((await deps.ledger.txns()), isNotEmpty);
     await tapText(t, 'Start with my own money');
