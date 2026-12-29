@@ -118,7 +118,7 @@ void main() {
     final (h, _) = await set();
     await h.start(t);
     expect(h.device.reminders, isEmpty);
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     await tapAndSettle(t, find.text('Reminders'));
     await tapAndSettle(t, find.text('Evening check-in'));
     expect(h.device.reminders, isNotEmpty);

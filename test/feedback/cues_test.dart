@@ -44,7 +44,7 @@ void main() {
     for (final tab in ['activity', 'shared', 'money', 'home']) {
       await tapAndSettle(t, find.byKey(Key('tab-$tab')));
     }
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     expect(h.device.felt, isEmpty);
   });
 
@@ -90,7 +90,7 @@ void main() {
 
   testWidgets('CUE-3 each can be turned off', (t) async {
     final h = await set(t);
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     await t.scrollUntilVisible(
       find.text('Sound and touch'),
       200,

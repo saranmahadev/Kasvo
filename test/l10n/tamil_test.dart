@@ -122,7 +122,7 @@ void main() {
     Navigator.of(t.element(find.byKey(const Key('day-1')))).pop();
     await t.pumpAndSettle();
     await tapAndSettle(t, find.byKey(const Key('tab-home')));
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     expect(find.text(tamil['Settings']!), findsOneWidget);
   });
 }

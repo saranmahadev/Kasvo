@@ -28,7 +28,7 @@ Future<void> walk(WidgetTester t) async {
   await typeKeys(t, '5');
   Navigator.of(t.element(find.byKey(const Key('save')))).pop();
   await t.pumpAndSettle();
-  await tapAndSettle(t, find.byKey(const Key('settings')));
+  await tapAndSettle(t, find.byKey(const Key('profile')));
 }
 
 void main() {
@@ -36,7 +36,7 @@ void main() {
     await at(t, const Size(1280, 800));
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byKey(const Key('screen-activity')), findsOneWidget);
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     expect(t.getSize(find.byType(ListView).last).width, lessThanOrEqualTo(640));
   });
 

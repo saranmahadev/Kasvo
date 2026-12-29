@@ -75,7 +75,7 @@ void main() {
   testWidgets('SEC-5 SEC-6 block screenshots and hide amounts', (t) async {
     final h = Harness();
     await h.start(t);
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     await tapAndSettle(t, find.text('Security'));
     await tapAndSettle(t, find.text('Block screenshots'));
     expect(h.device.secure, isTrue);

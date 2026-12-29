@@ -148,7 +148,7 @@ void main() {
     final (h, _) = await set();
     h.device.picked = utf8.encode('Date,Description,Amount\n05/01/2026,Tea,-5');
     await h.start(t);
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     await tapAndSettle(t, find.text('Import CSV'));
     await tapAndSettle(t, find.text('Choose a file'));
     await tapAndSettle(t, find.text('Import 1 row'));
@@ -159,7 +159,7 @@ void main() {
   testWidgets('DAT-2 DAT-5 DAT-7 export, back up and delete', (t) async {
     final (h, _) = await set();
     await h.start(t);
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     await tapAndSettle(t, find.text('Export and backup'));
     await tapAndSettle(t, find.text('Export CSV'));
     await t.enterText(find.byKey(const Key('passphrase')), 'long enough');

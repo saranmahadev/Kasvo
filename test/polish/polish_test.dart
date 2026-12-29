@@ -25,7 +25,7 @@ Future<void> tour(WidgetTester t, Future<void> Function() check) async {
   await t.pageBack();
   await t.pumpAndSettle();
   await tapAndSettle(t, find.byKey(const Key('tab-home')));
-  await tapAndSettle(t, find.byKey(const Key('settings')));
+  await tapAndSettle(t, find.byKey(const Key('profile')));
   await check();
   for (final page in ['Security', 'Reminders', 'Export and backup']) {
     // Rows below the fold are not built until scrolled to.

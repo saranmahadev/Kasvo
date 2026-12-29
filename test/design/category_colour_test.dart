@@ -92,8 +92,8 @@ void main() {
     await tapAndSettle(t, find.byKey(const Key('tab-activity')));
     expect(avatarOf(t, food.name), light.categories[food.color].$2);
 
-    await tapAndSettle(t, find.byKey(const Key('tab-money')));
-    await tapAndSettle(t, find.byKey(const Key('manage')));
+    await tapAndSettle(t, find.byKey(const Key('tab-home')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     await tapAndSettle(t, find.text('Categories'));
     await tapAndSettle(t, find.text(food.name));
     await tapAndSettle(t, find.byKey(const Key('colour-7')));

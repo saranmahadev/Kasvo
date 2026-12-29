@@ -53,7 +53,9 @@ void main() {
     expect(await h.ledger.accounts(), hasLength(1));
     await tapAndSettle(t, find.byKey(const Key('confirm')));
     expect(await h.ledger.accounts(), isEmpty);
-    await tapAndSettle(t, find.byKey(const Key('manage')));
+    await tapAndSettle(t, find.byKey(const Key('tab-home')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
+    await tapAndSettle(t, find.text('Hidden accounts'));
     await t.scrollUntilVisible(
       find.byKey(const Key('restore-Bank')),
       200,
@@ -214,7 +216,7 @@ void main() {
 
   testWidgets('STAB-11 currency change is confirmed', (t) async {
     final (h, _) = await set(t);
-    await tapAndSettle(t, find.byKey(const Key('settings')));
+    await tapAndSettle(t, find.byKey(const Key('profile')));
     await t.scrollUntilVisible(
       find.text('USD'),
       200,
