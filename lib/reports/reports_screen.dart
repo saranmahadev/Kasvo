@@ -60,6 +60,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         const SizedBox(height: 8),
         Watch<Breakdown>(
           on: deps.ledger,
+          of: (_period.fromDay, _period.toDay, _by),
           load: () =>
               deps.ledger.breakdown(_period.fromDay, _period.toDay, _by),
           builder: (context, r) => Column(
@@ -126,6 +127,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ),
         Watch<List<TxnView>>(
           on: deps.ledger,
+          of: (_period.fromDay, _period.toDay),
           load: () async => [
             for (final t in await deps.ledger.txns(
               from: _period.fromDay,
@@ -302,6 +304,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ),
         Watch<Map<int, (Money, Money)>>(
           on: deps.ledger,
+          of: _month,
           load: () => deps.ledger.days(_month),
           builder: (context, days) => MediaQuery.withClampedTextScaling(
             // The squares cannot grow; the list below follows the text size.
@@ -375,6 +378,7 @@ class DayEntries extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Watch<List<TxnView>>(
     on: deps.ledger,
+    of: day,
     load: () => deps.ledger.txns(from: day, to: day),
     builder: (context, txns) => txns.isEmpty
         ? Text(tr('Nothing on this day'))

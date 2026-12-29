@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -478,13 +478,21 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(txns, txns.origMinor);
         }
       }
+      if (from < 11) await _indexRefunds();
     },
     onCreate: (m) async {
       await m.createAll();
       await customStatement(
         'CREATE INDEX IF NOT EXISTS txn_day ON txn (local_day)',
       );
+      await _indexRefunds();
     },
+  );
+
+  /// Every listed entry looks its refunds up.
+  Future<void> _indexRefunds() => customStatement(
+    'CREATE INDEX IF NOT EXISTS txn_refund ON txn (refund_of) '
+    'WHERE refund_of IS NOT NULL',
   );
 
   /// Category limits from before budgets become monthly budgets.

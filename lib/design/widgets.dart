@@ -4,15 +4,18 @@ import '../feedback/cues.dart';
 import '../l10n/tr.dart';
 import 'tokens.dart';
 
-/// Loads with [load] and loads again whenever [on] changes.
+/// Loads with [load] and loads again whenever [on] changes, or [of] does: give
+/// [of] whatever [load] reads that can change while the screen is open.
 class Watch<T> extends StatefulWidget {
   const Watch({
     super.key,
     required this.on,
     required this.load,
     required this.builder,
+    this.of,
   });
 
+  final Object? of;
   final Listenable on;
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T value) builder;
@@ -36,7 +39,13 @@ class _WatchState<T> extends State<Watch<T>> {
   @override
   void didUpdateWidget(Watch<T> old) {
     super.didUpdateWidget(old);
-    _reload();
+    if (old.on != widget.on) {
+      old.on.removeListener(_reload);
+      widget.on.addListener(_reload);
+      _reload();
+    } else if (old.of != widget.of) {
+      _reload();
+    }
   }
 
   @override

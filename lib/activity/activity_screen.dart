@@ -103,6 +103,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
         ),
         Watch<List<TxnView>>(
           on: deps.ledger,
+          of: (from, to, _query.text, _kind),
           load: () => deps.ledger.txns(
             from: from,
             to: to,

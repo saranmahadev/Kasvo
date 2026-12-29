@@ -71,6 +71,7 @@ class _KasvoAppState extends State<KasvoApp> {
     } else if (state == AppLifecycleState.resumed && _leftAt != null) {
       final away = deps.ledger.clock().difference(_leftAt!).inSeconds;
       _leftAt = null;
+      deps.ledger.changed();
       // Decided without waiting, so nothing is seen before the lock.
       if (deps.lockOn && away >= deps.lockAfter) {
         _messenger.currentState?.removeCurrentSnackBar();
