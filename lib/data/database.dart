@@ -22,13 +22,14 @@ part 'tables.dart';
     TxnTags,
     Receipts,
     HabitDays,
+    AwardsEarned,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -45,6 +46,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(goals, goals.boughtHeld);
       }
       if (from < 4) await m.createTable(habitDays);
+      if (from < 5) await m.createTable(awardsEarned);
     },
     onCreate: (m) async {
       await m.createAll();

@@ -165,6 +165,8 @@ class ReadyStep extends StatelessWidget {
                   tr('Go to Home'),
                   onPressed: () {
                     cues.play(Cue.reward);
+                    // Awards earned from here on are celebrated.
+                    deps.ledger.db.putSetting('awards.started', 'yes');
                     deps.ledger.setSetting('setup.done', 'yes');
                   },
                 ),

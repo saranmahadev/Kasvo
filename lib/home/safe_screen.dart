@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
 import '../app/deps.dart';
+import '../data/awards.dart';
 import '../data/plan.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
@@ -20,6 +21,7 @@ class SafeToSpendScreen extends StatefulWidget {
 
 class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
   final _cost = TextEditingController();
+  bool _checked = false;
 
   @override
   void dispose() {
@@ -96,7 +98,14 @@ class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
               label: tr('Price'),
               controller: _cost,
               number: true,
-              onChanged: (_) => setState(() {}),
+              onChanged: (price) {
+                // One check for each visit that asks.
+                if (!_checked && Money.tryParse(price) != null) {
+                  _checked = true;
+                  widget.deps.ledger.bump('count.afford');
+                }
+                setState(() {});
+              },
             ),
             if (verdict != null)
               Padding(padding: const EdgeInsets.all(8), child: Text(verdict)),

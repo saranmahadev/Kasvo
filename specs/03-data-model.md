@@ -2,7 +2,7 @@
 
 Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the offset they were made in; `local_day` is derived from both, so travel never moves an entry. Ids are text UUIDs. Records are soft-deleted (`deleted_at_ms`).
 
-## Tables (schema 4)
+## Tables (schema 5)
 | Table | Holds |
 |---|---|
 | `setting` | key and value |
@@ -15,6 +15,7 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 | `instalment`, `loan` | card instalments; loan terms (a loan shares its account id) |
 | `goal`, `goal_entry` | goals held inside accounts (priority, purchase) and what was meant to be added or used |
 | `habit_day` | days marked "No spend today" |
+| `award` | awards earned, the day, and whether opened |
 | `tag`, `txn_tag`, `receipt` | tags and receipt images |
 
 Indexes: `txn_day`, `txn_refund`.

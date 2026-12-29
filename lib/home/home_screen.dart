@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
+import '../awards/award_card.dart';
+import '../data/awards.dart';
 import '../daily/inbox_screen.dart';
 import '../data/budgets.dart';
 import '../data/insights.dart';
@@ -43,11 +45,17 @@ class HomeData {
     required this.loansDue,
     required this.me,
     required this.streak,
+    required this.unseen,
+    required this.summary,
     this.greeting,
   });
 
   final Profile me;
   final Streak streak;
+
+  /// Awards waiting to be opened, and how many were granted quietly.
+  final List<(String, String)> unseen;
+  final int summary;
   final String? greeting;
 
   final List<LoanView> loansDue;
@@ -72,7 +80,15 @@ class HomeData {
     final now = ledger.clock();
     final (from, to) = monthRange(now);
     final soon = dayOf(DateTime(now.year, now.month, now.day + 7));
+    final awardsOn = await ledger.setting('awards') != 'off';
+    final earned = await ledger.refreshAwards();
     return HomeData(
+      unseen: [
+        if (awardsOn)
+          for (final a in earned)
+            if (!a.seen) (a.id, a.earnedDay),
+      ],
+      summary: awardsOn ? await ledger.awardSummary() : 0,
       me: await ledger.profile(),
       streak: await ledger.streak(),
       plan: await ledger.plan(),
@@ -271,6 +287,10 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           StreakCard(deps: deps, streak: data.streak),
+          if (data.unseen.isNotEmpty || data.summary > 0) ...[
+            const SizedBox(height: 12),
+            AwardNews(deps: deps, unseen: data.unseen, summary: data.summary),
+          ],
           if (data.due.isNotEmpty) ...[
             SectionLabel(tr('Needs you')),
             Panel(

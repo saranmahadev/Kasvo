@@ -9,6 +9,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
+import '../data/awards.dart';
 import '../data/backup.dart';
 import '../data/csv_transfer.dart';
 import '../design/widgets.dart';
@@ -90,7 +91,10 @@ class _BackupFormState extends State<BackupForm> {
       'kasvo-${deps.ledger.today}.kasvo',
       bytes,
     );
-    if (saved) await deps.ledger.setSetting('backup.last', deps.ledger.today);
+    if (saved) {
+      await deps.ledger.noteMonth('months.backup');
+      await deps.ledger.setSetting('backup.last', deps.ledger.today);
+    }
     if (saved) {
       cues.play(Cue.cleared);
     }

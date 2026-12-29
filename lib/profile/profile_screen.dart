@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
+import '../awards/awards_screen.dart';
 import '../data/database.dart';
 import '../data/ledger.dart';
 import '../data/profile.dart';
@@ -57,6 +58,16 @@ class ProfileScreen extends StatelessWidget {
                 },
                 icon: const Icon(Icons.edit_outlined, size: 18),
                 label: Text(tr('Edit profile')),
+              ),
+              const SizedBox(height: 12),
+              Panel(
+                children: [
+                  ItemRow(
+                    title: tr('Awards'),
+                    icon: Icons.emoji_events_outlined,
+                    onTap: () => push(context, AwardsScreen(deps: deps)),
+                  ),
+                ],
               ),
               SectionLabel(tr('Money setup')),
               Panel(

@@ -312,3 +312,17 @@ class HabitDays extends Table {
   @override
   Set<Column> get primaryKey => {day};
 }
+
+/// An award once earned, by its id in `domain/awards.dart`.
+@DataClassName('AwardRow')
+class AwardsEarned extends Table {
+  @override
+  String get tableName => 'award';
+
+  TextColumn get id => text()();
+  TextColumn get earnedDay => text()();
+  BoolColumn get seen => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

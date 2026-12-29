@@ -179,6 +179,7 @@ extension Planning on Ledger {
   }) async {
     final bill = (await bills()).firstWhere((b) => b.id == id);
     final paid = amount ?? bill.amount;
+    if (bill.due.compareTo(today) < 0) await setSetting('bills.late', today);
     final txnId = await addTxn(switch (bill.kind) {
       TxnKind.income => TxnDraft.income(
         paid,

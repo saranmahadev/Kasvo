@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/awards.dart';
 import 'package:kasvo/data/backup.dart';
+import 'package:kasvo/data/habit.dart';
 import 'package:kasvo/data/ledger.dart';
 import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/data/profile.dart';
@@ -97,9 +98,7 @@ void main() {
 
   test('AWD-3 quiet the first time, then kept and backed up', () async {
     final (h, bank) = await set();
-    final txn = await h.ledger.addTxn(
-      TxnDraft.expense(const Money(100), bank),
-    );
+    final txn = await h.ledger.addTxn(TxnDraft.expense(const Money(100), bank));
     var earned = await h.ledger.refreshAwards();
     expect(earned.map((a) => a.id), contains('first_coin'));
     expect(earned.every((a) => a.seen), isTrue);
@@ -159,6 +158,8 @@ void main() {
     await tapAndSettle(t, find.byKey(const Key('shelf')));
     expect(find.text('Your 2026'), findsOneWidget);
     await t.pageBack();
+    await t.pumpAndSettle();
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 2000));
     await t.pumpAndSettle();
     await tapAndSettle(t, find.byKey(const Key('awards-on')));
     expect(find.text('1 of 36'), findsNothing);

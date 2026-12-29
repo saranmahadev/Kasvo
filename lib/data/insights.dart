@@ -2,6 +2,7 @@ import '../domain/day.dart';
 import '../l10n/tr.dart';
 import '../domain/money.dart';
 import '../domain/reminders.dart';
+import 'awards.dart';
 import 'ledger.dart';
 import 'loans.dart';
 import 'plan.dart';
@@ -98,6 +99,7 @@ extension Insights on Ledger {
         ),
       );
     }
+    await noteMonth('months.checked');
     await setSetting('checked.$accountId', today);
   }
 

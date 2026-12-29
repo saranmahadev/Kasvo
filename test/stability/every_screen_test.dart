@@ -1,6 +1,10 @@
 // Every screen, empty and filled, on a small phone: nothing overflows or
 // throws, in either language and theme, with large text.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasvo/awards/award_screen.dart';
+import 'package:kasvo/awards/awards_screen.dart';
+import 'package:kasvo/awards/shelf_screen.dart';
+import 'package:kasvo/domain/awards.dart';
 import 'package:kasvo/habit/streak_screen.dart';
 import 'package:kasvo/activity/activity_screen.dart';
 import 'package:kasvo/app/deps.dart';
@@ -70,6 +74,9 @@ final screens = <String, Widget Function(Deps)>{
   'calendar': (d) => CalendarScreen(deps: d),
   'trends': (d) => TrendsScreen(deps: d),
   'streak': (d) => StreakScreen(deps: d),
+  'awards': (d) => AwardsScreen(deps: d),
+  'award': (d) => AwardScreen(deps: d, award: awards.first, day: '2026-01-12'),
+  'year shelf': (d) => ShelfScreen(deps: d),
   'category page': (d) => GroupScreen(
     deps: d,
     by: GroupBy.category,

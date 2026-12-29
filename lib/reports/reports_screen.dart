@@ -28,6 +28,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
   );
   GroupBy _by = GroupBy.category;
 
+  @override
+  void initState() {
+    super.initState();
+    widget.deps.ledger.setSetting('seen.report', 'yes');
+  }
+
   Color _colour(KasvoTokens t, Breakdown r, String name, int i) =>
       t.categories[r.colours[name] ?? i % t.categories.length].$1;
 

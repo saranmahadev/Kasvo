@@ -11,15 +11,35 @@ import '../domain/day.dart';
 import '../money/bills_screen.dart';
 import '../money/fix_balance.dart';
 
-class InboxScreen extends StatelessWidget {
+class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key, required this.deps});
 
   final Deps deps;
 
   @override
+  State<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends State<InboxScreen> {
+  bool _had = false;
+
+  Deps get deps => widget.deps;
+
+  Future<Inbox> _load() async {
+    final inbox = await deps.ledger.inbox();
+    if (inbox.count > 0) {
+      _had = true;
+    } else if (_had) {
+      _had = false;
+      await deps.ledger.setSetting('inbox.cleared', 'yes');
+    }
+    return inbox;
+  }
+
+  @override
   Widget build(BuildContext context) => Watch<Inbox>(
     on: deps.ledger,
-    load: deps.ledger.inbox,
+    load: _load,
     builder: (context, inbox) => SubPage(
       title: tr('To review'),
       children: [
