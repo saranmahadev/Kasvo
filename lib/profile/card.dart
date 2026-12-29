@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
+import '../data/habit.dart';
 import '../data/profile.dart';
+import '../domain/streak.dart';
+import '../habit/streak_screen.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../l10n/tr.dart';
@@ -15,11 +18,17 @@ class ProfileCard extends StatelessWidget {
   final Deps deps;
 
   @override
-  Widget build(BuildContext context) => Watch<(Profile, List<Background>)>(
+  Widget build(
+    BuildContext context,
+  ) => Watch<(Profile, List<Background>, Streak)>(
     on: deps.ledger,
-    load: () async => (await deps.ledger.profile(), await loadBackgrounds()),
+    load: () async => (
+      await deps.ledger.profile(),
+      await loadBackgrounds(),
+      await deps.ledger.streak(),
+    ),
     builder: (context, data) {
-      final (me, all) = data;
+      final (me, all, streak) = data;
       final back = all.firstWhere(
         (b) => b.id == me.background,
         orElse: () => all.last,
@@ -58,6 +67,11 @@ class ProfileCard extends StatelessWidget {
                       }),
                       style: ink,
                     ),
+                  Text(
+                    '${trf('{count}-day streak', {'count': streak.current})} · '
+                    '${levelName(streak)}',
+                    style: ink.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),

@@ -12,7 +12,10 @@ import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../money/account_form.dart';
 import '../entry/txn_form.dart';
+import '../data/habit.dart';
 import '../data/profile.dart';
+import '../domain/streak.dart';
+import '../habit/streak_card.dart';
 import '../profile/avatar.dart';
 import '../profile/profile_screen.dart';
 import '../domain/day.dart';
@@ -39,10 +42,12 @@ class HomeData {
     required this.near,
     required this.loansDue,
     required this.me,
+    required this.streak,
     this.greeting,
   });
 
   final Profile me;
+  final Streak streak;
   final String? greeting;
 
   final List<LoanView> loansDue;
@@ -69,6 +74,7 @@ class HomeData {
     final soon = dayOf(DateTime(now.year, now.month, now.day + 7));
     return HomeData(
       me: await ledger.profile(),
+      streak: await ledger.streak(),
       plan: await ledger.plan(),
       today: await ledger.spent(ledger.today, ledger.today),
       month: await ledger.spent(from, to),
@@ -263,6 +269,8 @@ class HomeScreen extends StatelessWidget {
                 ItemRow(title: tr('Owed to you'), value: deps.money(data.owed)),
             ],
           ),
+          const SizedBox(height: 12),
+          StreakCard(deps: deps, streak: data.streak),
           if (data.due.isNotEmpty) ...[
             SectionLabel(tr('Needs you')),
             Panel(

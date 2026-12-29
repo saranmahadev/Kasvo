@@ -1,6 +1,7 @@
 // Every screen, empty and filled, on a small phone: nothing overflows or
 // throws, in either language and theme, with large text.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasvo/habit/streak_screen.dart';
 import 'package:kasvo/activity/activity_screen.dart';
 import 'package:kasvo/app/deps.dart';
 import 'package:kasvo/daily/inbox_screen.dart';
@@ -68,6 +69,7 @@ final screens = <String, Widget Function(Deps)>{
   'reports': (d) => ReportsScreen(deps: d),
   'calendar': (d) => CalendarScreen(deps: d),
   'trends': (d) => TrendsScreen(deps: d),
+  'streak': (d) => StreakScreen(deps: d),
   'category page': (d) => GroupScreen(
     deps: d,
     by: GroupBy.category,

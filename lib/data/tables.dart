@@ -300,3 +300,15 @@ class Receipts extends Table {
   @override
   Set<Column> get primaryKey => {txnId};
 }
+
+/// Days marked "No spend today".
+@DataClassName('HabitDayRow')
+class HabitDays extends Table {
+  @override
+  String get tableName => 'habit_day';
+
+  TextColumn get day => text()();
+
+  @override
+  Set<Column> get primaryKey => {day};
+}
