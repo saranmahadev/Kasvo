@@ -7,7 +7,7 @@ Integer minor units. Formatting uses the currency symbol and digit grouping (Ind
 `total / n` rounded down; the leftover minor units go one each to the first people, so shares always add up to the total.
 
 ## Safe to spend
-- `free = spendable balances − bills due before payday − card dues − what you owe people − set aside`
+- `free = spendable balances − bills due before payday − card dues − what you owe people − goal money`
 - `days` = days from today (included) to payday (excluded), at least 1.
 - `daily = (free + spent today) / days`, rounded down to a whole unit of the currency, not below 0.
 - `left today = daily − spent today` (may be negative: over today's amount).
@@ -26,14 +26,12 @@ Weekly, monthly or yearly from the due date; monthly and yearly keep the day, cl
 - Statement due: owed on the statement date − unbilled instalments − paid since.
 
 ## Goals and net worth
-- Deposit: compounded each full quarter, simple for days left over, stops at maturity.
-- Goal money in spendable accounts is added to set-asides.
-- Net worth: bank and cash + deposits + assets + owed to you − you owe − cards − loans.
+- Goal money held in spendable accounts, or in no account, leaves the daily number.
+- Net worth: bank and cash + owed to you − you owe − cards − loans.
 
 ## Reports
 - Spending is the same figure Activity counts: your share less refunds, plus fees and interest.
 - Still free: came in − spent − loan principal − saved to goals.
 
-## Currencies
-- An entry on a foreign account stores its home value when saved; spending uses that, scaled by your share.
-- Balances of foreign accounts are shown in their currency and converted at the latest typed rate for net worth.
+## One currency
+Every amount is in the currency chosen at setup. Changing it converts nothing.

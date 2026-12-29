@@ -19,6 +19,7 @@ Device features (share sheet, later files and reminders) go through `lib/platfor
 ## End-to-end tests
 
 `integration_test/` drives the whole app on the Linux desktop target with the
-real encrypted database and key storage; `scripts/e2e.sh` runs it. Device
+real encrypted database and key storage; `scripts/e2e.sh` runs it (the built
+app is run directly, with Mesa's `softpipe` renderer, for headless machines). Device
 features are faked. `linux/` exists only for these tests and is not released.
 `integration_test` (Flutter SDK) is a development dependency for them.

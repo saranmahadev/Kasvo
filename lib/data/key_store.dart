@@ -51,13 +51,3 @@ class SecureKeyStore extends KeyStore {
   @override
   Future<void> write(String key) => _storage.write(key: _name, value: key);
 }
-
-class MemoryKeyStore extends KeyStore {
-  String? _key;
-
-  @override
-  Future<String?> read() async => _key;
-
-  @override
-  Future<void> write(String key) async => _key = key;
-}

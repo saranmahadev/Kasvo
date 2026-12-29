@@ -9,12 +9,9 @@ A slice is the smallest usable piece, for example "add a cash expense and see th
 1. **Spec.** Write or update the feature spec in `specs/features/`. Commit alone: `spec(accounts): ...`.
 2. **Red.** Write the tests, named after the criterion IDs (`ACC-1`, ...). Commit: `test(accounts): ...`. This commit is allowed to fail.
 3. **Green.** Write the least code that passes. Commit: `feat(accounts): ...`, with the criteria ticked `[x]` in the spec and the roadmap updated. Refactors get their own `refactor:` commit and never change behaviour.
-4. **Gate.** Before pushing, all of these pass:
-   - `dart format --set-exit-if-changed lib test tool`
-   - `flutter analyze` (no issues)
-   - `flutter test`
-   - `dart run tool/check_manifest.dart`
-   - `scripts/spec_check.sh` (every `[x]` criterion has a test)
+4. **Gate.** Before pushing, `scripts/check.sh` passes: format, analysis, tests,
+   the manifest guard and `scripts/spec_check.sh` (every `[x]` criterion has a
+   test).
 5. **Push** after each green slice.
 
 If the code must differ from a spec or a design board, change the spec first in its own commit. They never disagree.

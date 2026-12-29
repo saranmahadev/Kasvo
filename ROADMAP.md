@@ -76,42 +76,43 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 - [x] App icon and splash, release signing
 - [x] Release workflow
 
-## Version 1.1 (proposed)
+## Released
+1.0.0 is phases 0 to 8 above, plus phases 9 to 19 and the beginner audit
+([criteria](specs/features/stability.md)). The 1.1.0 to 1.10.0 numbers in the
+table below were build milestones, not releases. 1.0.1 to 1.0.4 followed:
+a calmer Money tab, a new icon, no set-asides, and a cleanup that removed
+features that went unused (see [CHANGELOG.md](CHANGELOG.md)).
 
+## Next: 1.2 (proposed, waiting for approval)
 Phases 20 to 27: theme and category colours, profile card, onboarding, goals
 from accounts, reports and trends, streaks, awards, release. Detail and exit
-gates: [decision 0004](specs/decisions/0004-v1.1.md).
+gates: [decision 0004](specs/decisions/0004-v1.2.md).
 
-## 1.0.0
+## Phases 9 to 19
+Scope at the time: [decision 0003](specs/decisions/0003-feature-parity.md).
 
-Phases 0 to 19 and the beginner audit ([criteria](specs/features/stability.md))
-ship together as 1.0.0. The versions beside each phase were build milestones.
+| Phase | Work | Now |
+|---|---|---|
+| 9 Budgets and repeating money | Budgets with alerts; recurring income and transfers | kept |
+| 10 Cards and loans | Statements, due dates, instalments, loan schedules | kept |
+| 11 Goals and net worth | Savings goals, deposits, assets, net worth | deposits and assets removed |
+| 12 Organise and capture | Sub-categories, tags, places, templates, receipts | templates removed |
+| 13 Reports | Charts, trends, money flow, calendar, PDF | kept |
+| 14 Currencies and books | Foreign currencies, separate books | removed |
+| 15 Widgets and delight | Widgets, milestones, festival greetings | milestones removed |
+| 16 Languages | English and Tamil | kept |
+| 17 Large screens | Tablet and foldable layouts | kept |
+| 18 Apple platforms | iPhone, iPad, Mac | deferred; needs a Mac and a developer account |
+| 19 Sound and touch | [Haptic and sound cues](specs/features/feedback.md) | kept |
 
 ## Checkpoint: device testing
 - [ ] Walk every `[?]` item on a real phone before the first public release
-- [ ] Added in phases 9 to 17: camera and gallery receipts, PDF drawing (including Tamil), the three new widgets, budget notifications, books on the real database, tablet or foldable layout
+- [ ] Camera and gallery receipts, PDF drawing (including Tamil), the widgets, budget notifications, tablet or foldable layout
 - [ ] A native Tamil speaker reviews `lib/l10n/tamil.dart`
 - [ ] Sounds and haptics feel right; silent mode and TalkBack keep them quiet
 
-## Phases 9 to 19
-Scope and constraints: [`specs/decisions/0003-feature-parity.md`](specs/decisions/0003-feature-parity.md). Boards: `specs/design/`.
-
-| Phase | Release | Work | Exit gate |
-|---|---|---|---|
-| 9 Budgets and repeating money | 1.1.0 ✅ | Weekly, monthly and custom budgets, carry-over, alerts, planned against actual; recurring income and transfers; strings moved to translation files | A budget warns at 80% and 100%; salary shows as expected until marked received |
-| 10 Cards and loans | 1.2.0 ✅ | Card limit, statements, due dates, instalment plans; loans with schedule and extra payments | Statement and schedule totals match hand-worked examples; a purchase counts as spending once |
-| 11 Goals and net worth | 1.3.0 ✅ | Savings goals, fixed deposits, other assets, net worth, new Money tab | Net worth is explained line by line; goal money is held back from the daily number |
-| 12 Organise and capture | 1.4.0 ✅ | Sub-categories, tags, places, templates, receipt photos | A normal entry takes no more taps than before; receipts are encrypted and in backups |
-| 13 Reports | 1.5.0 ✅ | Charts, trends, money flow, custom periods, calendar, PDF | Every report total equals the Activity total for the same filter |
-| 14 Currencies and books | 1.6.0 ✅ | Foreign currencies with typed rates; separate encrypted books | Old totals do not move when a rate changes; nothing crosses between books |
-| 15 Widgets and delight | 1.7.0 ✅ | Widget set, milestones, seasonal touches, both can be turned off | Widgets hide amounts until the user allows them |
-| 16 Languages | 1.8.0 ✅ | Bundled translations | Every screen works in each language at large text |
-| 17 Large screens | 1.9.0 ✅ | Tablet and foldable layouts | Every screen is usable at 1024 dp wide |
-| 18 Apple platforms (deferred) | 2.0.0 | iPhone, iPad, Mac | Needs a Mac and an Apple developer account |
-| 19 Sound and touch | 1.10.0 ✅ | Haptic and sound cues, two switches ([spec](specs/features/feedback.md)) | Every cue matches the table; browsing is silent |
-
 ## Not planned
-Bank sync, investment trading or price feeds, tax filing, AI features, accounts or cloud, Google Drive backup, extra themes and colours, reordering Home or navigation.
+Bank sync, investment trading or price feeds, tax filing, AI features, accounts or cloud, Google Drive backup, extra themes and colours, reordering Home or navigation, separate books, foreign currencies.
 
 ## Open decisions
 See [`specs/decisions/0002-open-decisions.md`](specs/decisions/0002-open-decisions.md).

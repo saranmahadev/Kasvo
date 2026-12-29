@@ -5,35 +5,26 @@ Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the of
 ## Schema 1 (Phase 0)
 `setting(key TEXT PRIMARY KEY, value TEXT)`
 
-## Planned (added by additive migrations in their phase)
-| Table | Phase | Holds |
-|---|---|---|
-| account | 1 | name, type, opening balance, spendable flag |
-| category | 1 | name, icon, limit |
-| txn | 1 | kind (expense, income, transfer, adjustment), amount, account, to_account, fee, category, time, note |
-| person, share, settlement | 3 | splits and repayments; `txn` gained `my_share`, `paid_by`, `refund_of` |
-| bill, set_aside | 4 | upcoming costs and savings; `txn` gained `bill_id` |
-| txn.worth | 5 | worth it, not worth it, or unsaid |
+## Tables, by the schema that added them
+| Schema | Tables and columns |
+|---|---|
+| 2 | `account` (name, type, opening, spendable), `category` (name, icon, sort), `txn` (kind, amount, account, to account, fee, category, title, note, time) |
+| 3 | `person`, `share`, `settlement`; `txn.my_share`, `paid_by`, `refund_of` |
+| 4 | `bill`; `txn.bill_id` |
+| 5 | `txn.worth` (worth it, not, or unsaid) |
+| 6 | `budget`; `bill.kind`, `to_account_id` |
+| 7 | `account.credit_limit`, `statement_day`, `due_day` and type `loan`; `instalment`, `loan` |
+| 8 | `goal`, `goal_entry` |
+| 9 | `category.parent_id`, `txn.place`, `tag`, `txn_tag`, `receipt` |
+| 11 | index `txn_refund` |
+
+## Kept but no longer used
+Removed features leave their data: migrations never destroy, and backups carry
+it. `set_aside` (turned into goals on start-up and restore), `asset`,
+`template`, `rate`, `category.limit_minor` (now a budget), `account.currency`
+(such accounts are not listed) and `txn.to_amount/orig_currency/orig_minor`.
+`txn.home_minor` is still read: it is the value of an entry that was once made
+in another currency.
 
 ## Settings keys
-`currency`, `theme`, `payday.cycle`, `payday.anchor`, `setup.step`, `setup.done`, `sample`, `secure.screen`, `hide.amounts`, `remind.checkin`, `remind.bills`, `remind.backup`, `backup.last`, `checked.<account id>`, and `lock.*` (never backed up).
-
-## Schema 6
-- `budget`: amount, period, category (null is everything), custom dates, carry, alerts, payday start, created day.
-- `bill` gains `kind` and `to_account_id`.
-
-## Schema 7
-- `account` gains `credit_limit`, `statement_day`, `due_day`; type `loan`.
-- `instalment`: card, purchase, name, total, months, yearly rate, first statement.
-- `loan` (shares its account id): borrowed, rate, months, instalment, next due, day of month, paid from.
-
-## Schema 8
-- `goal`, `goal_entry`: savings goals and what was added or used.
-- `asset`: fixed deposits and other things owned.
-
-## Schema 9
-- `category.parent_id`, `txn.place`, `tag`, `txn_tag`, `template`, `receipt`.
-
-## Schema 10
-- `account.currency`, `txn.home_minor/to_amount/orig_currency/orig_minor`, `rate`.
-- Each extra book is its own encrypted file `kasvo_<id>.db` with the same schema and key; the list of books is in the Personal book.
+`currency`, `language`, `theme`, `payday.cycle`, `payday.anchor`, `setup.step`, `setup.done`, `sample`, `secure.screen`, `hide.amounts`, `widget.amounts`, `seasonal`, `cue.sound`, `cue.haptic`, `remind.checkin`, `remind.bills`, `remind.backup`, `backup.last`, `checked.<account id>`, and `lock.*` (never backed up).

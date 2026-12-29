@@ -6,6 +6,8 @@
   books and foreign currencies. Their records stay in the database and in
   backups. Past entries of a foreign account count at their home value; the
   account itself no longer shows. Reports now lists what was not worth it.
+- Quicker Home and history (refunds are indexed; schema 11), and screens no
+  longer re-read on every redraw.
 
 ## 1.0.3
 

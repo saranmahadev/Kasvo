@@ -54,3 +54,13 @@ void main() {
     );
   });
 }
+
+class MemoryKeyStore extends KeyStore {
+  String? _key;
+
+  @override
+  Future<String?> read() async => _key;
+
+  @override
+  Future<void> write(String key) async => _key = key;
+}
