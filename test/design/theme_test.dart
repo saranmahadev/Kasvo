@@ -11,13 +11,14 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  test('FND-2 themes carry the design palette', () {
+  test('FND-2 THEME-1 themes carry the design palette', () {
     final light = kasvoTheme(Brightness.light).extension<KasvoTokens>()!;
     final dark = kasvoTheme(Brightness.dark).extension<KasvoTokens>()!;
-    expect(light.ink, const Color(0xFF123C32));
-    expect(light.ground, const Color(0xFFF5F7F2));
-    expect(light.accent, const Color(0xFF55B89A));
-    expect(dark.ground, const Color(0xFF0E1512));
+    expect(light.ink, const Color(0xFF10231D));
+    expect(light.ground, const Color(0xFFF6FAF8));
+    expect(light.action, const Color(0xFF087F5B));
+    expect(light.accent, const Color(0xFF20C997));
+    expect(dark.ground, const Color(0xFF0C1411));
   });
 
   test('FND-2 text pairs reach 4.5:1 in both themes', () {
@@ -31,6 +32,7 @@ void main() {
         'action': (t.onAction, t.action),
         'accent': (t.onAccent, t.accent),
         'hero': (t.onHero, t.hero),
+        'hero end': (t.onHero, t.heroEnd),
         'warn': (t.warn, t.surface),
         'tint': (t.ink, t.tint),
       };
