@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+Installs over 1.0.5 and keeps your records.
+
+- Fresh green theme, with a colour for every category.
+- A profile card with your name, picture and 36 backgrounds. Settings and money
+  setup are gathered there.
+- A new welcome with three clear ways in, and a name step.
+- Goals now hold part of an account, in priority order; they shrink when the
+  balance falls and refill when money returns. "I bought it" closes a goal.
+- Reports with a ring chart and a page for each category, account, tag and place;
+  trends of up to all your months; both open from Activity.
+- Streaks with rest days and nine levels, "No spend today", and 36 awards with a
+  year shelf. Awards can be turned off.
+- Form warnings no longer cover the Save button.
+
 ## 1.0.5
 - **Fresh start.** The database and backup format start again and old code is
   gone. Uninstall any earlier build first: its data and backups cannot be read.

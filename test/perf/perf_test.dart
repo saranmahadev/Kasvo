@@ -1,7 +1,10 @@
 // Five years of daily use. The limits are generous: they catch a query that
 // grew with history, not a slow machine.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasvo/data/awards.dart';
 import 'package:kasvo/data/budgets.dart';
+import 'package:kasvo/data/habit.dart';
+import 'package:kasvo/data/reports.dart';
 import 'package:kasvo/data/insights.dart';
 import 'package:kasvo/data/ledger.dart';
 import 'package:kasvo/data/plan.dart';
@@ -64,6 +67,31 @@ void main() {
     await timed('inbox', h.ledger.inbox);
     await timed('net worth', h.ledger.netWorth);
     await timed('home', () => HomeData.load(h.deps));
+    await timed('home again', () => HomeData.load(h.deps));
+    await timed('streak', h.ledger.streak);
+    await timed('awards', h.ledger.awardFacts);
+    await timed('goals', h.ledger.goals);
+    await timed(
+      'year report',
+      () => h.ledger.breakdown('2026-01-01', '2026-12-31', GroupBy.category),
+    );
+    await timed(
+      'category',
+      () => h.ledger.detail(
+        GroupBy.category,
+        'Food',
+        from: '2026-01-01',
+        to: '2026-01-31',
+        beforeFrom: '2025-12-01',
+        beforeTo: '2025-12-31',
+      ),
+    );
+    await timed('changes', h.ledger.changes);
+    await timed(
+      'all months',
+      () async => h.ledger.monthlySpend(await h.ledger.monthsRecorded()),
+    );
+    await timed('sorted', h.ledger.sortedMonths);
 
     final indexes = await h.db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'index'")

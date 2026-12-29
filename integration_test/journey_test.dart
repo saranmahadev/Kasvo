@@ -7,7 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasvo/app/bootstrap.dart';
 import 'package:kasvo/app/deps.dart';
+import 'package:kasvo/data/awards.dart';
+import 'package:kasvo/data/habit.dart';
 import 'package:kasvo/data/ledger.dart';
+import 'package:kasvo/data/wealth.dart';
 import 'package:kasvo/data/profile.dart';
 import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/main.dart';
@@ -305,5 +308,56 @@ void main() {
     await tapText(t, 'Continue');
     expect((await deps.ledger.profile()).name, 'Saran');
     expect(await deps.ledger.accounts(), isEmpty);
+  });
+
+  testWidgets('E2E a goal, the streak, an award and a report', (t) async {
+    await launch(t);
+    await deps.erase();
+    // Start from a clean welcome, as the last journey may have left setup open.
+    await restart(t);
+    await tapText(t, 'I’m new here');
+    await tapText(t, 'Skip for now'); // name
+    await tapText(t, 'Continue');
+    await fill(t, 'balance-Bank', '20000');
+    await tapText(t, 'Continue');
+    await tapText(t, 'Skip for now'); // bills
+    await tapText(t, 'Skip for now'); // PIN
+    await tapText(t, 'Continue'); // habits
+    await tapText(t, 'Skip for now'); // backup
+    await tapText(t, 'Go to Home');
+
+    await tapKey(t, 'add');
+    await typeAmount(t, '250');
+    await tapKey(t, 'save');
+    await waitForMessages(t);
+
+    await tapKey(t, 'tab-money');
+    await tapText(t, 'Goals');
+    await tapKey(t, 'add-goal');
+    await fill(t, 'goal-name', 'Goa');
+    await fill(t, 'goal-target', '5000');
+    await fill(t, 'goal-hold', '1000');
+    await tapKey(t, 'save');
+    expect((await deps.ledger.goals()).single.holding.minor, 100000);
+    await t.pageBack();
+    await t.pumpAndSettle();
+
+    await tapKey(t, 'tab-home');
+    await tapKey(t, 'new-award');
+    await tapKey(t, 'show-on-card');
+    expect(await deps.ledger.setting('awards.shown'), isNotNull);
+
+    await tapKey(t, 'tab-activity');
+    await tapKey(t, 'reports');
+    await tapText(t, 'Food');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+
+    await restart(t);
+    expect((await deps.ledger.streak()).current, 1);
+    expect((await deps.ledger.goals()).single.holding.minor, 100000);
+    expect(await deps.ledger.earnedAwards(), isNotEmpty);
   });
 }

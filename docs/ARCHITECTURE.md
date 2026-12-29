@@ -15,7 +15,7 @@ A map of the code. The *why* is in `specs/`; the process is in `PROCESS.md`.
 
 | Layer | Where | Owns |
 |---|---|---|
-| Domain | `lib/domain/` | `Money`, split and safe-to-spend calculations. No Flutter, no I/O. |
+| Domain | `lib/domain/` | `Money`, split, safe-to-spend, streak and award rules. No Flutter, no I/O. |
 | Data | `lib/data/` | `AppDatabase` (tables, additive migrations), `KeyStore`, `Ledger` (core in `ledger.dart`, accounts, categories, entries, people and suggestions under `ledger/`), one extension file per feature, CSV and backup. |
 | Platform | `lib/platform/`, `android/` | `Device`: one method channel to Kotlin; widget, tile and notifications. |
 | Design | `lib/design/` | `KasvoTokens` (ThemeExtension), `kasvoTheme`, shared widgets. |

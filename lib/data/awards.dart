@@ -300,12 +300,13 @@ extension Awarding on Ledger {
     for (final a in met) {
       await db
           .into(db.awardsEarned)
-          .insertOnConflictUpdate(
+          .insert(
             AwardsEarnedCompanion.insert(
               id: a.id,
               earnedDay: today,
               seen: Value(!started),
             ),
+            mode: InsertMode.insertOrIgnore,
           );
     }
     // Not through setSetting: the caller is already loading.

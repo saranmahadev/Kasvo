@@ -82,7 +82,7 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 each build changed. 1.0.5 starts the stored data again, with nothing carried
 over from the test builds.
 
-## Next: 1.2 (in progress)
+## 1.2 (built, awaiting a phone check)
 Phases 20 to 27: theme and category colours, profile card, onboarding, goals
 from accounts, reports and trends, streaks, awards, release. Detail and exit
 gates: [decision 0004](specs/decisions/0004-v1.2.md).
@@ -95,6 +95,8 @@ they need a Mac and a developer account.
 
 ## Checkpoint: device testing
 - [ ] Walk every `[?]` item on a real phone before the first public release
+- [ ] Update a phone from 1.0.5 to 1.2.0 and check nothing is lost
+- [ ] Review [`docs/TAMIL-REVIEW.md`](docs/TAMIL-REVIEW.md)
 - [ ] Camera and gallery receipts, PDF drawing (including Tamil), the widgets, budget notifications, tablet or foldable layout
 - [ ] A native Tamil speaker reviews `lib/l10n/tamil.dart`
 - [ ] Sounds and haptics feel right; silent mode and TalkBack keep them quiet
