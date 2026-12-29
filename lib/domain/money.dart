@@ -68,6 +68,9 @@ class Money implements Comparable<Money> {
     return '$head,$out';
   }
 
+  bool operator >(Money other) => minor > other.minor;
+  bool operator >=(Money other) => minor >= other.minor;
+
   @override
   int compareTo(Money other) => minor.compareTo(other.minor);
 

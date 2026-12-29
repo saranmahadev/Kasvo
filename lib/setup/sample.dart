@@ -58,6 +58,7 @@ Future<void> loadSample(Ledger ledger) async {
   final trip = await ledger.addGoal(
     name: tr('Travel'),
     target: const Money(1000000),
+    accountId: bank,
   );
   await ledger.addToGoal(trip, const Money(300000));
   await ledger.setSetting('sample', 'yes');

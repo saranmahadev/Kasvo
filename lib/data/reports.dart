@@ -127,6 +127,11 @@ extension Reporting on Ledger {
           saved += amount.minor;
         }
       }
+      // Once bought, the money is spending rather than savings.
+      if (g.closedDay case final day?
+          when day.compareTo(from) >= 0 && day.compareTo(to) <= 0) {
+        saved -= g.saved.minor;
+      }
     }
     return MoneyFlow(
       came: Money(came),

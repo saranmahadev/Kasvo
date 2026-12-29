@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,8 +35,13 @@ class AppDatabase extends _$AppDatabase {
       // Additive only: user tables are never dropped.
       if (from < 2) {
         await m.addColumn(categories, categories.color);
-        // Twelve colours, handed out in the order the categories are listed.
-        await customStatement('UPDATE category SET color = sort % 12');
+        await colourCategories();
+      }
+      if (from < 3) {
+        await m.addColumn(goals, goals.priority);
+        await m.addColumn(goals, goals.closedDay);
+        await m.addColumn(goals, goals.boughtTxn);
+        await m.addColumn(goals, goals.boughtHeld);
       }
     },
     onCreate: (m) async {
@@ -47,6 +52,10 @@ class AppDatabase extends _$AppDatabase {
       await _indexRefunds();
     },
   );
+
+  /// Twelve colours, handed out in the order the categories are listed.
+  Future<void> colourCategories() =>
+      customStatement('UPDATE category SET color = sort % 12');
 
   /// Every listed entry looks its refunds up.
   Future<void> _indexRefunds() => customStatement(

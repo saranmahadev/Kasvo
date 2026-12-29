@@ -14,6 +14,7 @@ import 'package:kasvo/money/account_form.dart';
 import 'package:kasvo/money/bills_screen.dart';
 import 'package:kasvo/money/budgets_screen.dart';
 import 'package:kasvo/money/categories_screen.dart';
+import 'package:kasvo/money/goal_form.dart';
 import 'package:kasvo/money/goals_screen.dart';
 import 'package:kasvo/money/loans_screen.dart';
 import 'package:kasvo/money/money_screen.dart';

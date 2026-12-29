@@ -237,6 +237,14 @@ class Goals extends Table {
 
   /// The account the money sits in.
   TextColumn get accountId => text().nullable()();
+
+  /// Lower takes its money first.
+  IntColumn get priority => integer().withDefault(const Constant(0))();
+
+  /// Set by "I bought it": the day, the purchase and what was held for it.
+  TextColumn get closedDay => text().nullable()();
+  TextColumn get boughtTxn => text().nullable()();
+  IntColumn get boughtHeld => integer().withDefault(const Constant(0))();
   IntColumn get deletedAt => integer().nullable()();
 
   @override

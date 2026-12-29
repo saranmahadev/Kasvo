@@ -72,10 +72,12 @@ Future<void> restoreBackup(
 ) async {
   final db = ledger.db;
   final Map<String, dynamic> tables;
+  var schema = db.schemaVersion;
   try {
     var head = jsonDecode(utf8.decode(file)) as Map<String, dynamic>;
     if (head['kasvo'] != 2) throw const BackupError('Not a Kasvo backup');
-    if (head['schema'] as int > db.schemaVersion) {
+    schema = head['schema'] as int;
+    if (schema > db.schemaVersion) {
       throw const BackupError(
         'This backup is from a newer Kasvo. Update first.',
       );
@@ -138,6 +140,7 @@ Future<void> restoreBackup(
         );
       }
     }
+    if (schema < 2) await db.colourCategories();
   });
   await ledger.changed();
 }

@@ -89,10 +89,18 @@ extension LedgerTransactions on Ledger {
   }
 
   /// [id] is given only for entries that must never be made twice.
-  Future<String> addTxn(TxnDraft d, {String? id}) async {
+  /// [also] writes what must be saved with the entry, or not at all.
+  Future<String> addTxn(
+    TxnDraft d, {
+    String? id,
+    Future<void> Function(String id)? also,
+  }) async {
     _check(d);
     final key = id ?? newId();
-    await db.transaction(() => _insert(d, key));
+    await db.transaction(() async {
+      await _insert(d, key);
+      await also?.call(key);
+    });
     await changed();
     return key;
   }

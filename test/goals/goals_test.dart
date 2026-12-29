@@ -139,7 +139,7 @@ void main() {
     // Money that was set by for this does not count against today.
     expect(after.spentToday, Money.zero);
     expect(after.result.daily, before.daily);
-    final flow = await h.ledger.moneyFlow('2026-01-01', '2026-01-31');
+    final flow = await h.ledger.flow('2026-01-01', '2026-01-31');
     expect(flow.left, rs(-40000));
 
     await h.ledger.deleteTxn(txn);
@@ -175,7 +175,7 @@ void main() {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) => schemaV1(raw, [
-          "INSERT INTO account VALUES ('a','Bank','bank',5000000,1,1,NULL)",
+          "INSERT INTO account VALUES ('a','Bank','bank',5000000,1,1,NULL,NULL,NULL,NULL)",
           "INSERT INTO goal VALUES ('z','First',100000,NULL,0,'a',NULL)",
           "INSERT INTO goal VALUES ('b','Second',100000,NULL,0,NULL,NULL)",
           "INSERT INTO goal_entry VALUES ('e','z',300000,'2026-01-01')",
