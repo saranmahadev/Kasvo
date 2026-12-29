@@ -767,8 +767,7 @@ const tamil = <String, String>{
   'Add a bank or cash account first':
       'முதலில் வங்கி அல்லது ரொக்கக் கணக்கைச் சேருங்கள்',
   'What for?': 'எதற்காக?',
-  'Target (leave empty to just keep money)':
-      'இலக்குத் தொகை (பணத்தை வைத்திருக்க மட்டும் என்றால் காலியாக விடுங்கள்)',
+  'Target (optional)': 'இலக்குத் தொகை (விரும்பினால்)',
   '{money} free': '{money} உள்ளது',
   'Hold now (optional)': 'இப்போது ஒதுக்குவது (விரும்பினால்)',
   'Priority': 'முன்னுரிமை',
