@@ -11,7 +11,7 @@ void main() {
       read('$res/mipmap-anydpi-v26/ic_launcher.xml'),
       contains('@drawable/ic_launcher_foreground'),
     );
-    expect(read('$res/values/colors.xml'), contains('#123C32'));
+    expect(read('$res/values/colors.xml'), contains('#087F5B'));
     expect(
       read('$res/drawable-v21/launch_background.xml'),
       contains('@color/launch'),

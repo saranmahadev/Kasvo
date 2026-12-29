@@ -2,12 +2,12 @@
 
 Money is stored as `INTEGER` minor units. Times are UTC milliseconds plus the offset they were made in; `local_day` is derived from both, so travel never moves an entry. Ids are text UUIDs. Records are soft-deleted (`deleted_at_ms`).
 
-## Tables (schema 1)
+## Tables (schema 2)
 | Table | Holds |
 |---|---|
 | `setting` | key and value |
 | `account` | name, type, opening balance, spendable; card limit, statement and due day |
-| `category` | name, icon, sort, parent, whether it counts against the daily number |
+| `category` | name, icon, colour, sort, parent, whether it counts against the daily number |
 | `txn` | kind, amount, account, to account, fee, category, title, note, place, time, `my_share`, `paid_by`, `refund_of`, `bill_id`, `worth` |
 | `person`, `share`, `settlement` | splits and repayments |
 | `bill` | anything that repeats: expense, income or transfer |

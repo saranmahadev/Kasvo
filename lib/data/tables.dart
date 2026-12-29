@@ -48,6 +48,9 @@ class Categories extends Table {
   /// The category this one sits under.
   TextColumn get parentId => text().nullable()();
 
+  /// Which of the theme's category colours.
+  IntColumn get color => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

@@ -148,6 +148,7 @@ class TxnView {
     required this.categoryId,
     required this.categoryName,
     required this.categoryIcon,
+    this.categoryColor,
     required this.title,
     required this.note,
     required this.at,
@@ -189,6 +190,7 @@ class TxnView {
   final String id, accountId, accountName, title, note, day;
   final String? toAccountId, toAccountName;
   final String? categoryId, categoryName, categoryIcon;
+  final int? categoryColor;
   final TxnKind kind;
   final Money amount, fee;
   final DateTime at;

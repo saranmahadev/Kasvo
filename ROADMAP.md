@@ -82,7 +82,7 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 each build changed. 1.0.5 starts the stored data again, with nothing carried
 over from the test builds.
 
-## Next: 1.2 (proposed, waiting for approval)
+## Next: 1.2 (in progress)
 Phases 20 to 27: theme and category colours, profile card, onboarding, goals
 from accounts, reports and trends, streaks, awards, release. Detail and exit
 gates: [decision 0004](specs/decisions/0004-v1.2.md).

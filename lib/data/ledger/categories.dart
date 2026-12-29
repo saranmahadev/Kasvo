@@ -30,6 +30,13 @@ extension LedgerCategories on Ledger {
   Future<String> addCategory(String name, {required String icon}) async {
     final id = newId();
     final count = (await db.select(db.categories).get()).length;
+    // The colour fewest categories wear, the first of those.
+    final live = await categories();
+    int uses(int colour) => live.where((c) => c.color == colour).length;
+    var colour = 0;
+    for (var i = 1; i < 12; i++) {
+      if (uses(i) < uses(colour)) colour = i;
+    }
     await db
         .into(db.categories)
         .insert(
@@ -38,6 +45,7 @@ extension LedgerCategories on Ledger {
             name: name,
             icon: icon,
             sort: count,
+            color: Value(colour),
           ),
         );
     await changed();
@@ -50,12 +58,14 @@ extension LedgerCategories on Ledger {
     required String icon,
     Money? limit,
     bool? countsSafe,
+    int? color,
   }) async {
     await (db.update(db.categories)..where((c) => c.id.equals(id))).write(
       CategoriesCompanion(
         name: Value(name),
         icon: Value(icon),
         countsSafe: Value.absentIfNull(countsSafe),
+        color: Value.absentIfNull(color),
       ),
     );
     if (limit != null) await _setMonthlyBudget(id, limit);

@@ -16,7 +16,10 @@ enum GroupBy {
 }
 
 class Breakdown {
-  const Breakdown(this.total, this.lines);
+  const Breakdown(this.total, this.lines, [this.colours = const {}]);
+
+  /// The category colour of a line, by name, when grouped by category.
+  final Map<String, int> colours;
 
   final Money total;
 
@@ -43,6 +46,7 @@ extension Reporting on Ledger {
     final cats = {for (final c in await categories()) c.id: c};
     final names = {for (final p in await allPeople()) p.id: p.name};
     final sums = <String, int>{};
+    final colours = <String, int>{};
     void add(String name, int minor) => sums[name] = (sums[name] ?? 0) + minor;
     var total = 0;
     for (final t in await txns(from: from, to: to)) {
@@ -52,12 +56,14 @@ extension Reporting on Ledger {
       switch (by) {
         case GroupBy.category:
           final c = cats[t.categoryId];
-          add(
-            t.kind == TxnKind.transfer
-                ? tr('Fees and interest')
-                : (cats[c?.parentId] ?? c)?.name ?? tr('No category'),
-            spending,
-          );
+          final top = cats[c?.parentId] ?? c;
+          final name = t.kind == TxnKind.transfer
+              ? tr('Fees and interest')
+              : top?.name ?? tr('No category');
+          if (t.kind != TxnKind.transfer && top != null) {
+            colours[name] = top.color;
+          }
+          add(name, spending);
         case GroupBy.account:
           add(
             t.paidByName == null
@@ -85,6 +91,7 @@ extension Reporting on Ledger {
       Money(total),
       [for (final MapEntry(:key, :value) in sums.entries) (key, Money(value))]
         ..sort((a, b) => b.$2.compareTo(a.$2)),
+      colours,
     );
   }
 

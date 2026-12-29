@@ -106,7 +106,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                             const SizedBox(height: 4),
                             LinearProgressIndicator(
                               value: (amount.minor / r.total.minor).clamp(0, 1),
-                              color: t.link,
+                              color: r.colours[name] == null
+                                  ? t.link
+                                  : t.categories[r.colours[name]!].$1,
                               backgroundColor: t.hairline,
                               semanticsLabel: name,
                             ),

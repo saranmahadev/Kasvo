@@ -166,7 +166,11 @@ class _QuickAddState extends State<QuickAdd> {
       _category;
 
   Widget _categoryChip(CategoryRow c) => ChoiceChip(
-    avatar: Icon(categoryIcon(c.icon), size: 18),
+    avatar: Icon(
+      categoryIcon(c.icon),
+      size: 18,
+      color: context.tokens.categories[c.color].$1,
+    ),
     showCheckmark: false,
     label: Text(c.name),
     selected: c.id == _category,

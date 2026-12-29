@@ -89,6 +89,7 @@ class Ledger extends ChangeNotifier {
           .into(db.categories)
           .insert(
             CategoriesCompanion.insert(
+              color: Value(i % 12),
               id: newId(),
               name: tr(name),
               icon: icon,

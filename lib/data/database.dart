@@ -27,10 +27,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      // Additive only: user tables are never dropped.
+      if (from < 2) {
+        await m.addColumn(categories, categories.color);
+        // Twelve colours, handed out in the order the categories are listed.
+        await customStatement('UPDATE category SET color = sort % 12');
+      }
+    },
     onCreate: (m) async {
       await m.createAll();
       await customStatement(

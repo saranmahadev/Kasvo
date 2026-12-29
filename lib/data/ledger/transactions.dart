@@ -236,7 +236,8 @@ extension LedgerTransactions on Ledger {
         .customSelect(
           '''
       SELECT t.*, a.name AS account_name, b.name AS to_name,
-        c.name AS category_name, c.icon AS category_icon, p.name AS payer,
+        c.name AS category_name, c.icon AS category_icon,
+        c.color AS category_color, p.name AS payer,
         (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
           WHERE r.refund_of = t.id AND r.deleted_at IS NULL) AS refunded
       FROM txn t
@@ -289,6 +290,7 @@ extension LedgerTransactions on Ledger {
           categoryId: r.readNullable<String>('category_id'),
           categoryName: r.readNullable<String>('category_name'),
           categoryIcon: r.readNullable<String>('category_icon'),
+          categoryColor: r.readNullable<int>('category_color'),
           title: r.read<String>('title'),
           note: r.read<String>('note'),
           at: DateTime.fromMillisecondsSinceEpoch(r.read<int>('at_ms')),

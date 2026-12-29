@@ -35,6 +35,7 @@ class TxnTile extends StatelessWidget {
           trf('your share {money}', {'money': deps.money(txn.share)}),
       ].join(' · '),
       icon: txnIcon(txn),
+      colour: txn.kind == TxnKind.expense ? txn.categoryColor : null,
       value: '$sign${deps.money(txn.amount)}',
       valueColor: sign == '+' ? context.tokens.link : null,
       onTap: () => push(context, TxnDetailScreen(deps: deps, id: txn.id)),

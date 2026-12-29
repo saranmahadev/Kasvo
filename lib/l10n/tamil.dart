@@ -691,4 +691,6 @@ const tamil = <String, String>{
   'Wrong passphrase, or the file is damaged':
       'தவறான கடவுச்சொற்றொடர், அல்லது கோப்பு சேதமடைந்துள்ளது',
   'This backup is from a newer Kasvo. Update first.': 'இந்தக் காப்புப்பிரதி புதிய Kasvo பதிப்பிலிருந்து வந்தது. முதலில் புதுப்பிக்கவும்.',
+  'Colour': 'நிறம்',
+  'Colour {n}': 'நிறம் {n}',
 };

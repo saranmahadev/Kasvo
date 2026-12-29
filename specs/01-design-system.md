@@ -4,20 +4,26 @@ Source of truth for colours: `lib/design/tokens.dart`. Font: Inter (bundled, SIL
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| ground | `#F5F7F2` | `#0E1512` | screen background |
-| surface | `#FFFFFF` | `#17211D` | cards |
-| surfaceAlt | `#EDF2EC` | `#1F2C27` | keypad extras, inputs |
-| hairline | `#DDE5DF` | `#2C3D36` | dividers |
-| ink | `#123C32` | `#E7F1EC` | text |
-| inkMuted | `#4A6159` | `#A3B8AF` | secondary text |
-| action / onAction | `#123C32` / `#FFFFFF` | `#55B89A` / `#08231C` | main buttons |
-| accent / onAccent | `#55B89A` / `#0C2B23` | `#55B89A` / `#08231C` | highlights, save |
-| link | `#1D6B53` | `#7FD0B5` | links, positive amounts |
-| tint | `#E3F2EC` | `#1D382F` | notes, selected nav |
-| hero / onHero | `#123C32` / `#FFFFFF` | `#123C32` / `#FFFFFF` | the daily amount card |
-| warn / warnTint | `#9A3D1B` / `#FBEAE2` | `#F2A98A` / `#3D251B` | owed by you, warnings |
+| ground | `#F6FAF8` | `#0C1411` | screen background |
+| surface | `#FFFFFF` | `#16211D` | cards |
+| hairline | `#E3ECE8` | `#28372F` | dividers |
+| ink | `#10231D` | `#ECF6F2` | text |
+| inkMuted | `#52665F` | `#A6BCB4` | secondary text |
+| action | `#087F5B` | `#38D9A9` | main buttons |
+| onAction | `#FFFFFF` | `#04231A` | on main buttons |
+| accent | `#20C997` | `#38D9A9` | highlights |
+| onAccent | `#04231A` | `#04231A` | on highlights |
+| link | `#087F5B` | `#63E6BE` | links, money in |
+| tint | `#E3F8EF` | `#153C30` | notes, selected |
+| hero | `#087F5B` | `#0B6B4E` | main figure card, top |
+| heroEnd | `#0A5F49` | `#08402F` | main figure card, bottom |
+| onHero | `#FFFFFF` | `#FFFFFF` | on the card |
+| warn | `#C2410C` | `#FFA94D` | owed by you, warnings |
 
-Palette given by the owner: primary `#123C32`, secondary `#1D6B53`, accent `#55B89A`, background `#F5F7F2`, surface `#FFFFFF`.
+Fresh green, chosen from board `V11Themes`.
+
+Twelve category colours (`categories`): orange, green, blue, gold, purple, pink,
+teal, red, indigo, cyan, brown, slate. Each is a mark and a tile behind it.
 
 ## Rules
 - Accent is a fill, never text on a light surface.

@@ -184,25 +184,49 @@ class SectionLabel extends StatelessWidget {
 
 /// A rounded surface holding rows or content.
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.children, this.color, this.padding});
+  const Panel({
+    super.key,
+    required this.children,
+    this.color,
+    this.padding,
+    this.hero = false,
+  });
 
   final List<Widget> children;
   final Color? color;
+
+  /// The deep green card that carries a main figure.
+  final bool hero;
   final EdgeInsets? padding;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: color ?? context.tokens.surface,
-    borderRadius: BorderRadius.circular(18),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final body = Padding(
       padding: padding ?? EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
       ),
-    ),
-  );
+    );
+    return Material(
+      color: hero ? t.hero : color ?? t.surface,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: hero
+          ? Ink(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [t.hero, t.heroEnd],
+                ),
+              ),
+              child: body,
+            )
+          : body,
+    );
+  }
 }
 
 class ItemRow extends StatelessWidget {
@@ -215,7 +239,11 @@ class ItemRow extends StatelessWidget {
     this.valueColor,
     this.trailing,
     this.onTap,
+    this.colour,
   });
+
+  /// A category colour for the icon.
+  final int? colour;
 
   final String title;
   final String? subtitle, value;
@@ -245,8 +273,14 @@ class ItemRow extends StatelessWidget {
       leading: icon == null
           ? null
           : CircleAvatar(
-              backgroundColor: t.tint,
-              child: Icon(icon, size: 20, color: t.ink),
+              backgroundColor: colour == null
+                  ? t.tint
+                  : t.categories[colour!].$2,
+              child: Icon(
+                icon,
+                size: 20,
+                color: colour == null ? t.ink : t.categories[colour!].$1,
+              ),
             ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: subtitle == null || subtitle!.isEmpty
@@ -381,7 +415,7 @@ class Figure extends StatelessWidget {
     final t = context.tokens;
     final ink = hero ? t.onHero : t.ink;
     return Panel(
-      color: hero ? t.hero : null,
+      hero: hero,
       padding: const EdgeInsets.all(20),
       children: [
         Text(caption, style: TextStyle(color: ink)),

@@ -134,7 +134,7 @@ class _Summary extends StatelessWidget {
     final t = context.tokens;
     final ink = TextStyle(color: t.onHero);
     return Panel(
-      color: t.hero,
+      hero: true,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),

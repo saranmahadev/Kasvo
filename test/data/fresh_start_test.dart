@@ -31,7 +31,6 @@ void main() {
       }),
       isEmpty,
     );
-    expect(db.schemaVersion, 1);
     await db.close();
   });
 

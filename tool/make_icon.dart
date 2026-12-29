@@ -10,8 +10,8 @@ const res = 'android/app/src/main/res';
 
 /// Centre, radius, inner and outer colour of each orb.
 const orbs = [
-  (118, 124, 235, '8FD9C0', '55B89A'),
-  (440, 300, 205, '2E8267', '1D6B53'),
+  (118, 124, 235, '8CE9C8', '20C997'),
+  (440, 300, 205, '2E9E77', '087F5B'),
   (150, 468, 195, 'FBE3B4', 'F2C879'),
 ];
 
@@ -59,7 +59,7 @@ $inside
 void main() {
   vector(
     'ic_launcher_background',
-    '\n    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#F5F7F2" />',
+    '\n    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#F6FAF8" />',
     [
       for (final (x, y, r, inner, outer) in orbs)
         radial(circle(x, y, r), x, y, r, [
@@ -81,7 +81,7 @@ void main() {
       ]),
       '        <path android:pathData="${circle(256, 256, 160)}" android:fillColor="#FFEFF6F2"\n'
           '            android:fillAlpha="0.86" android:strokeColor="#FFFFFF" android:strokeWidth="3" />',
-      growth(['#123C32', '#1D6B53', '#55B89A']),
+      growth(['#0A5F49', '#087F5B', '#20C997']),
     ].join('\n'),
   );
   // Android 13 tints this one to match the wallpaper.

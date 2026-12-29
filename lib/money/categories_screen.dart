@@ -9,6 +9,7 @@ import '../data/ledger.dart';
 import '../data/organise.dart';
 import '../l10n/tr.dart';
 import '../design/icons.dart';
+import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../domain/money.dart';
 import '../domain/period.dart';
@@ -51,6 +52,7 @@ class CategoriesScreen extends StatelessWidget {
               ItemRow(
                 title: c.parentId == null ? c.name : '↳ ${c.name}',
                 icon: categoryIcon(c.icon),
+                colour: c.color,
                 subtitle: data.$2[c.id] == null
                     ? null
                     : trf('Budget {money} a month', {
@@ -87,6 +89,9 @@ class _CategoryFormState extends State<CategoryForm> {
   late final _limit = TextEditingController(text: widget.limit?.plain ?? '');
   late bool _countsSafe = edit?.countsSafe ?? true;
   late String _parent = edit?.parentId ?? '';
+
+  /// Null lets a new category take the least used.
+  late int? _colour = edit?.color;
   List<CategoryRow> _all = [];
 
   @override
@@ -131,6 +136,7 @@ class _CategoryFormState extends State<CategoryForm> {
       icon: _icon,
       limit: limit,
       countsSafe: _countsSafe,
+      color: _colour,
     );
   }
 
@@ -183,6 +189,27 @@ class _CategoryFormState extends State<CategoryForm> {
         title: Text(tr('Count in safe to spend')),
         value: _countsSafe,
         onChanged: (v) => setState(() => _countsSafe = v),
+      ),
+      SectionLabel(tr('Colour')),
+      Wrap(
+        children: [
+          for (final (i, (mark, tile)) in context.tokens.categories.indexed)
+            IconButton(
+              key: Key('colour-$i'),
+              tooltip: trf('Colour {n}', {'n': '${i + 1}'}),
+              isSelected: i == _colour,
+              onPressed: () => setState(() => _colour = i),
+              icon: CircleAvatar(
+                radius: 16,
+                backgroundColor: tile,
+                child: Icon(
+                  i == _colour ? Icons.check : Icons.circle,
+                  size: 16,
+                  color: mark,
+                ),
+              ),
+            ),
+        ],
       ),
       SectionLabel(tr('Icon')),
       Wrap(
