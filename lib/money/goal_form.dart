@@ -133,7 +133,7 @@ class _GoalFormState extends State<GoalForm> {
       ),
       Field(
         key: const Key('goal-target'),
-        label: tr('Target (leave empty to just keep money)'),
+        label: tr('Target (optional)'),
         controller: _target,
         number: true,
       ),
