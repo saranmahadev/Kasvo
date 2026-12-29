@@ -90,4 +90,83 @@ void main() {
       isTrue,
     );
   });
+
+  test('RPT-7 RPT-8 a page for each line adds up', () async {
+    final (h, bank) = await set();
+    final food = (await h.ledger.categories()).first.id;
+    final snacks = await h.ledger.addCategory('Snacks', parentId: food);
+    await h.ledger.addTxn(
+      TxnDraft.expense(
+        const Money(5000),
+        bank,
+        categoryId: snacks,
+        place: 'Olive',
+      ),
+    );
+    for (final by in [
+      GroupBy.category,
+      GroupBy.account,
+      GroupBy.tag,
+      GroupBy.place,
+    ]) {
+      final report = await h.ledger.breakdown('2026-01-01', '2026-01-31', by);
+      for (final (name, amount) in report.lines) {
+        final d = await h.ledger.detail(
+          by,
+          name,
+          from: '2026-01-01',
+          to: '2026-01-31',
+          beforeFrom: '2025-12-01',
+          beforeTo: '2025-12-31',
+        );
+        expect(d.total, amount, reason: '${by.name} $name');
+        expect(d.months, hasLength(6));
+        expect(d.months.last.$2, amount);
+        for (final parts in [d.parts, d.places]) {
+          expect(
+            parts.fold(Money.zero, (s, p) => s + p.$2),
+            amount,
+            reason: '${by.name} $name',
+          );
+        }
+        expect(d.biggest, isNotEmpty);
+      }
+    }
+    await h.db.close();
+  });
+
+  test('RPT-3 changes and months recorded', () async {
+    final (h, _) = await set();
+    expect(await h.ledger.monthsRecorded(), 2);
+    final changes = await h.ledger.changes();
+    expect(changes.first.$1, 'Food');
+    expect(changes.first.$2, const Money(60000));
+    await h.db.close();
+  });
+
+  testWidgets('RPT-7 RPT-9 RPT-10 from Activity to each page', (t) async {
+    final (h, _) = await set();
+    await h.start(t);
+    await tapAndSettle(t, find.byKey(const Key('tab-activity')));
+    await tapAndSettle(t, find.byKey(const Key('calendar')));
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await tapAndSettle(t, find.byKey(const Key('trends')));
+    expect(find.text('Changed most'), findsOneWidget);
+    await tapAndSettle(t, find.text('3 months'));
+    expect(find.bySemanticsLabel(RegExp('Jan: ₹600')), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await tapAndSettle(t, find.byKey(const Key('reports')));
+    expect(find.text('Trends and money flow'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Food 100%')), findsOneWidget);
+    await tapAndSettle(t, find.text('Food'));
+    expect(find.text('Six months'), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.text('Olive'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await h.db.close();
+  });
 }
