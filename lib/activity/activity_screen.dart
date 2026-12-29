@@ -8,7 +8,9 @@ import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
 import '../l10n/tr.dart';
+import '../reports/calendar_screen.dart';
 import '../reports/reports_screen.dart';
+import '../reports/trends_screen.dart';
 import 'txn_row.dart';
 
 class ActivityScreen extends StatefulWidget {
@@ -56,10 +58,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 icon: const Icon(Icons.calendar_month_outlined),
               ),
               IconButton(
+                key: const Key('trends'),
+                tooltip: tr('Trends'),
+                onPressed: () => push(context, TrendsScreen(deps: deps)),
+                icon: const Icon(Icons.trending_up),
+              ),
+              IconButton(
                 key: const Key('reports'),
                 tooltip: tr('Reports'),
                 onPressed: () => push(context, ReportsScreen(deps: deps)),
-                icon: const Icon(Icons.pie_chart_outline),
+                icon: const Icon(Icons.analytics_outlined),
               ),
             ],
           ),

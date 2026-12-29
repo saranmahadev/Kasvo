@@ -21,7 +21,11 @@ import 'package:kasvo/money/money_screen.dart';
 import 'package:kasvo/money/worth_screen.dart';
 import 'package:kasvo/reports/pdf_screen.dart';
 import 'package:kasvo/reports/period_picker.dart';
+import 'package:kasvo/data/reports.dart';
+import 'package:kasvo/reports/calendar_screen.dart';
+import 'package:kasvo/reports/group_screen.dart';
 import 'package:kasvo/reports/reports_screen.dart';
+import 'package:kasvo/reports/trends_screen.dart';
 import 'package:kasvo/settings/export_screen.dart';
 import 'package:kasvo/settings/extras_screen.dart';
 import 'package:kasvo/settings/feedback_screen.dart';
@@ -63,6 +67,13 @@ final screens = <String, Widget Function(Deps)>{
   'net worth': (d) => NetWorthScreen(deps: d),
   'reports': (d) => ReportsScreen(deps: d),
   'calendar': (d) => CalendarScreen(deps: d),
+  'trends': (d) => TrendsScreen(deps: d),
+  'category page': (d) => GroupScreen(
+    deps: d,
+    by: GroupBy.category,
+    name: 'Food',
+    period: ReportPeriod.of(Span.month, d.ledger.clock()),
+  ),
   'pdf': (d) =>
       PdfScreen(deps: d, period: ReportPeriod.of(Span.month, testNow)),
   'profile': (d) => ProfileScreen(deps: d),

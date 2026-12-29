@@ -254,7 +254,11 @@ class ItemRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.colour,
+    this.leading,
   });
+
+  /// Shown in place of the icon.
+  final Widget? leading;
 
   /// A category colour for the icon.
   final int? colour;
@@ -285,7 +289,7 @@ class ItemRow extends StatelessWidget {
       onTap: onTap,
       minTileHeight: 56,
       leading: icon == null
-          ? null
+          ? leading
           : CircleAvatar(
               backgroundColor: colour == null
                   ? t.tint

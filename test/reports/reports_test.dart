@@ -94,7 +94,8 @@ void main() {
   test('RPT-7 RPT-8 a page for each line adds up', () async {
     final (h, bank) = await set();
     final food = (await h.ledger.categories()).first.id;
-    final snacks = await h.ledger.addCategory('Snacks', parentId: food);
+    final snacks = await h.ledger.addCategory('Snacks', icon: 'food');
+    await h.ledger.setParent(snacks, food);
     await h.ledger.addTxn(
       TxnDraft.expense(
         const Money(5000),
@@ -122,12 +123,11 @@ void main() {
         expect(d.total, amount, reason: '${by.name} $name');
         expect(d.months, hasLength(6));
         expect(d.months.last.$2, amount);
-        for (final parts in [d.parts, d.places]) {
-          expect(
-            parts.fold(Money.zero, (s, p) => s + p.$2),
-            amount,
-            reason: '${by.name} $name',
-          );
+        for (final sum in [
+          d.parts.fold(Money.zero, (s, p) => s + p.$2),
+          d.places.fold(Money.zero, (s, p) => s + p.$2),
+        ]) {
+          expect(sum, amount, reason: '${by.name} $name');
         }
         expect(d.biggest, isNotEmpty);
       }
