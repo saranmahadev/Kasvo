@@ -1,10 +1,7 @@
-import '../feedback/cues.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/tr.dart';
 import '../app/deps.dart';
-import '../data/ledger.dart';
 import '../data/plan.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
@@ -78,7 +75,7 @@ class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
                 ItemRow(title: tr('Bills before payday'), value: less(p.bills)),
                 ItemRow(title: tr('Card dues'), value: less(p.cardDue)),
                 ItemRow(title: tr('You owe people'), value: less(p.youOwe)),
-                ItemRow(title: tr('Set aside'), value: less(p.setAside)),
+                ItemRow(title: tr('Held for goals'), value: less(p.setAside)),
                 ItemRow(
                   title: tr('Free until payday'),
                   value: deps.money(p.result.free),
@@ -105,7 +102,7 @@ class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
               Padding(padding: const EdgeInsets.all(8), child: Text(verdict)),
             const SizedBox(height: 16),
             BigButton(
-              tr('Payday and set-asides'),
+              tr('Payday'),
               quiet: true,
               onPressed: () => push(context, PaydayScreen(deps: deps)),
             ),
@@ -137,115 +134,32 @@ class PaydayScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Watch<((Cycle, DateTime), List<SetAsideRow>)>(
-        on: deps.ledger,
-        load: () async =>
-            (await deps.ledger.payday(), await deps.ledger.setAsides()),
-        builder: (context, data) {
-          final ((cycle, anchor), asides) = data;
-          return SubPage(
-            title: tr('Payday and set-asides'),
-            children: [
-              SectionLabel(tr('How often are you paid?')),
-              Choices<Cycle>(
-                options: [for (final c in Cycle.values) (c, tr(c.label))],
-                value: cycle,
-                onChanged: (c) => deps.ledger.setPayday(c, anchor),
-              ),
-              if (cycle != Cycle.irregular)
-                Panel(
-                  children: [
-                    ItemRow(
-                      title: tr('A payday'),
-                      value: shortDay(dayOf(anchor)),
-                      onTap: () => _pickDate(context, cycle, anchor),
-                    ),
-                  ],
+  Widget build(BuildContext context) => Watch<(Cycle, DateTime)>(
+    on: deps.ledger,
+    load: deps.ledger.payday,
+    builder: (context, data) {
+      final (cycle, anchor) = data;
+      return SubPage(
+        title: tr('Payday'),
+        children: [
+          SectionLabel(tr('How often are you paid?')),
+          Choices<Cycle>(
+            options: [for (final c in Cycle.values) (c, tr(c.label))],
+            value: cycle,
+            onChanged: (c) => deps.ledger.setPayday(c, anchor),
+          ),
+          if (cycle != Cycle.irregular)
+            Panel(
+              children: [
+                ItemRow(
+                  title: tr('A payday'),
+                  value: shortDay(dayOf(anchor)),
+                  onTap: () => _pickDate(context, cycle, anchor),
                 ),
-              SectionLabel(tr('Set aside (tap to release)')),
-              if (asides.isNotEmpty)
-                Panel(
-                  children: [
-                    for (final a in asides)
-                      ItemRow(
-                        title: a.name,
-                        value: deps.money(Money(a.amount)),
-                        onTap: () async {
-                          final yes = await confirm(
-                            context,
-                            title: trf('Release {name}?', {'name': a.name}),
-                            body: tr(
-                              'This money goes back into your daily number.',
-                            ),
-                            action: tr('Release'),
-                          );
-                          if (yes) await deps.ledger.removeSetAside(a.id);
-                        },
-                      ),
-                  ],
-                ),
-              const SizedBox(height: 8),
-              BigButton(
-                tr('Set money aside'),
-                quiet: true,
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => _SetAsideDialog(deps),
-                ),
-              ),
-            ],
-          );
-        },
+              ],
+            ),
+        ],
       );
-}
-
-class _SetAsideDialog extends StatefulWidget {
-  const _SetAsideDialog(this.deps);
-
-  final Deps deps;
-
-  @override
-  State<_SetAsideDialog> createState() => _SetAsideDialogState();
-}
-
-class _SetAsideDialogState extends State<_SetAsideDialog> {
-  final _name = TextEditingController();
-  final _amount = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _amount.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final amount = Money.tryParse(_amount.text);
-    if (_name.text.trim().isEmpty || amount == null || amount.minor <= 0) {
-      return;
-    }
-    Navigator.pop(context);
-    await widget.deps.ledger.addSetAside(_name.text.trim(), amount);
-    cues.play(Cue.saved);
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(tr('Set money aside')),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Field(label: tr('For'), controller: _name),
-        Field(label: tr('Amount'), controller: _amount, number: true),
-      ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(tr('Cancel')),
-      ),
-      TextButton(onPressed: _save, child: Text(tr('Save'))),
-    ],
+    },
   );
 }

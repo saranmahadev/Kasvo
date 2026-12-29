@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/ledger.dart';
 import 'package:kasvo/data/wealth.dart';
-import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/domain/reminders.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +16,7 @@ void main() {
     await h.ledger.seedDefaults();
     await h.ledger.setSetting('setup.step', 'habits');
     await h.start(t, setUp: false);
-    expect(find.text('6 of 7'), findsOneWidget);
+    expect(find.text('5 of 6'), findsOneWidget);
     await tapAndSettle(t, find.byKey(const Key('choice-Health')));
     await tapAndSettle(t, find.text('Evening check-in'));
     await tapAndSettle(t, find.byKey(const Key('choice-Dark')));
@@ -26,7 +25,7 @@ void main() {
     expect((await h.ledger.categories()).first.icon, 'health');
     expect(h.device.reminders, isNotEmpty);
 
-    expect(find.text('7 of 7'), findsOneWidget);
+    expect(find.text('6 of 6'), findsOneWidget);
     await tapAndSettle(t, find.text('Remind me to back up'));
     await t.enterText(find.byKey(const Key('passphrase')), 'long enough');
     await t.enterText(find.byKey(const Key('passphrase-again')), 'long enough');

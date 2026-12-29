@@ -52,8 +52,7 @@ class _OnboardingState extends State<Onboarding> {
     'currency': 'start',
     'accounts': 'currency',
     'bills': 'accounts',
-    'aside': 'bills',
-    'pin': 'aside',
+    'pin': 'bills',
     'habits': 'pin',
     'backup': 'habits',
     'ready': 'backup',
@@ -85,10 +84,10 @@ class _OnboardingState extends State<Onboarding> {
     ),
     'currency' => CurrencyStep(deps: deps, onNext: () => _go('accounts')),
     'accounts' => AccountsStep(deps: deps, onNext: () => _go('bills')),
-    'bills' => BillsStep(deps: deps, onNext: () => _go('aside')),
-    'aside' => AsideStep(deps: deps, onNext: () => _go('pin')),
-    'pin' => SetupStep(
-      number: 5,
+    'bills' => BillsStep(deps: deps, onNext: () => _go('pin')),
+    // Left there by an earlier version, at a step since removed.
+    'pin' || 'aside' => SetupStep(
+      number: 4,
       title: tr('Protect Kasvo'),
       why: tr('The PIN locks the app. Your data is already encrypted.'),
       onSkip: () => _go('habits'),

@@ -67,7 +67,7 @@ class SettingsScreen extends StatelessWidget {
           Panel(
             children: [
               row(
-                tr('Payday and set-asides'),
+                tr('Payday'),
                 Icons.savings_outlined,
                 PaydayScreen(deps: deps),
               ),

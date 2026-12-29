@@ -1,4 +1,5 @@
 import '../data/ledger.dart';
+import '../data/wealth.dart';
 import '../l10n/tr.dart';
 import '../data/plan.dart';
 import '../domain/money.dart';
@@ -54,6 +55,10 @@ Future<void> loadSample(Ledger ledger) async {
     accountId: bank,
     categoryId: categories['bills'],
   );
-  await ledger.addSetAside(tr('Travel'), const Money(300000));
+  final trip = await ledger.addGoal(
+    name: tr('Travel'),
+    target: const Money(1000000),
+  );
+  await ledger.addToGoal(trip, const Money(300000));
   await ledger.setSetting('sample', 'yes');
 }

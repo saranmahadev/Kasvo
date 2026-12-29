@@ -22,6 +22,7 @@ import '../domain/day.dart';
 import '../domain/money.dart';
 import '../domain/season.dart' as season;
 import '../l10n/tr.dart';
+import '../money/goals_screen.dart';
 import '../money/bills_screen.dart';
 import '../money/budgets_screen.dart';
 import '../money/loans_screen.dart';
@@ -275,8 +276,8 @@ class HomeScreen extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () => push(context, PaydayScreen(deps: deps)),
-                child: Text(tr('Use a set-aside')),
+                onPressed: () => push(context, GoalsScreen(deps: deps)),
+                child: Text(tr('Use money from a goal')),
               ),
             ),
           if (!data.noMoney)

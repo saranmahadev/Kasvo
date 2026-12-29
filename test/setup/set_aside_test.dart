@@ -3,6 +3,7 @@ import 'package:kasvo/data/backup.dart';
 import 'package:kasvo/data/database.dart';
 import 'package:kasvo/data/ledger.dart';
 import 'package:kasvo/data/milestones.dart';
+import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/data/wealth.dart';
 import 'package:kasvo/domain/money.dart';
 

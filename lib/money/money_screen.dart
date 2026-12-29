@@ -46,7 +46,7 @@ class MoneyScreen extends StatelessWidget {
             ? s + a.balance
             : s,
       );
-      // Money to spend, then money kept aside, then cards to pay.
+      // Money to spend, then money not counted daily, then cards to pay.
       int order(AccountView a) =>
           a.type == AccountType.card ? 2 : (a.spendable ? 0 : 1);
       final sorted = [
@@ -74,7 +74,7 @@ class MoneyScreen extends StatelessWidget {
                     title: a.name,
                     // Said only where it changes what the money is.
                     subtitle: switch (order(a)) {
-                      1 => tr('Kept aside'),
+                      1 => tr('Not in your daily number'),
                       2 => tr('To pay'),
                       _ => null,
                     },
@@ -267,8 +267,8 @@ class ManageMoneyScreen extends StatelessWidget {
           Panel(
             children: [
               row(
-                tr('Payday and set-asides'),
-                tr('Money kept out of your daily number'),
+                tr('Payday'),
+                tr('When your money comes in'),
                 Icons.savings_outlined,
                 PaydayScreen(deps: deps),
               ),

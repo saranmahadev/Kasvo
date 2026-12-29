@@ -62,7 +62,10 @@ extension Milestones on Ledger {
         'goal',
         'Goal reached',
         'Fill a savings goal',
-        (await goals()).any((g) => g.saved.compareTo(g.target) >= 0),
+        // A converted set-aside was never saved up for.
+        (await goals()).any(
+          (g) => !g.id.startsWith('aside-') && g.saved.compareTo(g.target) >= 0,
+        ),
       ),
       Milestone(
         'safe',

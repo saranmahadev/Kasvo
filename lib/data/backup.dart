@@ -144,4 +144,5 @@ Future<void> restoreBackup(
     if (schema < 6) await db.limitsToBudgets();
   });
   await ledger.changed();
+  await ledger.convertSetAsides();
 }

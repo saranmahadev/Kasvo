@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../app/deps.dart';
 import '../data/ledger.dart';
 import '../data/wealth.dart';
-import '../data/plan.dart';
-import '../home/safe_screen.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
@@ -42,26 +40,6 @@ class GoalsScreen extends StatelessWidget {
       children: [
         if (goals.isEmpty)
           Text(tr('A goal keeps money aside for something you want.')),
-        Watch<List<SetAsideRow>>(
-          on: deps.ledger,
-          load: deps.ledger.setAsides,
-          builder: (context, asides) => asides.isEmpty
-              ? const SizedBox()
-              : Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Panel(
-                    children: [
-                      for (final a in asides)
-                        ItemRow(
-                          title: a.name,
-                          subtitle: tr('Kept out of your daily number'),
-                          value: deps.money(Money(a.amount)),
-                          onTap: () => push(context, PaydayScreen(deps: deps)),
-                        ),
-                    ],
-                  ),
-                ),
-        ),
         for (final g in goals) ...[
           Panel(
             children: [

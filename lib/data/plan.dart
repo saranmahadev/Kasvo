@@ -224,28 +224,6 @@ extension Planning on Ledger {
     );
   }
 
-  Future<List<SetAsideRow>> setAsides() =>
-      (db.select(db.setAsides)..where((s) => s.deletedAt.isNull())).get();
-
-  Future<String> addSetAside(String name, Money amount) async {
-    if (amount.minor <= 0) throw ArgumentError.value(amount, 'amount');
-    final id = newId();
-    await db
-        .into(db.setAsides)
-        .insert(
-          SetAsidesCompanion.insert(id: id, name: name, amount: amount.minor),
-        );
-    await changed();
-    return id;
-  }
-
-  Future<void> removeSetAside(String id) async {
-    await (db.update(db.setAsides)..where((s) => s.id.equals(id))).write(
-      SetAsidesCompanion(deletedAt: Value(clock().millisecondsSinceEpoch)),
-    );
-    await changed();
-  }
-
   /// Today's expenses that the daily amount is for.
   Future<Money> _spentFromDaily() async {
     final r = await db
@@ -319,9 +297,7 @@ extension Planning on Ledger {
     for (final p in await people()) {
       if (p.balance.isNegative) youOwe -= p.balance.minor;
     }
-    final aside =
-        (await setAsides()).fold(0, (s, a) => s + a.amount) +
-        (await heldForGoals()).minor;
+    final aside = (await heldForGoals()).minor;
     final spent = await _spentFromDaily();
 
     return Plan(

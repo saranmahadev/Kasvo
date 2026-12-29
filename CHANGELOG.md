@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Set-asides are removed, from setup and everywhere else. Money already set
+  aside is now a goal of the same name.
+
 ## 1.0.2
 
 - A new app icon after Moment's: soft orbs, a pane of glass and three rising dots,

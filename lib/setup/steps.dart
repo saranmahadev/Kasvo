@@ -129,7 +129,7 @@ class SetupStart extends StatelessWidget {
               children: [
                 ItemRow(
                   title: tr('Set up my money'),
-                  subtitle: tr('Seven short steps'),
+                  subtitle: tr('Six short steps'),
                   icon: Icons.tune,
                   onTap: onSetUp,
                 ),
@@ -194,7 +194,7 @@ class SetupStep extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            LinearProgressIndicator(value: number / 7),
+            LinearProgressIndicator(value: number / 6),
             if (SetupBack.of(context) case final back?)
               Align(
                 alignment: Alignment.centerLeft,
@@ -209,7 +209,7 @@ class SetupStep extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Text(trf('{number} of 7', {'number': number})),
+                  Text(trf('{number} of 6', {'number': number})),
                   TabTitle(title),
                   Text(why),
                   ...children,
@@ -429,7 +429,6 @@ class _AccountsStepState extends State<AccountsStep> with _Inputs {
           key: Key('balance-$name'),
           label: switch (type) {
             AccountType.card => trf('{name}: amount you owe', {'name': name}),
-            AccountType.savings => trf('{name}: kept aside', {'name': name}),
             _ => trf('{name}: balance', {'name': name}),
           },
           controller: input(name),
@@ -564,93 +563,4 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
         ),
     ],
   );
-}
-
-class AsideStep extends StatefulWidget {
-  const AsideStep({super.key, required this.deps, required this.onNext});
-
-  final Deps deps;
-  final VoidCallback onNext;
-
-  @override
-  State<AsideStep> createState() => _AsideStepState();
-}
-
-class _AsideStepState extends State<AsideStep> with _Inputs {
-  Plan? _plan;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.deps.ledger.plan().then((p) {
-      if (mounted) setState(() => _plan = p);
-    });
-    widget.deps.ledger.setAsides().then((asides) {
-      final mine = asides.where((a) => a.name == tr('Kept aside'));
-      if (mounted && mine.isNotEmpty) {
-        setState(() => input('aside').text = Money(mine.first.amount).plain);
-      }
-    });
-  }
-
-  Money _daily(Plan p, Money aside) {
-    final pool = (p.result.free - aside).minor + p.spentToday.minor;
-    return Money(pool < 0 ? 0 : pool ~/ p.result.days ~/ 100 * 100);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final plan = _plan;
-    final value = amount('aside') ?? Money.zero;
-    return SetupStep(
-      number: 4,
-      title: tr('Put something aside?'),
-      why: tr('Kasvo keeps this out of your daily number.'),
-      onContinue: () => once('setup.aside', () async {
-        final text = input('aside').text.trim();
-        final typed = Money.tryParse(text);
-        if (text.isNotEmpty && typed == null) {
-          return refuse(ScaffoldMessenger.of(context), tr('Check the amount'));
-        }
-        final ledger = widget.deps.ledger;
-        for (final old in await ledger.setAsides()) {
-          if (old.name == tr('Kept aside')) {
-            await ledger.removeSetAside(old.id);
-          }
-        }
-        if (typed != null && typed.minor > 0) {
-          await ledger.addSetAside(tr('Kept aside'), typed);
-        }
-        cues.play(Cue.saved);
-        widget.onNext();
-      }),
-      onSkip: widget.onNext,
-      children: [
-        Field(
-          key: const Key('set-aside'),
-          label: tr('Amount'),
-          controller: input('aside'),
-          number: true,
-          onChanged: (_) => setState(() {}),
-        ),
-        if (plan != null) ...[
-          const SizedBox(height: 16),
-          Text(
-            trf('Daily number without this: {daily}', {
-              'daily': widget.deps.money(_daily(plan, Money.zero)),
-            }),
-          ),
-          Text(
-            trf('With it set aside: {daily}', {
-              'daily': widget.deps.money(_daily(plan, value)),
-            }),
-            style: TextStyle(
-              color: context.tokens.link,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
 }
