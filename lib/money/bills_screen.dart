@@ -23,7 +23,7 @@ Future<void> quickPay(BuildContext context, Deps deps, BillView bill) {
   final messenger = ScaffoldMessenger.of(context);
   return once('pay.${bill.id}', () async {
     final open = [for (final a in await deps.ledger.accounts()) a.id];
-    final home = await deps.ledger.accounts(homeOnly: true);
+    final home = await deps.ledger.accounts();
     // A hidden account is never paid from.
     final account =
         [
@@ -120,7 +120,7 @@ class _BillFormState extends State<BillForm> {
   }
 
   Future<void> _load() async {
-    final accounts = await widget.deps.ledger.accounts(homeOnly: true);
+    final accounts = await widget.deps.ledger.accounts();
     final categories = await widget.deps.ledger.categories();
     if (!mounted) return;
     setState(() {

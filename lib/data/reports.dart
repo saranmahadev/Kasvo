@@ -108,7 +108,7 @@ extension Reporting on Ledger {
     };
     var came = 0, repaid = 0;
     for (final t in await txns(from: from, to: to)) {
-      if (t.kind == TxnKind.income) came += t.toHome(t.amount).minor;
+      if (t.kind == TxnKind.income) came += t.amount.minor;
       if (t.kind == TxnKind.transfer && loans.contains(t.toAccountId)) {
         repaid += t.amount.minor;
       }
@@ -137,7 +137,7 @@ extension Reporting on Ledger {
       final day = parseDay(t.day).day;
       final (came, went) = out[day] ?? (Money.zero, Money.zero);
       out[day] = (
-        t.kind == TxnKind.income ? came + t.toHome(t.amount) : came,
+        t.kind == TxnKind.income ? came + t.amount : came,
         went + t.spending,
       );
     }

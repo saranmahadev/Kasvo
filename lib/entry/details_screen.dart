@@ -2,8 +2,6 @@ import '../feedback/cues.dart';
 
 import 'dart:typed_data';
 
-import '../feedback/cue_widgets.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
@@ -13,23 +11,14 @@ import '../l10n/tr.dart';
 
 /// The optional parts of an expense.
 class Details {
-  const Details({
-    this.tags = const {},
-    this.place = '',
-    this.receipt,
-    this.template = false,
-  });
+  const Details({this.tags = const {}, this.place = '', this.receipt});
 
   /// Tag ids.
   final Set<String> tags;
   final String place;
   final Uint8List? receipt;
 
-  /// Whether to keep this entry as a template.
-  final bool template;
-
-  bool get isEmpty =>
-      tags.isEmpty && place.isEmpty && receipt == null && !template;
+  bool get isEmpty => tags.isEmpty && place.isEmpty && receipt == null;
 }
 
 class DetailsScreen extends StatefulWidget {
@@ -47,7 +36,6 @@ class _DetailsScreenState extends State<DetailsScreen> {
   final _tag = TextEditingController();
   late final _chosen = {...widget.initial.tags};
   late Uint8List? _receipt = widget.initial.receipt;
-  late bool _template = widget.initial.template;
   List<TagRow> _tags = [];
   List<String> _places = [];
 
@@ -95,12 +83,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
       tr('Done'),
       key: const Key('done'),
       onPressed: () => Navigator.of(context).pop(
-        Details(
-          tags: _chosen,
-          place: _place.text.trim(),
-          receipt: _receipt,
-          template: _template,
-        ),
+        Details(tags: _chosen, place: _place.text.trim(), receipt: _receipt),
       ),
     ),
     children: [
@@ -173,13 +156,6 @@ class _DetailsScreenState extends State<DetailsScreen> {
             ),
           ),
         ],
-      ),
-      const SizedBox(height: 8),
-      CueSwitch(
-        title: Text(tr('Save as a template')),
-        subtitle: Text(tr('One tap next time')),
-        value: _template,
-        onChanged: (v) => setState(() => _template = v),
       ),
     ],
   );

@@ -81,13 +81,7 @@ class TxnDetailScreen extends StatelessWidget {
       return SubPage(
         title: tr(t.kind.label),
         children: [
-          Figure(
-            caption: t.label,
-            value: deps.money(t.amount, t.currency),
-            note: t.homeAmount == null
-                ? null
-                : '≈ ${deps.money(t.homeAmount!)}',
-          ),
+          Figure(caption: t.label, value: deps.money(t.amount)),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -152,11 +146,6 @@ class TxnDetailScreen extends StatelessWidget {
                 ItemRow(title: tr('Category'), value: t.categoryName),
               if (t.note.isNotEmpty)
                 ItemRow(title: tr('Note'), subtitle: t.note),
-              if (t.orig != null)
-                ItemRow(
-                  title: tr('Price'),
-                  value: deps.money(t.orig!.$2, t.orig!.$1),
-                ),
               if (t.place.isNotEmpty)
                 ItemRow(title: tr('Place'), value: t.place),
               if (t.tags.isNotEmpty)
@@ -165,19 +154,6 @@ class TxnDetailScreen extends StatelessWidget {
           ),
           if (t.kind == TxnKind.expense) ...[
             _Receipt(deps: deps, id: id),
-            if (t.paidBy == null) ...[
-              const SizedBox(height: 8),
-              BigButton(
-                tr('Make template'),
-                quiet: true,
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  await deps.ledger.templateFrom(id);
-                  cues.play(Cue.saved);
-                  say(messenger, tr('Saved as a template'));
-                },
-              ),
-            ],
             SectionLabel(tr('Was it worth it?')),
             Choices<bool>(
               options: [(true, tr('Worth it')), (false, tr('Not worth it'))],
@@ -186,12 +162,11 @@ class TxnDetailScreen extends StatelessWidget {
                   deps.ledger.setWorth(id, v == t.worth ? null : v),
             ),
             const SizedBox(height: 12),
-            if (t.currency == null)
-              BigButton(
-                t.isShared ? tr('Edit split') : tr('Split'),
-                quiet: true,
-                onPressed: () => _split(context, t),
-              ),
+            BigButton(
+              t.isShared ? tr('Edit split') : tr('Split'),
+              quiet: true,
+              onPressed: () => _split(context, t),
+            ),
           ],
         ],
       );

@@ -33,10 +33,7 @@ class _RefundFormState extends State<RefundForm> {
   }
 
   Future<void> _load() async {
-    final accounts = [
-      for (final a in await widget.deps.ledger.accounts())
-        if (a.currency == widget.txn.currency) a,
-    ];
+    final accounts = [for (final a in await widget.deps.ledger.accounts()) a];
     if (!mounted) return;
     setState(() {
       _accounts = accounts;

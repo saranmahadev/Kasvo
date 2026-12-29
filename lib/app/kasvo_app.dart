@@ -43,7 +43,6 @@ class _KasvoAppState extends State<KasvoApp> {
     super.initState();
     _lifecycle = AppLifecycleListener(onStateChange: _changed);
     _watched.addListener(_remind);
-    deps.book.addListener(_switched);
     deps.languageCode.addListener(_switched);
     _remind();
   }
@@ -83,7 +82,6 @@ class _KasvoAppState extends State<KasvoApp> {
   @override
   void dispose() {
     _watched.removeListener(_remind);
-    deps.book.removeListener(_switched);
     deps.languageCode.removeListener(_switched);
     _lifecycle.dispose();
     super.dispose();
@@ -96,8 +94,7 @@ class _KasvoAppState extends State<KasvoApp> {
   );
 
   Widget _app(ThemeMode mode) => MaterialApp(
-    // Another book starts from its own Home.
-    key: ValueKey('book-${deps.bookId}-${deps.languageCode.value}'),
+    key: ValueKey(deps.languageCode.value),
     locale: Locale(deps.languageCode.value),
     supportedLocales: const [Locale('en'), Locale('ta')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

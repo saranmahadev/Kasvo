@@ -7,8 +7,6 @@ import '../home/safe_screen.dart';
 import '../money/bills_screen.dart';
 import '../l10n/tr.dart';
 import '../money/categories_screen.dart';
-import 'books_screen.dart';
-import 'currencies_screen.dart';
 import 'export_screen.dart';
 import 'extras_screen.dart';
 import 'habits_choices.dart';
@@ -50,8 +48,8 @@ class SettingsScreen extends StatelessWidget {
                 RemindersScreen(deps: deps),
               ),
               row(
-                tr('Widgets and milestones'),
-                Icons.emoji_events_outlined,
+                tr('Widgets and greetings'),
+                Icons.widgets_outlined,
                 ExtrasScreen(deps: deps),
               ),
               ItemRow(
@@ -86,12 +84,6 @@ class SettingsScreen extends StatelessWidget {
           SectionLabel(tr('Your data')),
           Panel(
             children: [
-              row(tr('Books'), Icons.book_outlined, BooksScreen(deps: deps)),
-              row(
-                tr('Currencies'),
-                Icons.currency_exchange,
-                CurrenciesScreen(deps: deps),
-              ),
               row(
                 tr('Import CSV'),
                 Icons.upload_file,

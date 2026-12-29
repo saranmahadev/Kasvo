@@ -69,7 +69,6 @@ void main() {
     );
     final all = await h.ledger.accounts();
     expect(all.last.balance, const Money(-30000));
-    expect(await h.ledger.netBalance(), const Money(70000));
   });
 
   test('ACC-5 an account is edited and hidden', () async {

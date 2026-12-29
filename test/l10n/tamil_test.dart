@@ -63,6 +63,33 @@ void main() {
     }
   });
 
+  test('LANG-1 no Tamil is left over from removed words', () {
+    // Adjacent literals join, as they do in Dart.
+    final literal = RegExp(r'''"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*' ''');
+    final run = RegExp('(?:(?:${literal.pattern.trim()})\\s*)+');
+    final written = <String>{};
+    for (final f in Directory('lib').listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart') || f.path.contains('l10n')) {
+        continue;
+      }
+      for (final m in run.allMatches(f.readAsStringSync())) {
+        final parts = [
+          for (final p in literal.allMatches('${m[0]!} '))
+            p[0]!.trim().substring(1, p[0]!.trim().length - 1),
+        ];
+        written
+          ..addAll(parts)
+          ..add(parts.join());
+      }
+    }
+    String plain(String s) => s.replaceAll(r'\$', r'$').replaceAll(r"\'", "'");
+    final known = written.map(plain).toSet();
+    expect([
+      for (final key in tamil.keys)
+        if (!known.contains(key)) key,
+    ], isEmpty);
+  });
+
   testWidgets('LANG-2 changing the language', (t) async {
     final h = Harness();
     await h.start(t);

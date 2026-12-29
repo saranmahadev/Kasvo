@@ -8,7 +8,7 @@ const _hidden = '••••';
 /// What the home screen widgets may show. Nothing private is written unless
 /// the person asked for it.
 Future<Map<String, String>> widgetSnapshot(Deps deps) async {
-  final ledger = deps.main;
+  final ledger = deps.ledger;
   final show =
       !deps.hideAmounts && await ledger.setting('widget.amounts') == 'yes';
   final currency = await ledger.setting('currency') ?? 'INR';

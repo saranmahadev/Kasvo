@@ -1,24 +1,11 @@
 import 'package:drift/drift.dart';
 
 import '../domain/day.dart';
-import '../domain/deposit.dart';
 import '../domain/money.dart';
 import '../domain/schedule.dart';
-import '../l10n/tr.dart';
 import 'database.dart';
 import 'ledger.dart';
 import 'plan.dart';
-
-enum AssetKind {
-  deposit('Fixed deposit'),
-  gold('Gold'),
-  property('Property'),
-  vehicle('Vehicle'),
-  other('Other');
-
-  const AssetKind(this.label);
-  final String label;
-}
 
 class GoalView {
   const GoalView({
@@ -52,35 +39,9 @@ class GoalView {
       target.minor <= 0 ? 0 : (saved.minor * 100 ~/ target.minor).clamp(0, 100);
 }
 
-class AssetView {
-  const AssetView({
-    required this.id,
-    required this.name,
-    required this.kind,
-    required this.typed,
-    required this.value,
-    required this.valuedDay,
-    required this.counted,
-    required this.rateBp,
-    this.start,
-    this.maturity,
-  });
-
-  final String id, name, valuedDay;
-  final String? start, maturity;
-  final AssetKind kind;
-
-  /// What was typed, and what it is worth today.
-  final Money typed, value;
-  final bool counted;
-  final int rateBp;
-}
-
 class NetWorth {
   const NetWorth({
     required this.cash,
-    required this.deposits,
-    required this.assets,
     required this.owedToYou,
     required this.youOwe,
     required this.cards,
@@ -88,26 +49,13 @@ class NetWorth {
     required this.history,
   });
 
-  final Money cash, deposits, assets, owedToYou, youOwe, cards, loans;
+  final Money cash, owedToYou, youOwe, cards, loans;
 
   /// The last day of each of six months, ending today.
   final List<(DateTime, Money)> history;
 
-  Money get total =>
-      cash + deposits + assets + owedToYou - youOwe - cards - loans;
+  Money get total => cash + owedToYou - youOwe - cards - loans;
 }
-
-Money _valueOn(AssetRow r, DateTime on) => Money(
-  r.kind == AssetKind.deposit.name
-      ? depositValue(
-          r.value,
-          r.rateBp,
-          parseDay(r.startDay!),
-          on,
-          maturity: r.maturityDay == null ? null : parseDay(r.maturityDay!),
-        )
-      : r.value,
-);
 
 extension Wealth on Ledger {
   // Goals
@@ -223,130 +171,20 @@ extension Wealth on Ledger {
     );
   }
 
-  // Assets
-
-  /// [from] takes the money out of an account, which is not spending.
-  Future<String> addAsset({
-    required String name,
-    required AssetKind kind,
-    required Money value,
-    int rateBp = 0,
-    DateTime? start,
-    DateTime? maturity,
-    bool counted = true,
-    String? from,
-    String? id,
-  }) async {
-    if (value.minor <= 0 || rateBp < 0) {
-      throw ArgumentError.value(value, 'value');
-    }
-    final key = id ?? newId();
-    final deposit = kind == AssetKind.deposit;
-    await db
-        .into(db.assets)
-        .insertOnConflictUpdate(
-          AssetsCompanion.insert(
-            id: key,
-            kind: kind.name,
-            name: name,
-            value: value.minor,
-            rateBp: rateBp,
-            startDay: Value(deposit ? dayOf(start ?? clock()) : null),
-            maturityDay: Value(maturity == null ? null : dayOf(maturity)),
-            valuedDay: today,
-            counted: counted,
-          ),
-        );
-    if (from != null) {
-      await addTxn(
-        TxnDraft(
-          kind: TxnKind.adjustment,
-          amount: -value,
-          accountId: from,
-          title: trf('To {name}', {'name': name}),
-        ),
-      );
-    }
-    await changed();
-    return key;
-  }
-
-  Future<void> removeAsset(String id) async {
-    await (db.update(db.assets)..where((a) => a.id.equals(id))).write(
-      AssetsCompanion(deletedAt: Value(clock().millisecondsSinceEpoch)),
-    );
-    await changed();
-  }
-
-  /// Puts the deposit back into [into]; what it grew by is income.
-  Future<void> closeDeposit(String id, {required String into}) async {
-    final a = (await assets()).firstWhere((a) => a.id == id);
-    await addTxn(
-      TxnDraft(
-        kind: TxnKind.adjustment,
-        amount: a.typed,
-        accountId: into,
-        title: trf('From {name}', {'name': a.name}),
-      ),
-    );
-    final interest = a.value - a.typed;
-    if (interest.minor > 0) {
-      await addTxn(
-        TxnDraft.income(
-          interest,
-          into,
-          title: trf('Interest: {name}', {'name': a.name}),
-        ),
-      );
-    }
-    await removeAsset(id);
-  }
-
-  Future<List<AssetView>> assets() async {
-    final now = clock();
-    return [
-      for (final r in await (db.select(
-        db.assets,
-      )..where((a) => a.deletedAt.isNull())).get())
-        AssetView(
-          id: r.id,
-          name: r.name,
-          kind: AssetKind.values.byName(r.kind),
-          typed: Money(r.value),
-          value: _valueOn(r, DateTime(now.year, now.month, now.day)),
-          valuedDay: r.valuedDay,
-          counted: r.counted,
-          rateBp: r.rateBp,
-          start: r.startDay,
-          maturity: r.maturityDay,
-        ),
-    ];
-  }
-
   Future<NetWorth> netWorth() async {
     final now = clock();
-    final rows = await (db.select(
-      db.assets,
-    )..where((a) => a.deletedAt.isNull() & a.counted.equals(true))).get();
 
     Future<List<Money>> at(DateTime day) async {
       var cash = 0, cards = 0, loans = 0;
       for (final a in await accounts(loans: true, asOf: dayOf(day))) {
         switch (a.type) {
           case AccountType.card:
-            cards -= a.home.minor;
+            cards -= a.balance.minor;
           case AccountType.loan:
-            loans -= a.home.minor;
+            loans -= a.balance.minor;
           default:
-            cash += a.home.minor;
+            cash += a.balance.minor;
         }
-      }
-      var deposits = 0, other = 0;
-      for (final r in rows) {
-        final deposit = r.kind == AssetKind.deposit.name;
-        if (deposit && r.startDay!.compareTo(dayOf(day)) > 0) continue;
-        final value = _valueOn(r, day).minor;
-        deposit ? deposits += value : other += value;
       }
       var owed = 0, owing = 0;
       for (final p in await people(asOf: dayOf(day))) {
@@ -355,23 +193,20 @@ extension Wealth on Ledger {
             : owed += p.balance.minor;
       }
       return [
-        for (final v in [cash, deposits, other, owed, owing, cards, loans])
-          Money(v),
+        for (final v in [cash, owed, owing, cards, loans]) Money(v),
       ];
     }
 
-    Money sum(List<Money> v) => v[0] + v[1] + v[2] + v[3] - v[4] - v[5] - v[6];
+    Money sum(List<Money> v) => v[0] + v[1] - v[2] - v[3] - v[4];
 
     final day = DateTime(now.year, now.month, now.day);
     final current = await at(day);
     return NetWorth(
       cash: current[0],
-      deposits: current[1],
-      assets: current[2],
-      owedToYou: current[3],
-      youOwe: current[4],
-      cards: current[5],
-      loans: current[6],
+      owedToYou: current[1],
+      youOwe: current[2],
+      cards: current[3],
+      loans: current[4],
       history: [
         for (var i = 5; i > 0; i--)
           (

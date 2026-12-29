@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
 import '../l10n/tr.dart';
-import 'currencies.dart';
 import 'database.dart';
 import 'models.dart';
 
@@ -61,7 +60,6 @@ class Ledger extends ChangeNotifier {
     required AccountType type,
     required Money opening,
     bool? spendable,
-    String? currency,
   }) async {
     final id = newId();
     await db
@@ -76,7 +74,6 @@ class Ledger extends ChangeNotifier {
                 spendable ??
                 (type != AccountType.savings && type != AccountType.card),
             createdAt: _nowMs,
-            currency: Value(currency),
           ),
         );
     notifyListeners();
@@ -138,16 +135,13 @@ class Ledger extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<AccountRow>> hiddenAccounts() =>
-      (db.select(db.accounts)..where((a) => a.deletedAt.isNotNull())).get();
+  Future<List<AccountRow>> hiddenAccounts() => (db.select(
+    db.accounts,
+  )..where((a) => a.deletedAt.isNotNull() & a.currency.isNull())).get();
 
   /// Loans are left out unless asked for: nothing is paid from one. [asOf]
   /// counts only what happened up to that day.
-  Future<List<AccountView>> accounts({
-    bool loans = false,
-    bool homeOnly = false,
-    String? asOf,
-  }) async {
+  Future<List<AccountView>> accounts({bool loans = false, String? asOf}) async {
     // A day far past every record, when no day is asked for.
     final until = asOf ?? '9999-12-31';
     final rows = await db
@@ -166,16 +160,14 @@ class Ledger extends ChangeNotifier {
         + COALESCE((SELECT SUM(s.amount) FROM settlement s
             WHERE s.account_id = a.id AND s.deleted_at IS NULL
               AND s.local_day <= ?1), 0) AS balance
-      FROM account a WHERE a.deleted_at IS NULL
+      FROM account a WHERE a.deleted_at IS NULL AND a.currency IS NULL
       ORDER BY a.created_at, a.rowid''',
           variables: [Variable(until)],
         )
         .get();
-    final rate = {for (final r in await rates()) r.code: r.micros};
     return [
       for (final r in rows)
-        if ((loans || r.read<String>('type') != AccountType.loan.name) &&
-            (!homeOnly || r.readNullable<String>('currency') == null))
+        if (loans || r.read<String>('type') != AccountType.loan.name)
           AccountView(
             id: r.read<String>('id'),
             name: r.read<String>('name'),
@@ -183,20 +175,9 @@ class Ledger extends ChangeNotifier {
             opening: Money(r.read<int>('opening')),
             balance: Money(r.read<int>('balance')),
             spendable: r.read<bool>('spendable'),
-            currency: r.readNullable<String>('currency'),
-            home: rate[r.readNullable<String>('currency')] == null
-                ? null
-                : convert(
-                    Money(r.read<int>('balance')),
-                    rate[r.readNullable<String>('currency')]!,
-                  ),
           ),
     ];
   }
-
-  Future<Money> netBalance() async =>
-      (await accounts(loans: true))
-          .fold<Money>(Money.zero, (sum, a) => sum + a.home);
 
   // Categories
 
@@ -372,8 +353,6 @@ class Ledger extends ChangeNotifier {
       await (db.update(db.bills)..where((b) => b.categoryId.equals(id))).write(
         BillsCompanion(categoryId: Value(moveTo)),
       );
-      await (db.update(db.templates)..where((t) => t.categoryId.equals(id)))
-          .write(TemplatesCompanion(categoryId: Value(moveTo)));
       await (db.update(db.categories)..where((c) => c.id.equals(id))).write(
         CategoriesCompanion(deletedAt: Value(_nowMs)),
       );
@@ -450,74 +429,12 @@ class Ledger extends ChangeNotifier {
     place: d.place == null ? const Value.absent() : Value(d.place!.trim()),
   );
 
-  Future<String?> _currencyOf(String? accountId) async => accountId == null
-      ? null
-      : (await (db.select(
-          db.accounts,
-        )..where((a) => a.id.equals(accountId))).getSingleOrNull())?.currency;
-
-  Future<int> _rateOf(String code) async {
-    final r = await (db.select(
-      db.rates,
-    )..where((r) => r.code.equals(code))).getSingleOrNull();
-    if (r == null) throw ArgumentError('no rate for $code');
-    return r.micros;
-  }
-
-  /// The home value and arriving amount of an entry. [old] is the entry being
-  /// edited, whose rate is kept.
-  Future<TxnsCompanion> _money(TxnDraft d, TxnView? old) async {
-    final from = await _currencyOf(d.paidBy == null ? d.accountId : null);
-    final to = await _currencyOf(
-      d.kind == TxnKind.transfer ? d.toAccountId : null,
-    );
-    if (from != null && (d.shares.isNotEmpty || d.paidBy != null)) {
-      throw ArgumentError('another currency cannot be split');
-    }
-    Money? home;
-    if (from != null) {
-      home =
-          d.homeAmount ??
-          (old != null &&
-                  old.accountId == d.accountId &&
-                  old.homeAmount != null &&
-                  old.amount.minor != 0
-              ? old.toHome(d.amount)
-              : convert(d.amount, await _rateOf(from)));
-    }
-    Money? arrives;
-    if (d.kind == TxnKind.transfer && from != to) {
-      final value = home ?? d.amount;
-      arrives =
-          d.toAmount ??
-          (to == null
-              ? value
-              : Money(value.minor * 1000000 ~/ await _rateOf(to)));
-    }
-    return TxnsCompanion(
-      homeMinor: Value(home?.minor),
-      toAmount: Value(arrives?.minor),
-      origCurrency: Value(d.orig?.$1),
-      origMinor: Value(d.orig?.$2.minor),
-    );
-  }
-
   Future<void> _insert(TxnDraft d, String id) async {
     final row = _values(
       d,
       d.at ?? clock(),
     ).copyWith(id: Value(id), createdAt: Value(_nowMs));
-    final extra = await _money(d, null);
-    await db
-        .into(db.txns)
-        .insert(
-          row.copyWith(
-            homeMinor: extra.homeMinor,
-            toAmount: extra.toAmount,
-            origCurrency: extra.origCurrency,
-            origMinor: extra.origMinor,
-          ),
-        );
+    await db.into(db.txns).insert(row);
     await _writeShares(id, d);
     await _writeTags(id, d);
   }
@@ -545,12 +462,12 @@ class Ledger extends ChangeNotifier {
   Future<void> updateTxn(String id, TxnDraft d) async {
     _check(d);
     final old = await txn(id);
-    final extra = await _money(d, old);
+    // An entry once in another currency is in home money from here on.
     final row = _values(d, d.at ?? old!.at).copyWith(
-      homeMinor: extra.homeMinor,
-      toAmount: extra.toAmount,
-      origCurrency: extra.origCurrency,
-      origMinor: extra.origMinor,
+      homeMinor: const Value(null),
+      toAmount: const Value(null),
+      origCurrency: const Value(null),
+      origMinor: const Value(null),
     );
     await db.transaction(() async {
       await (db.update(db.txns)..where((t) => t.id.equals(id))).write(row);
@@ -683,13 +600,15 @@ class Ledger extends ChangeNotifier {
     List<Object> args, {
     int? limit,
   }) async {
+    // Entries of the removed foreign accounts read at their home value.
     final rows = await db
         .customSelect(
           '''
       SELECT t.*, a.name AS account_name, b.name AS to_name,
-        a.currency AS currency,
+        COALESCE(t.home_minor, t.amount) AS home_amount,
+        t.fee * COALESCE(t.home_minor, t.amount) / t.amount AS home_fee,
         c.name AS category_name, c.icon AS category_icon, p.name AS payer,
-        (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
+        (SELECT COALESCE(SUM(COALESCE(r.home_minor, r.amount)), 0) FROM txn r
           WHERE r.refund_of = t.id AND r.deleted_at IS NULL) AS refunded
       FROM txn t
       LEFT JOIN account a ON a.id = t.account_id
@@ -732,8 +651,8 @@ class Ledger extends ChangeNotifier {
         TxnView(
           id: r.read<String>('id'),
           kind: TxnKind.values.byName(r.read<String>('kind')),
-          amount: Money(r.read<int>('amount')),
-          fee: Money(r.read<int>('fee')),
+          amount: Money(r.read<int>('home_amount')),
+          fee: Money(r.read<int>('home_fee')),
           accountId: r.read<String>('account_id'),
           accountName: r.readNullable<String>('account_name') ?? '',
           toAccountId: r.readNullable<String>('to_account_id'),
@@ -746,7 +665,7 @@ class Ledger extends ChangeNotifier {
           at: DateTime.fromMillisecondsSinceEpoch(r.read<int>('at_ms')),
           day: r.read<String>('local_day'),
           share: Money(
-            r.readNullable<int>('my_share') ?? r.read<int>('amount'),
+            r.readNullable<int>('my_share') ?? r.read<int>('home_amount'),
           ),
           refunded: Money(r.read<int>('refunded')),
           paidBy: r.readNullable<String>('paid_by'),
@@ -756,19 +675,6 @@ class Ledger extends ChangeNotifier {
           worth: r.readNullable<bool>('worth'),
           shares: shares[r.read<String>('id')] ?? const {},
           place: r.read<String>('place'),
-          currency: r.readNullable<String>('currency'),
-          homeAmount: r.readNullable<int>('home_minor') == null
-              ? null
-              : Money(r.read<int>('home_minor')),
-          toAmount: r.readNullable<int>('to_amount') == null
-              ? null
-              : Money(r.read<int>('to_amount')),
-          orig: r.readNullable<String>('orig_currency') == null
-              ? null
-              : (
-                  r.read<String>('orig_currency'),
-                  Money(r.read<int>('orig_minor')),
-                ),
           tags: tags[r.read<String>('id')] ?? const {},
         ),
     ];
@@ -781,7 +687,7 @@ class Ledger extends ChangeNotifier {
           '''
       SELECT COALESCE(SUM(CASE t.kind
         WHEN 'expense' THEN MAX(0, COALESCE(t.my_share, t.amount)
-          - (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
+          - (SELECT COALESCE(SUM(COALESCE(r.home_minor, r.amount)), 0) FROM txn r
              WHERE r.refund_of = t.id AND r.deleted_at IS NULL))
           * COALESCE(t.home_minor, t.amount) / t.amount
         WHEN 'transfer' THEN t.fee * COALESCE(t.home_minor, t.amount) / t.amount
@@ -804,9 +710,6 @@ class Ledger extends ChangeNotifier {
         amount.minor <= 0 ||
         amount.minor > (of.amount - of.refunded).minor) {
       throw ArgumentError.value(amount, 'refund');
-    }
-    if (await _currencyOf(accountId) != of.currency) {
-      throw ArgumentError('a refund stays in its currency');
     }
     await addTxn(
       TxnDraft(

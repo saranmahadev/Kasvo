@@ -5,7 +5,6 @@ import 'package:kasvo/data/widget_snapshot.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/domain/period.dart';
 import 'package:kasvo/domain/season.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
 

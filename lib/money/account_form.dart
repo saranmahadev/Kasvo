@@ -8,7 +8,6 @@ import '../data/ledger.dart';
 import '../design/widgets.dart';
 import '../domain/money.dart';
 import '../data/cards.dart';
-import '../data/currencies.dart';
 import '../l10n/tr.dart';
 
 class AccountForm extends StatefulWidget {
@@ -29,8 +28,6 @@ class _AccountFormState extends State<AccountForm> {
     text: edit == null ? '' : Money(edit!.opening.minor.abs()).plain,
   );
   late bool _spendable = edit?.spendable ?? true;
-  late String _currency = edit?.currency ?? '';
-  List<RateView> _rates = [];
   final _limit = TextEditingController();
   final _statement = TextEditingController();
   final _dueDay = TextEditingController();
@@ -38,9 +35,6 @@ class _AccountFormState extends State<AccountForm> {
   @override
   void initState() {
     super.initState();
-    widget.deps.ledger.rates().then((r) {
-      if (mounted) setState(() => _rates = r);
-    });
     if (edit?.type == AccountType.card) _loadTerms();
   }
 
@@ -86,9 +80,6 @@ class _AccountFormState extends State<AccountForm> {
     var id = edit?.id;
     if (id == null) {
       id = await ledger.addAccount(
-        currency: _currency.isEmpty || type == AccountType.card
-            ? null
-            : _currency,
         name: name,
         type: _type,
         opening: opening,
@@ -134,18 +125,6 @@ class _AccountFormState extends State<AccountForm> {
         label: tr('Name'),
         controller: _name,
       ),
-      // Fixed once made, so no past amount changes its meaning.
-      if (edit == null && _rates.isNotEmpty && _type != AccountType.card) ...[
-        SectionLabel(tr('Currency')),
-        Choices<String>(
-          options: [
-            ('', widget.deps.currency),
-            for (final r in _rates) (r.code, r.code),
-          ],
-          value: _currency,
-          onChanged: (c) => setState(() => _currency = c),
-        ),
-      ],
       Field(
         key: const Key('account-opening'),
         label: _type == AccountType.card

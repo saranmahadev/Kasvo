@@ -1,17 +1,12 @@
-import '../feedback/cues.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../activity/txn_row.dart';
 import '../app/deps.dart';
 import '../daily/inbox_screen.dart';
-import '../daily/review_screen.dart';
-import '../data/books.dart';
 import '../data/budgets.dart';
 import '../data/insights.dart';
 import '../data/ledger.dart';
 import '../data/loans.dart';
-import '../data/milestones.dart';
 import '../data/plan.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -41,11 +36,9 @@ class HomeData {
     required this.pending,
     required this.near,
     required this.loansDue,
-    this.milestone,
     this.greeting,
   });
 
-  final Milestone? milestone;
   final String? greeting;
 
   final List<LoanView> loansDue;
@@ -64,15 +57,6 @@ class HomeData {
   /// Bills due within a week, overdue ones included.
   final List<BillView> due;
   final List<TxnView> recent;
-
-  static Future<Milestone?> _milestone(Ledger ledger) async {
-    final m = await ledger.newMilestone();
-    if (m != null &&
-        const {'first', 'week', 'month', 'hundred'}.contains(m.id)) {
-      await cues.rewardOnce(ledger, 'milestone.${m.id}');
-    }
-    return m;
-  }
 
   static Future<HomeData> load(Deps deps) async {
     final ledger = deps.ledger;
@@ -98,8 +82,7 @@ class HomeData {
           (await ledger.accounts(loans: true))
               .every((a) => a.opening.minor == 0) &&
           (await ledger.txns(kind: TxnKind.income, limit: 1)).isEmpty,
-      milestone: await _milestone(ledger),
-      greeting: await deps.main.setting('seasonal') == 'off'
+      greeting: await ledger.setting('seasonal') == 'off'
           ? null
           : season.greeting(now),
       pending: (await ledger.inbox()).count,
@@ -158,18 +141,6 @@ class HomeScreen extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          if (deps.bookId.isNotEmpty)
-            FutureBuilder(
-              future: deps.books(),
-              builder: (context, books) => Text(
-                books.data
-                        ?.where((b) => b.id == deps.bookId)
-                        .firstOrNull
-                        ?.name ??
-                    '',
-                style: TextStyle(color: context.tokens.inkMuted),
-              ),
-            ),
           TabTitle(
             tr('Today'),
             trailing: IconButton(
@@ -190,27 +161,6 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
-          if (data.milestone case final m?) ...[
-            Panel(
-              color: context.tokens.tint,
-              padding: const EdgeInsets.all(12),
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.emoji_events, color: context.tokens.link),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(tr(m.title))),
-                    TextButton(
-                      key: const Key('milestone-ok'),
-                      onPressed: () => deps.ledger.seeMilestone(m.id),
-                      child: Text(tr('Nice')),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
           if (data.sample) ...[
             Panel(
               color: context.tokens.tint,
@@ -331,10 +281,10 @@ class HomeScreen extends StatelessWidget {
             SectionLabel(tr('Budgets near the limit')),
             for (final b in data.near) BudgetMeter(deps, b),
           ],
-          const SizedBox(height: 12),
-          Panel(
-            children: [
-              if (data.pending > 0)
+          if (data.pending > 0) ...[
+            const SizedBox(height: 12),
+            Panel(
+              children: [
                 ItemRow(
                   title: trf('To review ({pending})', {
                     'pending': data.pending,
@@ -342,13 +292,9 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.inbox_outlined,
                   onTap: () => push(context, InboxScreen(deps: deps)),
                 ),
-              ItemRow(
-                title: tr('Month review'),
-                icon: Icons.insights_outlined,
-                onTap: () => push(context, ReviewScreen(deps: deps)),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           SectionLabel(tr('Recent')),
           if (data.recent.isEmpty)
             Panel(

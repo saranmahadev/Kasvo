@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4
+
+- Removed: templates, month review, milestones, deposits and assets, extra
+  books and foreign currencies. Their records stay in the database and in
+  backups. Past entries of a foreign account count at their home value; the
+  account itself no longer shows. Reports now lists what was not worth it.
+
 ## 1.0.3
 
 - Set-asides are removed, from setup and everywhere else. Money already set

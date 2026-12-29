@@ -124,6 +124,31 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ],
           ),
         ),
+        Watch<List<TxnView>>(
+          on: deps.ledger,
+          load: () async => [
+            for (final t in await deps.ledger.txns(
+              from: _period.fromDay,
+              to: _period.toDay,
+              kind: TxnKind.expense,
+            ))
+              if (t.worth == false) t,
+          ],
+          builder: (context, regrets) => regrets.isEmpty
+              ? const SizedBox()
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionLabel(tr('Not worth it')),
+                    Panel(
+                      children: [
+                        for (final t in regrets)
+                          TxnTile(deps, t, showDay: true),
+                      ],
+                    ),
+                  ],
+                ),
+        ),
         const SizedBox(height: 12),
         BigButton(
           tr('Trends and money flow'),

@@ -61,8 +61,7 @@ void main() {
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
     await tapAndSettle(t, find.byKey(const Key('save')));
-    // The first entry is also the first milestone, which replaces nothing.
-    expect(h.device.cueNames, [Cue.saved, Cue.reward]);
+    expect(h.device.cueNames, [Cue.saved]);
     h.device.felt.clear();
     await tapAndSettle(t, find.text('Undo'));
     expect(h.device.cueNames, [Cue.undone]);

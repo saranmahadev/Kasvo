@@ -17,7 +17,7 @@ class BackupError implements Exception {
 }
 
 /// The app lock belongs to the phone, not to the records.
-bool _deviceOnly(String key) => key.startsWith('lock.') || key == 'books';
+bool _deviceOnly(String key) => key.startsWith('lock.');
 
 final _cipher = AesGcm.with256bits();
 
@@ -74,7 +74,12 @@ Future<void> restoreBackup(
   final Map<String, dynamic> tables;
   var schema = 0;
   try {
-    final head = jsonDecode(utf8.decode(file)) as Map<String, dynamic>;
+    var head = jsonDecode(utf8.decode(file)) as Map<String, dynamic>;
+    // Earlier versions saved several books in one file; the first is Personal.
+    if (head['books'] case final List<dynamic> books) {
+      final first = base64Decode((books.first as Map)['data'] as String);
+      head = jsonDecode(utf8.decode(first)) as Map<String, dynamic>;
+    }
     if (head['kasvo'] != 1) throw const BackupError('Not a Kasvo backup');
     schema = head['schema'] as int;
     if (schema > db.schemaVersion) {
@@ -117,7 +122,6 @@ Future<void> restoreBackup(
       await db.customStatement(
         name == 'setting'
             ? "DELETE FROM setting WHERE key NOT LIKE 'lock.%' "
-                  "AND key != 'books'"
             : 'DELETE FROM "$name"',
       );
       for (final row in (tables[name] as List? ?? const [])) {

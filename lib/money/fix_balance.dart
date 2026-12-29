@@ -61,10 +61,7 @@ class _FixBalanceState extends State<FixBalance> {
         trf(
           'Kasvo has {money} in {name}. A difference is saved as a balance fix, not as spending.',
           {
-            'money': widget.deps.money(
-              widget.account.balance,
-              widget.account.currency,
-            ),
+            'money': widget.deps.money(widget.account.balance),
             'name': widget.account.name,
           },
         ),

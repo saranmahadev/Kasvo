@@ -257,10 +257,9 @@ extension Planning on Ledger {
           // Instalments not yet billed are not due yet.
           final unbilled = (await cardStatus(a.id)).unbilled.minor;
           final owed = -a.balance.minor - unbilled;
-          // In home money at today's rate.
-          if (owed > 0) cardDue += owed * a.home.minor ~/ a.balance.minor;
+          if (owed > 0) cardDue += owed;
         }
-      } else if (a.spendable && a.currency == null) {
+      } else if (a.spendable) {
         spendable += a.balance.minor;
       }
     }

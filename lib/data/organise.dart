@@ -1,10 +1,9 @@
 import 'package:drift/drift.dart';
 
-import '../domain/money.dart';
 import 'database.dart';
 import 'ledger.dart';
 
-export 'database.dart' show TagRow, TemplateRow;
+export 'database.dart' show TagRow;
 
 extension Organising on Ledger {
   Future<List<TagRow>> tags() =>
@@ -51,71 +50,6 @@ extension Organising on Ledger {
       CategoriesCompanion(parentId: Value(parentId)),
     );
     await changed();
-  }
-
-  // Templates
-
-  Future<List<TemplateRow>> templates() => db.select(db.templates).get();
-
-  Future<String> templateFrom(String txnId) async {
-    final t = await txn(txnId);
-    if (t == null || t.kind != TxnKind.expense || t.accountId.isEmpty) {
-      throw ArgumentError('only your own expense can be a template');
-    }
-    return addTemplate(
-      name: t.label,
-      amount: t.amount,
-      accountId: t.accountId,
-      categoryId: t.categoryId,
-      place: t.place,
-      tagIds: t.tags.keys.toList(),
-    );
-  }
-
-  Future<String> addTemplate({
-    required String name,
-    required Money amount,
-    required String accountId,
-    String? categoryId,
-    String place = '',
-    List<String> tagIds = const [],
-  }) async {
-    final id = newId();
-    await db
-        .into(db.templates)
-        .insert(
-          TemplatesCompanion.insert(
-            id: id,
-            name: name,
-            amount: amount.minor,
-            accountId: accountId,
-            categoryId: Value(categoryId),
-            place: place,
-            tagIds: tagIds.join(','),
-          ),
-        );
-    await changed();
-    return id;
-  }
-
-  Future<void> removeTemplate(String id) async {
-    await (db.delete(db.templates)..where((t) => t.id.equals(id))).go();
-    await changed();
-  }
-
-  Future<String> useTemplate(String id) async {
-    final t = (await templates()).firstWhere((t) => t.id == id);
-    final open = [for (final a in await accounts()) a.id];
-    return addTxn(
-      TxnDraft.expense(
-        Money(t.amount),
-        open.contains(t.accountId) ? t.accountId : open.first,
-        title: t.name,
-        categoryId: t.categoryId,
-        place: t.place,
-        tags: t.tagIds.isEmpty ? const [] : t.tagIds.split(','),
-      ),
-    );
   }
 
   // Receipts

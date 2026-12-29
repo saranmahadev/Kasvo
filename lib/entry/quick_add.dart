@@ -3,7 +3,6 @@ import '../feedback/cues.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
-import '../data/currencies.dart';
 import '../data/ledger.dart';
 import '../data/organise.dart';
 import '../l10n/tr.dart';
@@ -13,7 +12,6 @@ import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../domain/keypad.dart';
-import '../domain/money.dart';
 import '../shared/split_screen.dart';
 import 'txn_form.dart';
 
@@ -31,12 +29,7 @@ class _QuickAddState extends State<QuickAdd> {
   String _keys = '';
   SplitResult? _split;
   Details _details = const Details();
-  List<TemplateRow> _templates = [];
-  List<RateView> _rates = [];
-  final _charged = TextEditingController();
 
-  /// A price's currency, when a home account pays it. '' is the home one.
-  String _priced = '';
   final _title = TextEditingController();
   final _note = TextEditingController();
   String? _account, _category;
@@ -59,15 +52,11 @@ class _QuickAddState extends State<QuickAdd> {
     final categories = await _ledger.categories();
     final usuals = await _ledger.usuals();
     final last = await _ledger.lastAccountId();
-    final templates = await _ledger.templates();
-    final rates = await _ledger.rates();
     if (!mounted) return;
     setState(() {
       _accounts = accounts;
       _categories = categories;
       _usuals = usuals;
-      _templates = templates;
-      _rates = rates;
       _account = last ?? accounts.firstOrNull?.id;
       _category = categories.firstOrNull?.id;
       _loaded = true;
@@ -77,7 +66,6 @@ class _QuickAddState extends State<QuickAdd> {
   @override
   void dispose() {
     _title.dispose();
-    _charged.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -94,18 +82,6 @@ class _QuickAddState extends State<QuickAdd> {
     if (_accounts.any((a) => a.id == u.accountId)) _account = u.accountId;
     _category = u.categoryId;
     _pickedCategory = true;
-  });
-
-  void _useTemplate(TemplateRow x) => setState(() {
-    _keys = Money(x.amount).plain;
-    _title.text = x.name;
-    if (_accounts.any((a) => a.id == x.accountId)) _account = x.accountId;
-    _category = x.categoryId;
-    _pickedCategory = true;
-    _details = Details(
-      place: x.place,
-      tags: x.tagIds.isEmpty ? const {} : x.tagIds.split(',').toSet(),
-    );
   });
 
   Future<void> _openDetails() async {
@@ -127,22 +103,6 @@ class _QuickAddState extends State<QuickAdd> {
     setState(
       () => _at = DateTime(day.year, day.month, day.day, _at.hour, _at.minute),
     );
-  }
-
-  /// The chosen account's currency, if it is not the book's own.
-  String? get _foreign => _currencyOf(_account);
-
-  String? _currencyOf(String? id) =>
-      _accounts.where((a) => a.id == id).firstOrNull?.currency;
-
-  String? get _code => _foreign ?? (_priced.isEmpty ? null : _priced);
-
-  /// The typed amount in home money: the charge, or worked out from the rate.
-  Money? _homeValue(Money amount) {
-    final charged = Money.tryParse(_charged.text);
-    if (charged != null && charged.minor > 0) return charged;
-    final rate = _rates.where((r) => r.code == _code).firstOrNull;
-    return rate == null ? null : convert(amount, rate.micros);
   }
 
   Future<void> _openSplit() async {
@@ -172,19 +132,10 @@ class _QuickAddState extends State<QuickAdd> {
     if (_split != null && split == null) {
       return refuse(messenger, tr('Set up the split again'));
     }
-    final foreign = _foreign;
-    final priced = foreign == null && _priced.isNotEmpty;
-    final home = _code == null ? null : _homeValue(amount);
-    if (_code != null && home == null) {
-      return refuse(messenger, tr('Set a rate for this currency first'));
-    }
-    if (foreign != null && split != null) {
-      return refuse(messenger, tr('Another currency cannot be split'));
-    }
     if (_saving) return;
     _saving = true;
     final draft = TxnDraft.expense(
-      priced ? home! : amount,
+      amount,
       _account ?? '',
       shares: split?.shares ?? const {},
       paidBy: split?.paidBy,
@@ -195,29 +146,16 @@ class _QuickAddState extends State<QuickAdd> {
       at: _at,
       tags: _details.tags.toList(),
       place: _details.place,
-      homeAmount: foreign == null ? null : home,
-      orig: priced ? (_priced, amount) : null,
     );
     final details = _details;
-    final account = _account;
     final ledger = _ledger;
     Navigator.of(context).pop();
     final id = await ledger.addTxn(draft);
     cues.play(Cue.saved);
     if (details.receipt != null) await ledger.setReceipt(id, details.receipt);
-    if (details.template && draft.paidBy == null && account != null) {
-      await ledger.addTemplate(
-        name: draft.title.trim().isEmpty ? tr('Template') : draft.title.trim(),
-        amount: draft.amount,
-        accountId: account,
-        categoryId: draft.categoryId,
-        place: details.place,
-        tagIds: details.tags.toList(),
-      );
-    }
     say(
       messenger,
-      trf('Saved {money}', {'money': widget.deps.money(amount, _code)}),
+      trf('Saved {money}', {'money': widget.deps.money(amount)}),
       undo: () => ledger.deleteTxn(id),
     );
   }
@@ -289,8 +227,8 @@ class _QuickAddState extends State<QuickAdd> {
                           Center(
                             child: Text(
                               total == null || _keys.isEmpty
-                                  ? widget.deps.money(evaluate('0')!, _code)
-                                  : widget.deps.money(total, _code),
+                                  ? widget.deps.money(evaluate('0')!)
+                                  : widget.deps.money(total),
                               key: const Key('total'),
                               style: const TextStyle(
                                 fontSize: 40,
@@ -298,35 +236,6 @@ class _QuickAddState extends State<QuickAdd> {
                               ),
                             ),
                           ),
-                          if (_code != null &&
-                              total != null &&
-                              _homeValue(total) != null)
-                            Center(
-                              child: Text(
-                                '≈ ${widget.deps.money(_homeValue(total)!)}',
-                                style: TextStyle(color: t.inkMuted),
-                              ),
-                            ),
-                          if (_foreign == null && _rates.isNotEmpty)
-                            Center(
-                              child: Choices<String>(
-                                options: [
-                                  ('', widget.deps.currency),
-                                  for (final r in _rates) (r.code, r.code),
-                                ],
-                                value: _priced,
-                                onChanged: (c) => setState(() => _priced = c),
-                              ),
-                            ),
-                          if (_code != null)
-                            Field(
-                              label: trf('Charged in {currency} (optional)', {
-                                'currency': widget.deps.currency,
-                              }),
-                              controller: _charged,
-                              number: true,
-                              onChanged: (_) => setState(() {}),
-                            ),
                           if (sum)
                             Center(
                               child: Text(
@@ -343,28 +252,11 @@ class _QuickAddState extends State<QuickAdd> {
                                   ActionChip(
                                     key: Key('usual-${u.title}'),
                                     label: Text(
-                                      '${u.title} ${widget.deps.money(u.amount, _currencyOf(u.accountId))}',
+                                      '${u.title} ${widget.deps.money(u.amount)}',
                                     ),
                                     onPressed: () {
                                       cues.play(Cue.tick);
                                       _use(u);
-                                    },
-                                  ),
-                              ],
-                            ),
-                          ],
-                          if (_templates.isNotEmpty) ...[
-                            SectionLabel(tr('Templates')),
-                            Wrap(
-                              spacing: 8,
-                              children: [
-                                for (final x in _templates.take(6))
-                                  ActionChip(
-                                    key: Key('template-${x.name}'),
-                                    label: Text(x.name),
-                                    onPressed: () {
-                                      cues.play(Cue.tick);
-                                      _useTemplate(x);
                                     },
                                   ),
                               ],

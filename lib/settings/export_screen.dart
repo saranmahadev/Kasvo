@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/deps.dart';
 import '../data/backup.dart';
-import '../data/books.dart';
 import '../data/csv_transfer.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
@@ -42,11 +41,7 @@ class BackupForm extends StatefulWidget {
     required this.deps,
     required this.button,
     required this.onSaved,
-    this.all = false,
   });
-
-  /// Whether every book goes into the one file.
-  final bool all;
 
   final Deps deps;
   final String button;
@@ -83,14 +78,16 @@ class _BackupFormState extends State<BackupForm> {
       return refuse(messenger, tr('The passphrases do not match'));
     }
     setState(() => _busy = true);
-    final bytes = widget.all
-        ? await deps.backupAllBooks(_pass.text)
-        : await makeBackup(deps.ledger, _pass.text, rounds: deps.pinRounds * 5);
+    final bytes = await makeBackup(
+      deps.ledger,
+      _pass.text,
+      rounds: deps.pinRounds * 5,
+    );
     if (!mounted) return;
     final saved = await _saveFile(
       context,
       deps,
-      'kasvo-${widget.all ? 'all-' : ''}${deps.ledger.today}.kasvo',
+      'kasvo-${deps.ledger.today}.kasvo',
       bytes,
     );
     if (saved) await deps.ledger.setSetting('backup.last', deps.ledger.today);
@@ -257,7 +254,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
     final deps = widget.deps;
     setState(() => _busy = true);
     try {
-      await deps.restore(_file!, _pass.text);
+      await restoreBackup(deps.ledger, _file!, _pass.text);
     } on BackupError catch (e) {
       if (mounted) setState(() => _busy = false);
       return refuse(messenger, tr(e.message));

@@ -130,10 +130,6 @@ class _TxnFormState extends State<TxnForm> {
       title: _title.text,
       note: _note.text,
       at: _at,
-      // The price in another currency still holds while the amount does.
-      orig: edit != null && edit!.amount == Money.tryParse(_amount.text)
-          ? edit!.orig
-          : null,
     );
     final ledger = widget.deps.ledger;
     Navigator.of(context).pop();

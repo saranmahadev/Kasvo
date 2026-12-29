@@ -285,7 +285,7 @@ class _SettleFormState extends State<SettleForm> {
   }
 
   Future<void> _load() async {
-    final accounts = await widget.deps.ledger.accounts(homeOnly: true);
+    final accounts = await widget.deps.ledger.accounts();
     final last = await widget.deps.ledger.lastAccountId();
     if (!mounted) return;
     setState(() {

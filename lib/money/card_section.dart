@@ -143,7 +143,7 @@ class _PaySheetState extends State<_PaySheet> {
   @override
   void initState() {
     super.initState();
-    widget.deps.ledger.accounts(homeOnly: true).then((all) {
+    widget.deps.ledger.accounts().then((all) {
       if (!mounted) return;
       setState(() {
         _accounts = [

@@ -17,24 +17,23 @@ void main() {
   runApp(Bootstrap(open: () => openKasvo(AndroidDevice())));
 }
 
-/// Opens the books on disk. End-to-end tests pass their own [device].
+/// Opens the database on disk. End-to-end tests pass their own [device].
 Future<Deps> openKasvo(Device device) async {
   final dir = await getApplicationSupportDirectory();
   final key = await SecureKeyStore().getOrCreateKey();
-  AppDatabase at(String file) =>
-      AppDatabase(openEncryptedDatabase(p.join(dir.path, file), key));
-  final db = at('kasvo.db');
-  final ledger = Ledger(db);
+  final ledger = Ledger(
+    AppDatabase(openEncryptedDatabase(p.join(dir.path, 'kasvo.db'), key)),
+  );
   // Opens the file now, so a key or cipher problem stops start-up.
   await ledger.seedDefaults();
   final deps = Deps(
     ledger: ledger,
     device: device,
-    openBook: (id) async => at('kasvo_$id.db'),
-    deleteBook: (id) async {
-      for (final suffix in ['', '-wal', '-shm', '-journal']) {
-        final file = File(p.join(dir.path, 'kasvo_$id.db$suffix'));
-        if (await file.exists()) await file.delete();
+    deleteLeftovers: () async {
+      await for (final file in dir.list()) {
+        if (file is File && p.basename(file.path).startsWith('kasvo_')) {
+          await file.delete();
+        }
       }
     },
   );

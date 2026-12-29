@@ -14,7 +14,6 @@ import '../l10n/tr.dart';
 import 'bills_screen.dart';
 import 'budgets_screen.dart';
 import '../data/wealth.dart';
-import '../settings/templates_screen.dart';
 import 'categories_screen.dart';
 import 'goals_screen.dart';
 import 'worth_screen.dart';
@@ -41,10 +40,7 @@ class MoneyScreen extends StatelessWidget {
       ];
       final spendable = accounts.fold<Money>(
         Money.zero,
-        (s, a) =>
-            a.spendable && a.type != AccountType.card && a.currency == null
-            ? s + a.balance
-            : s,
+        (s, a) => a.spendable && a.type != AccountType.card ? s + a.balance : s,
       );
       // Money to spend, then money not counted daily, then cards to pay.
       int order(AccountView a) =>
@@ -79,7 +75,7 @@ class MoneyScreen extends StatelessWidget {
                       _ => null,
                     },
                     icon: accountIcon(a.type),
-                    value: deps.money(a.balance, a.currency),
+                    value: deps.money(a.balance),
                     onTap: () => push(
                       context,
                       AccountDetailScreen(deps: deps, id: a.id),
@@ -277,18 +273,6 @@ class ManageMoneyScreen extends StatelessWidget {
                 tr('Food, travel and so on'),
                 Icons.category_outlined,
                 CategoriesScreen(deps: deps),
-              ),
-              row(
-                tr('Templates'),
-                tr('Expenses you repeat, saved for one tap'),
-                Icons.bolt_outlined,
-                TemplatesScreen(deps: deps),
-              ),
-              row(
-                tr('Deposits and assets'),
-                tr('Fixed deposits, gold and more'),
-                Icons.shield_outlined,
-                AssetsScreen(deps: deps),
               ),
             ],
           ),

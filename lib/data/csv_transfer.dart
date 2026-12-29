@@ -23,7 +23,7 @@ Future<String> exportCsv(Ledger ledger, String currency) async {
           '${t.at.minute.toString().padLeft(2, '0')}',
       t.kind.name,
       t.amount.plain,
-      t.currency ?? currency,
+      currency,
       _safe(t.accountName),
       _safe(t.toAccountName ?? ''),
       _safe(t.categoryName ?? ''),

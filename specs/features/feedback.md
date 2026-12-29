@@ -26,7 +26,7 @@ Older Android versions fall back to the nearest constant.
 ## Where each is used
 | Screen | tick | saved | cleared | reward | other |
 |---|---|---|---|---|---|
-| Quick add | keys, category, account | Save, usual, template | | first entry ever | refused: no amount |
+| Quick add | keys, category, account | Save, usual | |  | refused: no amount |
 | Income, transfer, edit forms | choices | Save | card statement paid | | refused |
 | Split | method, people | Done | | | refused: split does not fit |
 | Person, shared | tone | part payment | settled up in full | | undone |
@@ -35,12 +35,12 @@ Older Android versions fall back to the nearest constant.
 | Budgets | period, switches | budget saved | | the period before kept, said on the budget, once | weighty: remove |
 | Goals | | money added | | goal reached | |
 | Loans, instalments | | extra payment | instalment paid | loan paid off | |
-| Accounts, assets, currencies, books, categories | choices | saved | deposit closed | | weighty: remove |
+| Accounts, categories | choices | saved |  | | weighty: remove |
 | Reports, trends, calendar | period, day | PDF saved | | | |
 | Import, export, backup | column choices | CSV saved | import done, backup saved, restore done | | weighty: delete everything |
 | Lock, PIN | digits | PIN set | | | refused: wrong PIN |
 | Setup | choices | each step saved | | setup finished | |
-| Home, Activity, Money, Settings browsing | silent | | | milestone card first shown | |
+| Home, Activity, Money, Settings browsing | silent | | |  | |
 
 ## Limits
 - Sound plays only when the ringer is on normal; silent and vibrate modes mute it.
