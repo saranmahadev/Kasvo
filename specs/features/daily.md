@@ -12,8 +12,7 @@ Data (schema 5): `txn.worth` (worth it, not worth it, or unsaid).
 - [x] DAY-2 Matching income can be turned into a repayment
 - [x] DAY-3 A balance check records the difference as a fix, which is not spending
 - [x] DAY-4 A category has a monthly limit, shows progress, and can be left out of the daily amount
-- [x] DAY-5 A month review compares with last month by category
-- [x] DAY-6 A purchase can be marked worth it or not
+- [x] DAY-6 A purchase can be marked worth it or not, and Reports lists the ones that were not
 - [x] DAY-7 Reminders are planned only when turned on, and reveal nothing
 - [x] DAY-8 A shortcut opens quick entry
 - [?] DAY-9 Notifications, widget, shortcut and tile work on a real phone

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/budgets.dart';
 import 'package:kasvo/data/ledger.dart';
-import 'package:kasvo/data/milestones.dart';
 import 'package:kasvo/data/widget_snapshot.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/domain/period.dart';
@@ -43,36 +42,10 @@ void main() {
     await h.db.close();
   });
 
-  test('MIL-1 habits', () async {
-    final (h, bank) = await set();
-    for (var i = 0; i < 7; i++) {
-      await h.ledger.addTxn(
-        TxnDraft.expense(const Money(100), bank, at: DateTime(2026, 1, 12 - i)),
-      );
-    }
-    final done = {
-      for (final m in await h.ledger.milestones())
-        if (m.done) m.id,
-    };
-    expect(done, containsAll(['first', 'week']));
-    expect(done, isNot(contains('month')));
-    await h.db.close();
-  });
-
   test('SEA-1 greetings', () {
     expect(greeting(DateTime(2027, 1, 15)), 'Happy Pongal');
     expect(greeting(DateTime(2027, 4, 14)), 'Happy Tamil New Year');
     expect(greeting(DateTime(2026, 11, 8)), 'Happy Diwali');
     expect(greeting(DateTime(2027, 3, 3)), isNull);
-  });
-
-  testWidgets('MIL-2 a milestone is told once', (t) async {
-    final (h, bank) = await set();
-    await h.ledger.addTxn(TxnDraft.expense(const Money(100), bank));
-    await h.start(t);
-    expect(find.text('First entry'), findsOneWidget);
-    await tapAndSettle(t, find.byKey(const Key('milestone-ok')));
-    expect(find.text('First entry'), findsNothing);
-    expect(h.device.widgets['today.value'], '••••');
   });
 }

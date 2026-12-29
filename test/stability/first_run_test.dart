@@ -159,17 +159,6 @@ void main() {
     await t.pumpAndSettle();
   });
 
-  testWidgets('STAB-21 early in a month, the review shows the last one', (
-    t,
-  ) async {
-    final h = Harness(now: DateTime(2026, 2, 1, 10));
-    await h.ledger.seedDefaults();
-    await h.start(t);
-    await tapAndSettle(t, find.text('Month review'));
-    expect(find.text('January 2026'), findsOneWidget);
-    expect(find.textContaining('than the month before'), findsNothing);
-  });
-
   test('STAB-24 check-ins run for two months', () {
     final plan = reminderPlan(
       now: DateTime(2026, 1, 12, 14),

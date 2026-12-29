@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/backup.dart';
 import 'package:kasvo/data/database.dart';
 import 'package:kasvo/data/ledger.dart';
-import 'package:kasvo/data/milestones.dart';
 import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/data/wealth.dart';
 import 'package:kasvo/domain/money.dart';
@@ -32,7 +31,6 @@ void main() {
     expect(goal.name, 'Kept aside');
     expect(goal.saved, const Money(200000));
     expect((await h.ledger.plan()).result.free, const Money(800000));
-    expect((await h.ledger.newMilestone())?.id, isNot('goal'));
   });
 
   test('SET-9 an old backup converts as it is restored', () async {

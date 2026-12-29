@@ -76,25 +76,6 @@ void main() {
     await h.db.close();
   });
 
-  test('ORG-3 templates', () async {
-    final (h, bank, food) = await set();
-    final id = await h.ledger.addTxn(
-      TxnDraft.expense(
-        const Money(14000),
-        bank,
-        title: 'Office lunch',
-        categoryId: food,
-        place: 'Canteen',
-      ),
-    );
-    final made = await h.ledger.templateFrom(id);
-    await h.ledger.useTemplate(made);
-    final all = await h.ledger.txns();
-    expect(all, hasLength(2));
-    expect((all.first.title, all.first.place), ('Office lunch', 'Canteen'));
-    await h.db.close();
-  });
-
   test('ORG-4 a receipt is backed up and restored', () async {
     final (h, bank, _) = await set();
     final id = await h.ledger.addTxn(TxnDraft.expense(const Money(500), bank));

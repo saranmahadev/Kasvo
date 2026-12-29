@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/ledger.dart';
 import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/data/wealth.dart';
-import 'package:kasvo/domain/deposit.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/domain/schedule.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,55 +57,8 @@ void main() {
     await h.db.close();
   });
 
-  test('WEA-1 a fixed deposit', () async {
-    // 7% a year, compounded each quarter.
-    expect(
-      depositValue(10000000, 700, DateTime(2025, 1, 1), DateTime(2026, 1, 1)),
-      10718591,
-    );
-    expect(
-      depositValue(
-        10000000,
-        700,
-        DateTime(2025, 1, 1),
-        DateTime(2030, 1, 1),
-        maturity: DateTime(2026, 1, 1),
-      ),
-      10718591,
-    );
+  test('WEA-3 net worth', () async {
     final (h, bank, _) = await set();
-    final id = await h.ledger.addAsset(
-      name: 'FD',
-      kind: AssetKind.deposit,
-      value: const Money(10000000),
-      rateBp: 700,
-      start: DateTime(2025, 1, 12),
-      from: bank,
-    );
-    expect((await h.ledger.accounts()).first.balance, const Money(10000000));
-    await h.ledger.closeDeposit(id, into: bank);
-    expect(await h.ledger.assets(), isEmpty);
-    expect((await h.ledger.accounts()).first.balance, const Money(20718591));
-    expect(
-      (await h.ledger.txns(kind: TxnKind.income)).single.amount,
-      const Money(718591),
-    );
-    await h.db.close();
-  });
-
-  test('WEA-2 WEA-3 net worth', () async {
-    final (h, bank, _) = await set();
-    await h.ledger.addAsset(
-      name: 'Gold',
-      kind: AssetKind.gold,
-      value: const Money(15000000),
-    );
-    await h.ledger.addAsset(
-      name: 'Car',
-      kind: AssetKind.vehicle,
-      value: const Money(40000000),
-      counted: false,
-    );
     await h.ledger.addAccount(
       name: 'Card',
       type: AccountType.card,
@@ -122,10 +74,9 @@ void main() {
     );
     final n = await h.ledger.netWorth();
     expect(n.cash, const Money(24900000));
-    expect(n.assets, const Money(15000000));
     expect(n.owedToYou, const Money(50000));
     expect(n.cards, const Money(800000));
-    expect(n.total, const Money(39150000));
+    expect(n.total, const Money(24150000));
     expect(n.history, hasLength(6));
     expect(n.history.last.$2, n.total);
     await h.db.close();

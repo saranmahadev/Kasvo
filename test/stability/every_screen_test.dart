@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/activity/activity_screen.dart';
 import 'package:kasvo/app/deps.dart';
 import 'package:kasvo/daily/inbox_screen.dart';
-import 'package:kasvo/daily/review_screen.dart';
 import 'package:kasvo/data/ledger.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/entry/quick_add.dart';
@@ -22,8 +21,6 @@ import 'package:kasvo/money/worth_screen.dart';
 import 'package:kasvo/reports/pdf_screen.dart';
 import 'package:kasvo/reports/period_picker.dart';
 import 'package:kasvo/reports/reports_screen.dart';
-import 'package:kasvo/settings/books_screen.dart';
-import 'package:kasvo/settings/currencies_screen.dart';
 import 'package:kasvo/settings/export_screen.dart';
 import 'package:kasvo/settings/extras_screen.dart';
 import 'package:kasvo/settings/feedback_screen.dart';
@@ -31,7 +28,6 @@ import 'package:kasvo/settings/import_screen.dart';
 import 'package:kasvo/settings/reminders_screen.dart';
 import 'package:kasvo/settings/security_screen.dart';
 import 'package:kasvo/settings/settings_screen.dart';
-import 'package:kasvo/settings/templates_screen.dart';
 import 'package:kasvo/setup/sample.dart';
 import 'package:kasvo/shared/shared_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,7 +45,6 @@ final screens = <String, Widget Function(Deps)>{
   'safe to spend': (d) => SafeToSpendScreen(deps: d),
   'payday': (d) => PaydayScreen(deps: d),
   'inbox': (d) => InboxScreen(deps: d),
-  'review': (d) => ReviewScreen(deps: d),
   'account form': (d) => AccountForm(deps: d),
   'manage': (d) => ManageMoneyScreen(deps: d),
   'bills': (d) => BillsScreen(deps: d),
@@ -62,21 +57,17 @@ final screens = <String, Widget Function(Deps)>{
   'loans': (d) => LoansScreen(deps: d),
   'loan form': (d) => LoanForm(deps: d),
   'net worth': (d) => NetWorthScreen(deps: d),
-  'assets': (d) => AssetsScreen(deps: d),
   'reports': (d) => ReportsScreen(deps: d),
   'calendar': (d) => CalendarScreen(deps: d),
   'pdf': (d) =>
       PdfScreen(deps: d, period: ReportPeriod.of(Span.month, testNow)),
   'settings': (d) => SettingsScreen(deps: d),
-  'books': (d) => BooksScreen(deps: d),
-  'currencies': (d) => CurrenciesScreen(deps: d),
   'export': (d) => ExportScreen(deps: d),
   'extras': (d) => ExtrasScreen(deps: d),
   'feedback': (d) => FeedbackScreen(deps: d),
   'import': (d) => ImportScreen(deps: d),
   'reminders': (d) => RemindersScreen(deps: d),
   'security': (d) => SecurityScreen(deps: d),
-  'templates': (d) => TemplatesScreen(deps: d),
 };
 
 void main() {

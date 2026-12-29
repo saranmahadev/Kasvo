@@ -66,7 +66,7 @@ void main() {
     await h.db.close();
   });
 
-  test('DAY-4 DAY-5 limits and the month review', () async {
+  test('DAY-4 limits', () async {
     final (h, a) = await set();
     final food = await category(h, 'food');
     await h.ledger.updateCategory(
@@ -86,16 +86,6 @@ void main() {
         ),
       );
     }
-    final review = await h.ledger.review(DateTime(2026, 1, 12));
-    expect(
-      (review.total, review.before),
-      (const Money(1500), const Money(400)),
-    );
-    final line = review.categories.single;
-    expect(
-      (line.spent, line.before, line.limit),
-      (const Money(1500), const Money(400), const Money(1000)),
-    );
     await h.ledger.addTxn(
       TxnDraft.expense(const Money(100), a, categoryId: food),
     );
@@ -149,6 +139,18 @@ void main() {
     await tapAndSettle(t, find.text('Gadget'));
     await tapAndSettle(t, find.byKey(const Key('choice-Not worth it')));
     expect((await h.ledger.txns()).single.worth, isFalse);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await tapAndSettle(t, find.byKey(const Key('tab-activity')));
+    await tapAndSettle(t, find.byTooltip('Reports'));
+    await t.scrollUntilVisible(
+      find.text('Not worth it'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Gadget'), findsOneWidget);
   });
 
   testWidgets('DAY-8 a shortcut opens quick entry', (t) async {
