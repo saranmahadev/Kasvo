@@ -8,6 +8,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kasvo/app/bootstrap.dart';
 import 'package:kasvo/app/deps.dart';
 import 'package:kasvo/data/ledger.dart';
+import 'package:kasvo/data/profile.dart';
 import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/main.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,7 +104,8 @@ void main() {
   ) async {
     await launch(t);
     await tapText(t, 'Skip intro');
-    await tapText(t, 'Set up my money');
+    await tapText(t, 'I’m new here');
+    await tapText(t, 'Skip for now'); // name
     await tapText(t, 'Continue'); // currency and payday
     await fill(t, 'balance-Bank', '20000');
     await fill(t, 'balance-Cash', '1500');
@@ -200,7 +202,7 @@ void main() {
     await tapText(t, 'Delete');
     expect(await deps.ledger.txns(), isEmpty);
 
-    await tapText(t, 'Restore a backup');
+    await tapText(t, 'I’m back');
     await tapText(t, 'Choose a backup file');
     await t.enterText(find.byType(TextField).first, 'correct horse battery');
     await tapText(t, 'Restore');
@@ -263,7 +265,8 @@ void main() {
     await launch(t);
     await deps.erase();
     await t.pumpAndSettle();
-    await tapText(t, 'Set up my money');
+    await tapText(t, 'I’m new here');
+    await tapText(t, 'Skip for now'); // name
     await tapText(t, 'Continue');
     await fill(t, 'balance-Bank', '₹1,000/-');
     await tapText(t, 'Continue');
@@ -275,5 +278,20 @@ void main() {
     await tapText(t, 'Continue');
     expect((await deps.ledger.accounts()).single.balance.minor, 200000);
     expect((await deps.ledger.bills()).single.dayOfMonth, 5);
+  });
+
+  testWidgets('E2E sample data, then your own money', (t) async {
+    await launch(t);
+    await deps.erase();
+    await t.pumpAndSettle();
+    await tapText(t, 'Explore with sample data');
+    expect((await deps.ledger.txns()), isNotEmpty);
+    await tapText(t, 'Start with my own money');
+    await tapText(t, 'Erase');
+    await tapText(t, 'I’m new here');
+    await fill(t, 'name', 'Saran');
+    await tapText(t, 'Continue');
+    expect((await deps.ledger.profile()).name, 'Saran');
+    expect(await deps.ledger.accounts(), isEmpty);
   });
 }

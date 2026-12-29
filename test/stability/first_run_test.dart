@@ -22,7 +22,9 @@ Future<Harness> setup(WidgetTester t) async {
   final h = Harness();
   await h.start(t, setUp: false);
   await tapAndSettle(t, find.text('Skip intro'));
-  await tapAndSettle(t, find.text('Set up my money'));
+  await tapAndSettle(t, find.text('I’m new here'));
+  // The name can wait.
+  await tapAndSettle(t, find.text('Skip for now'));
   await tapAndSettle(t, find.text('Continue'));
   return h;
 }
