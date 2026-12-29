@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,14 @@ Iterable<String> keysIn(String source) sync* {
   }
 }
 
+Iterable<String> artworkWords() sync* {
+  final all = jsonDecode(File('assets/backgrounds.json').readAsStringSync());
+  for (final b in all as List) {
+    yield (b as Map)['name'] as String;
+    yield b['group'] as String;
+  }
+}
+
 List<String> places(String s) =>
     [for (final m in RegExp(r'\{\w+\}').allMatches(s)) m[0]!]..sort();
 
@@ -59,6 +68,7 @@ void main() {
         if (!tamil.containsKey(plain)) missing.add(plain);
       }
     }
+    missing.addAll(artworkWords().where((w) => !tamil.containsKey(w)));
     expect(missing, isEmpty);
     for (final MapEntry(:key, :value) in tamil.entries) {
       expect(places(value), places(key), reason: key);
@@ -84,6 +94,8 @@ void main() {
           ..add(parts.join());
       }
     }
+    // Names that come with the artwork.
+    written.addAll(artworkWords());
     String plain(String s) => s.replaceAll(r'\$', r'$').replaceAll(r"\'", "'");
     final known = written.map(plain).toSet();
     expect([
@@ -123,6 +135,6 @@ void main() {
     await t.pumpAndSettle();
     await tapAndSettle(t, find.byKey(const Key('tab-home')));
     await tapAndSettle(t, find.byKey(const Key('profile')));
-    expect(find.text(tamil['Settings']!), findsOneWidget);
+    expect(find.text(tamil['Profile']!), findsOneWidget);
   });
 }

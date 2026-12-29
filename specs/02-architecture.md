@@ -23,3 +23,6 @@ real encrypted database and key storage; `scripts/e2e.sh` runs it (the built
 app is run directly, with Mesa's `softpipe` renderer, for headless machines). Device
 features are faked. `linux/` exists only for these tests and is not released.
 `integration_test` (Flutter SDK) is a development dependency for them.
+
+`assets/backgrounds.json` holds the 36 card backgrounds as a small subset of
+SVG, drawn by `lib/profile/background.dart`; no SVG package is needed.

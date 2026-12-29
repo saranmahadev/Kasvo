@@ -27,7 +27,10 @@ import 'package:kasvo/settings/feedback_screen.dart';
 import 'package:kasvo/settings/import_screen.dart';
 import 'package:kasvo/settings/reminders_screen.dart';
 import 'package:kasvo/settings/security_screen.dart';
-import 'package:kasvo/settings/settings_screen.dart';
+import 'package:kasvo/profile/backgrounds_screen.dart';
+import 'package:kasvo/profile/edit_profile.dart';
+import 'package:kasvo/profile/profile_screen.dart';
+import 'package:kasvo/data/profile.dart';
 import 'package:kasvo/setup/sample.dart';
 import 'package:kasvo/shared/shared_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +49,7 @@ final screens = <String, Widget Function(Deps)>{
   'payday': (d) => PaydayScreen(deps: d),
   'inbox': (d) => InboxScreen(deps: d),
   'account form': (d) => AccountForm(deps: d),
-  'manage': (d) => ManageMoneyScreen(deps: d),
+  'hidden accounts': (d) => HiddenAccountsScreen(deps: d),
   'bills': (d) => BillsScreen(deps: d),
   'bill form': (d) => BillForm(deps: d),
   'budgets': (d) => BudgetsScreen(deps: d),
@@ -61,7 +64,9 @@ final screens = <String, Widget Function(Deps)>{
   'calendar': (d) => CalendarScreen(deps: d),
   'pdf': (d) =>
       PdfScreen(deps: d, period: ReportPeriod.of(Span.month, testNow)),
-  'settings': (d) => SettingsScreen(deps: d),
+  'profile': (d) => ProfileScreen(deps: d),
+  'edit profile': (d) => EditProfileScreen(deps: d, me: const Profile()),
+  'backgrounds': (d) => BackgroundsScreen(deps: d),
   'export': (d) => ExportScreen(deps: d),
   'extras': (d) => ExtrasScreen(deps: d),
   'feedback': (d) => FeedbackScreen(deps: d),

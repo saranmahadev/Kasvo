@@ -8,17 +8,14 @@ import '../design/widgets.dart';
 import '../domain/money.dart';
 import '../entry/txn_form.dart';
 import 'account_detail.dart';
-import '../home/safe_screen.dart';
 import 'account_form.dart';
 import '../l10n/tr.dart';
 import 'bills_screen.dart';
 import 'budgets_screen.dart';
 import '../data/wealth.dart';
-import 'categories_screen.dart';
 import 'goals_screen.dart';
 import 'worth_screen.dart';
 import 'loans_screen.dart';
-import '../data/database.dart';
 
 /// Where the money is first; everything else is one tap further.
 class MoneyScreen extends StatelessWidget {
@@ -51,15 +48,7 @@ class MoneyScreen extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          TabTitle(
-            tr('Money'),
-            trailing: IconButton(
-              key: const Key('manage'),
-              tooltip: tr('Manage'),
-              onPressed: () => push(context, ManageMoneyScreen(deps: deps)),
-              icon: const Icon(Icons.tune),
-            ),
-          ),
+          TabTitle(tr('Money')),
           _Summary(deps: deps, spendable: spendable, worth: worth.total),
           const SizedBox(height: 16),
           if (sorted.isNotEmpty)
@@ -237,63 +226,4 @@ class _Tiles extends StatelessWidget {
       ],
     );
   }
-}
-
-/// What is set up once and visited rarely.
-class ManageMoneyScreen extends StatelessWidget {
-  const ManageMoneyScreen({super.key, required this.deps});
-
-  final Deps deps;
-
-  @override
-  Widget build(BuildContext context) => Watch<List<AccountRow>>(
-    on: deps.ledger,
-    load: deps.ledger.hiddenAccounts,
-    builder: (context, hidden) {
-      ItemRow row(String title, String text, IconData icon, Widget to) =>
-          ItemRow(
-            title: title,
-            subtitle: text,
-            icon: icon,
-            onTap: () => push(context, to),
-          );
-      return SubPage(
-        title: tr('Manage'),
-        children: [
-          Panel(
-            children: [
-              row(
-                tr('Payday'),
-                tr('When your money comes in'),
-                Icons.savings_outlined,
-                PaydayScreen(deps: deps),
-              ),
-              row(
-                tr('Categories'),
-                tr('Food, travel and so on'),
-                Icons.category_outlined,
-                CategoriesScreen(deps: deps),
-              ),
-            ],
-          ),
-          if (hidden.isNotEmpty) ...[
-            SectionLabel(tr('Hidden accounts')),
-            Panel(
-              children: [
-                for (final a in hidden)
-                  ItemRow(
-                    title: a.name,
-                    trailing: TextButton(
-                      key: Key('restore-${a.name}'),
-                      onPressed: () => deps.ledger.unhideAccount(a.id),
-                      child: Text(tr('Restore')),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ],
-      );
-    },
-  );
 }

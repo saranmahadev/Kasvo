@@ -12,7 +12,9 @@ import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../money/account_form.dart';
 import '../entry/txn_form.dart';
-import '../settings/settings_screen.dart';
+import '../data/profile.dart';
+import '../profile/avatar.dart';
+import '../profile/profile_screen.dart';
 import '../domain/day.dart';
 import '../domain/money.dart';
 import '../domain/season.dart' as season;
@@ -36,9 +38,11 @@ class HomeData {
     required this.pending,
     required this.near,
     required this.loansDue,
+    required this.me,
     this.greeting,
   });
 
+  final Profile me;
   final String? greeting;
 
   final List<LoanView> loansDue;
@@ -64,6 +68,7 @@ class HomeData {
     final (from, to) = monthRange(now);
     final soon = dayOf(DateTime(now.year, now.month, now.day + 7));
     return HomeData(
+      me: await ledger.profile(),
       plan: await ledger.plan(),
       today: await ledger.spent(ledger.today, ledger.today),
       month: await ledger.spent(from, to),
@@ -142,12 +147,19 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         children: [
           TabTitle(
-            tr('Today'),
+            data.me.name.isEmpty
+                ? tr('Today')
+                : trf('Hi, {name}', {'name': data.me.name}),
             trailing: IconButton(
-              key: const Key('settings'),
-              tooltip: tr('Settings'),
-              onPressed: () => push(context, SettingsScreen(deps: deps)),
-              icon: const Icon(Icons.settings_outlined),
+              key: const Key('profile'),
+              tooltip: tr('Profile'),
+              onPressed: () => push(context, ProfileScreen(deps: deps)),
+              icon: Avatar(
+                name: data.me.name,
+                avatar: data.me.avatar,
+                photo: data.me.photo,
+                size: 40,
+              ),
             ),
           ),
           if (data.greeting != null)

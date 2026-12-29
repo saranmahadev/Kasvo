@@ -22,8 +22,9 @@ abstract class Device {
   /// The chosen file's content, or null if they cancel.
   Future<Uint8List?> openFile();
 
-  /// A photo from the camera or the gallery, made small; null if cancelled.
-  Future<Uint8List?> pickPhoto({required bool camera});
+  /// A photo from the camera or the gallery, made small and, if asked, cut
+  /// square about its middle; null if cancelled.
+  Future<Uint8List?> pickPhoto({required bool camera, bool square = false});
 
   /// A PDF drawn from lines of text and pictures.
   Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks);
@@ -80,8 +81,11 @@ class AndroidDevice implements Device {
   Future<Uint8List?> openFile() => _channel.invokeMethod<Uint8List>('openFile');
 
   @override
-  Future<Uint8List?> pickPhoto({required bool camera}) =>
-      _channel.invokeMethod<Uint8List>('pickPhoto', {'camera': camera});
+  Future<Uint8List?> pickPhoto({required bool camera, bool square = false}) =>
+      _channel.invokeMethod<Uint8List>('pickPhoto', {
+        'camera': camera,
+        'square': square,
+      });
 
   @override
   Future<Uint8List?> renderPdf(List<Map<String, Object?>> blocks) =>

@@ -1,0 +1,69 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/deps.dart';
+import '../data/profile.dart';
+import '../design/widgets.dart';
+import '../domain/day.dart';
+import '../l10n/tr.dart';
+import 'avatar.dart';
+import 'background.dart';
+
+/// The person's card, on the background they chose.
+class ProfileCard extends StatelessWidget {
+  const ProfileCard({super.key, required this.deps});
+
+  final Deps deps;
+
+  @override
+  Widget build(BuildContext context) => Watch<(Profile, List<Background>)>(
+    on: deps.ledger,
+    load: () async => (await deps.ledger.profile(), await loadBackgrounds()),
+    builder: (context, data) {
+      final (me, all) = data;
+      final back = all.firstWhere(
+        (b) => b.id == me.background,
+        orElse: () => all.last,
+      );
+      final ink = TextStyle(color: back.ink);
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: CustomPaint(
+          painter: BackgroundPainter(back),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 190),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Avatar(
+                    name: me.name,
+                    avatar: me.avatar,
+                    photo: me.photo,
+                    size: 64,
+                  ),
+                  const SizedBox(height: 40),
+                  Text(
+                    me.name.isEmpty ? tr('Your profile') : me.name,
+                    style: ink.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (me.since != null)
+                    Text(
+                      trf('With Kasvo since {month}', {
+                        'month': monthLabel(parseDay(me.since!)),
+                      }),
+                      style: ink,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}

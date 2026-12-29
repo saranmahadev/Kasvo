@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/backup.dart';
 import 'package:kasvo/data/ledger.dart';
+import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/profile/background.dart';
 import 'package:kasvo/profile/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,7 +98,11 @@ void main() {
     await tapAndSettle(t, find.byKey(const Key('save')));
     await tapAndSettle(t, find.byKey(const Key('edit-profile')));
     await tapAndSettle(t, find.text('Card background'));
-    await t.scrollUntilVisible(find.byKey(const Key('background-piggy')), 200);
+    await t.scrollUntilVisible(
+      find.byKey(const Key('background-piggy')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tapAndSettle(t, find.byKey(const Key('background-piggy')));
     expect(await h.ledger.setting('profile.background'), 'piggy');
     expect(await h.ledger.setting('profile.photo'), base64Encode(pixel));
@@ -115,7 +120,11 @@ void main() {
 
   testWidgets('PROF-4 PROF-5 every setting is on the profile', (t) async {
     final h = Harness();
-    final bank = await h.ledger.addAccount(name: 'Old', type: AccountType.bank);
+    final bank = await h.ledger.addAccount(
+      name: 'Old',
+      type: AccountType.bank,
+      opening: Money.zero,
+    );
     await h.ledger.hideAccount(bank);
     await h.start(t);
     await tapAndSettle(t, find.byKey(const Key('tab-money')));

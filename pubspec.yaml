@@ -35,6 +35,8 @@ hooks:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/backgrounds.json
   fonts:
     - family: Inter
       fonts:

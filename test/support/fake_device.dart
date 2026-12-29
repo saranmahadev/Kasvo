@@ -45,7 +45,10 @@ class FakeDevice implements Device {
   }
 
   @override
-  Future<Uint8List?> pickPhoto({required bool camera}) async => photo;
+  Future<Uint8List?> pickPhoto({
+    required bool camera,
+    bool square = false,
+  }) async => photo;
 
   @override
   Future<void> notify(int id, String title, String body) async =>

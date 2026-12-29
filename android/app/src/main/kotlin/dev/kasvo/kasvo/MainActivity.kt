@@ -30,6 +30,8 @@ private const val NOTIFY = 43
 private const val CAMERA = 44
 private const val GALLERY = 45
 private const val PHOTO_SIDE = 1600
+// A profile picture is shown small.
+private const val SQUARE_SIDE = 384
 const val EXTRA_OPEN = "open"
 // Backups carry receipt photos.
 private const val MAX_BYTES = 100 * 1024 * 1024
@@ -119,7 +121,11 @@ class MainActivity : FlutterActivity() {
                             )
                         }
                     }
-                    "pickPhoto" -> pickPhoto(result, call.argument<Boolean>("camera") == true)
+                    "pickPhoto" -> pickPhoto(
+                        result,
+                        call.argument<Boolean>("camera") == true,
+                        call.argument<Boolean>("square") == true,
+                    )
                     "renderPdf" -> try {
                         result.success(renderPdf(call.argument("blocks")!!))
                     } catch (e: Exception) {
@@ -161,12 +167,15 @@ class MainActivity : FlutterActivity() {
 
     private fun photoFile() = File(cacheDir, "receipt.jpg")
 
-    private fun pickPhoto(result: MethodChannel.Result, camera: Boolean) {
+    private var cutSquare = false
+
+    private fun pickPhoto(result: MethodChannel.Result, camera: Boolean, square: Boolean) {
         if (pending != null) {
             result.error("busy", "A file is already being chosen", null)
             return
         }
         pending = result
+        cutSquare = square
         try {
             if (camera) {
                 val uri = FileProvider.getUriForFile(this, "$packageName.photos", photoFile())
@@ -208,12 +217,24 @@ class MainActivity : FlutterActivity() {
                 else -> 0f
             }
         }
-        val scale = minOf(1f, PHOTO_SIDE.toFloat() / maxOf(image.width, image.height))
+        val side = minOf(image.width, image.height)
+        val width = if (cutSquare) side else image.width
+        val height = if (cutSquare) side else image.height
+        val limit = if (cutSquare) SQUARE_SIDE else PHOTO_SIDE
+        val scale = minOf(1f, limit.toFloat() / maxOf(width, height))
         val matrix = Matrix().apply {
             postScale(scale, scale)
             postRotate(turn)
         }
-        val small = Bitmap.createBitmap(image, 0, 0, image.width, image.height, matrix, true)
+        val small = Bitmap.createBitmap(
+            image,
+            (image.width - width) / 2,
+            (image.height - height) / 2,
+            width,
+            height,
+            matrix,
+            true,
+        )
         val out = ByteArrayOutputStream()
         small.compress(Bitmap.CompressFormat.JPEG, 80, out)
         return out.toByteArray()
