@@ -38,7 +38,7 @@ class _HabitsStepState extends State<HabitsStep> {
 
   @override
   Widget build(BuildContext context) => SetupStep(
-    number: 5,
+    number: 6,
     title: tr('Make logging effortless'),
     why: tr('Your picks show first when you add an expense.'),
     onContinue: () async {
@@ -118,7 +118,7 @@ class _BackupStepState extends State<BackupStep> {
 
   @override
   Widget build(BuildContext context) => SetupStep(
-    number: 6,
+    number: 7,
     title: tr('Keep it recoverable'),
     why: tr(
       'There is no account and no server. A backup is the only way back if this phone is lost or you forget the PIN.',

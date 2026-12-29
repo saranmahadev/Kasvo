@@ -138,7 +138,6 @@ const tamil = <String, String>{
   'Everything in the app is removed.': 'செயலியில் உள்ள அனைத்தும் நீக்கப்படும்.',
   'Erase': 'அழி',
   'You are looking at sample data.': 'நீங்கள் மாதிரித் தரவைப் பார்க்கிறீர்கள்.',
-  'Erase and set up': 'அழித்து அமை',
   'Add your money to see what you can spend today':
       'இன்று எவ்வளவு செலவிடலாம் எனப் பார்க்க உங்கள் பணத்தைச் சேருங்கள்',
   'Enter your salary, or what your account holds now.':
@@ -540,18 +539,7 @@ const tamil = <String, String>{
   '{page} of 3': '3 இல் {page}',
   'Set up Kasvo': 'Kasvo-வை அமை',
   'Next': 'அடுத்து',
-  'How do you want to start?': 'எப்படித் தொடங்க விரும்புகிறீர்கள்?',
-  'Setup takes about two minutes. Every step can be changed later.':
-      'அமைக்க ஏறக்குறைய இரண்டு நிமிடங்கள் ஆகும். எதையும் பின்னர் மாற்றலாம்.',
-  'Set up my money': 'என் பணத்தை அமை',
-  'Six short steps': 'ஆறு சிறிய படிகள்',
-  'I have used Kasvo before': 'முன்பு Kasvo பயன்படுத்தியுள்ளேன்',
   'Explore with sample data': 'மாதிரித் தரவுடன் பார்',
-  'Look around first, erase any time':
-      'முதலில் சுற்றிப் பாருங்கள், எப்போது வேண்டுமானாலும் அழிக்கலாம்',
-  'Nothing you enter leaves this phone.':
-      'நீங்கள் உள்ளிடும் எதுவும் இந்தத் தொலைபேசியை விட்டு வெளியேறாது.',
-  '{number} of 6': '6 இல் {number}',
   'Continue': 'தொடர்',
   'Skip for now': 'இப்போதைக்குத் தவிர்',
   'When does money come in?': 'பணம் எப்போது வருகிறது?',
@@ -741,4 +729,19 @@ const tamil = <String, String>{
   'Privacy and data': 'தனியுரிமை மற்றும் தரவு',
   'No hidden accounts.': 'மறைத்த கணக்குகள் இல்லை.',
   'Hi, {name}': 'வணக்கம், {name}',
+  'Welcome to Kasvo': 'Kasvo-க்கு வரவேற்கிறோம்',
+  'Know what is really yours to spend.':
+      'உண்மையில் நீங்கள் செலவிடக்கூடியது எவ்வளவு என்று அறியுங்கள்.',
+  'I’m new here': 'நான் புதியவர்',
+  'Set up my money in a few steps': 'சில படிகளில் என் பணத்தை அமை',
+  'I’m back': 'மீண்டும் வந்துள்ளேன்',
+  'Restore from my backup file': 'என் காப்புப்பிரதிக் கோப்பிலிருந்து மீட்டெடு',
+  'Look around first. Clear it any time.':
+      'முதலில் பாருங்கள். எப்போது வேண்டுமானாலும் அழிக்கலாம்.',
+  'Everything stays on this phone': 'அனைத்தும் இந்தத் தொலைபேசியிலேயே இருக்கும்',
+  'What should we call you?': 'உங்களை எப்படி அழைக்கலாம்?',
+  'It is only used to greet you, and stays on this phone.':
+      'உங்களை வரவேற்க மட்டுமே; இந்தத் தொலைபேசியிலேயே இருக்கும்.',
+  'Start with my own money': 'என் சொந்தப் பணத்துடன் தொடங்கு',
+  '{number} of 7': '7 இல் {number}',
 };

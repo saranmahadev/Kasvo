@@ -53,8 +53,17 @@ Future<void> tap(WidgetTester t, Finder f) async {
   await t.pumpAndSettle();
 }
 
-Future<void> tapText(WidgetTester t, String text) =>
-    tap(t, find.text(text).last);
+Future<void> tapText(WidgetTester t, String text) async {
+  if (find.text(text).evaluate().isEmpty) {
+    await t.scrollUntilVisible(
+      find.text(text),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+  }
+  await tap(t, find.text(text).last);
+}
+
 Future<void> tapKey(WidgetTester t, String key) => tap(t, find.byKey(Key(key)));
 
 Future<void> fill(WidgetTester t, String key, String text) async {
@@ -185,7 +194,7 @@ void main() {
     final balances = [
       for (final a in await deps.ledger.accounts()) a.balance.minor,
     ];
-    await tapKey(t, 'settings');
+    await tapKey(t, 'profile');
     await tapText(t, 'Export and backup');
     await fill(t, 'passphrase', 'correct horse battery');
     await fill(t, 'passphrase-again', 'correct horse battery');
@@ -234,7 +243,7 @@ void main() {
       '05/01/2020,Old rent,"Rs. 8,000",DR\n'
       '06/01/2020,Old pay,30000,CR\n',
     );
-    await tapKey(t, 'settings');
+    await tapKey(t, 'profile');
     await tapText(t, 'Import CSV');
     await tapText(t, 'Choose a file');
     await tapText(t, 'Import 2 rows');
@@ -254,7 +263,9 @@ void main() {
     await tapKey(t, 'confirm');
     expect((await deps.ledger.accounts()).length, before - 1);
     await waitForMessages(t);
-    await tapKey(t, 'manage');
+    await tapKey(t, 'tab-home');
+    await tapKey(t, 'profile');
+    await tapText(t, 'Hidden accounts');
     await tapKey(t, 'restore-Cash');
     expect((await deps.ledger.accounts()).length, before);
   });
@@ -283,7 +294,9 @@ void main() {
   testWidgets('E2E sample data, then your own money', (t) async {
     await launch(t);
     await deps.erase();
-    await t.pumpAndSettle();
+    // The last journey stopped part-way through setup: begin from new.
+    await restart(t);
+    await tapText(t, 'Skip intro');
     await tapText(t, 'Explore with sample data');
     expect((await deps.ledger.txns()), isNotEmpty);
     await tapText(t, 'Start with my own money');

@@ -49,7 +49,7 @@ class SetupStep extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            LinearProgressIndicator(value: number / 6),
+            LinearProgressIndicator(value: number / 7),
             if (SetupBack.of(context) case final back?)
               Align(
                 alignment: Alignment.centerLeft,
@@ -64,7 +64,7 @@ class SetupStep extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Text(trf('{number} of 6', {'number': number})),
+                  Text(trf('{number} of 7', {'number': number})),
                   TabTitle(title),
                   Text(why),
                   ...children,
@@ -147,7 +147,7 @@ class _CurrencyStepState extends State<CurrencyStep> {
 
   @override
   Widget build(BuildContext context) => SetupStep(
-    number: 1,
+    number: 2,
     title: tr('When does money come in?'),
     why: tr('This sets the cycle behind your daily safe-to-spend number.'),
     onContinue: _continue,
@@ -274,7 +274,7 @@ class _AccountsStepState extends State<AccountsStep> with _Inputs {
 
   @override
   Widget build(BuildContext context) => SetupStep(
-    number: 2,
+    number: 3,
     title: tr('Where is your money now?'),
     why: tr('A rough balance is fine. Leave blank what you do not have.'),
     onContinue: _continue,
@@ -387,7 +387,7 @@ class _BillsStepState extends State<BillsStep> with _Inputs {
 
   @override
   Widget build(BuildContext context) => SetupStep(
-    number: 3,
+    number: 4,
     title: tr('Which bills repeat?'),
     why: tr('They are held back so you never spend rent by accident.'),
     onContinue: _continue,

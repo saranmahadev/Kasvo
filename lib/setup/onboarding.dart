@@ -12,6 +12,8 @@ import '../design/widgets.dart';
 import '../lock/pin_pad.dart';
 import '../settings/export_screen.dart';
 import 'last_steps.dart';
+import 'name_step.dart';
+import 'welcome.dart';
 import 'steps.dart';
 import 'sample.dart';
 
@@ -49,7 +51,8 @@ class _OnboardingState extends State<Onboarding> {
   }
 
   static const _before = {
-    'currency': 'start',
+    'name': 'start',
+    'currency': 'name',
     'accounts': 'currency',
     'bills': 'accounts',
     'pin': 'bills',
@@ -76,17 +79,18 @@ class _OnboardingState extends State<Onboarding> {
   Widget _page() => switch (_step) {
     null => const Scaffold(),
     'intro' => Intro(onDone: () => _go('start')),
-    'start' => SetupStart(
+    'start' => Welcome(
       languages: LanguageChoices(deps: deps),
-      onSetUp: () => _go('currency'),
+      onNew: () => _go('name'),
       onSample: _sample,
-      onRestore: () => push(context, RestoreScreen(deps: deps)),
+      onBack: () => push(context, RestoreScreen(deps: deps)),
     ),
+    'name' => NameStep(deps: deps, onNext: () => _go('currency')),
     'currency' => CurrencyStep(deps: deps, onNext: () => _go('accounts')),
     'accounts' => AccountsStep(deps: deps, onNext: () => _go('bills')),
     'bills' => BillsStep(deps: deps, onNext: () => _go('pin')),
     'pin' => SetupStep(
-      number: 4,
+      number: 5,
       title: tr('Protect Kasvo'),
       why: tr('The PIN locks the app. Your data is already encrypted.'),
       onSkip: () => _go('habits'),

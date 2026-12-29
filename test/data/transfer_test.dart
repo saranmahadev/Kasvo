@@ -172,6 +172,6 @@ void main() {
     await tapAndSettle(t, find.text('Delete everything'));
     await tapAndSettle(t, find.text('Delete'));
     expect(await h.ledger.accounts(), isEmpty);
-    expect(find.text('How do you want to start?'), findsOneWidget);
+    expect(find.text('Welcome to Kasvo'), findsOneWidget);
   });
 }

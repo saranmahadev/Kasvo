@@ -181,7 +181,7 @@ class HomeScreen extends StatelessWidget {
                 Text(tr('You are looking at sample data.')),
                 TextButton(
                   onPressed: () => _erase(context),
-                  child: Text(tr('Erase and set up')),
+                  child: Text(tr('Start with my own money')),
                 ),
               ],
             ),

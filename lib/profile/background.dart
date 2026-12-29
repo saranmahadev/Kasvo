@@ -83,7 +83,7 @@ class BackgroundPainter extends CustomPainter {
         Paint()
           ..shader = LinearGradient(
             colors: [shade, shade, base.withValues(alpha: 0)],
-            stops: const [0, 0.5, 0.8],
+            stops: const [0, 0.4, 0.95],
           ).createShader(Offset.zero & cardSize),
       );
     }
