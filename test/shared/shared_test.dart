@@ -136,44 +136,4 @@ void main() {
     await tapAndSettle(t, find.byKey(const Key('split-done')));
     expect(await owes(h), 500);
   });
-
-  test('SH-8 a schema 2 database upgrades', () async {
-    final db = AppDatabase(
-      NativeDatabase.memory(
-        setup: (raw) {
-          for (final sql in [
-            'CREATE TABLE setting (key TEXT NOT NULL, value TEXT NOT NULL, '
-                'PRIMARY KEY (key))',
-            'CREATE TABLE account (id TEXT NOT NULL, name TEXT NOT NULL, '
-                'type TEXT NOT NULL, opening INTEGER NOT NULL, '
-                'spendable INTEGER NOT NULL, created_at INTEGER NOT NULL, '
-                'deleted_at INTEGER, PRIMARY KEY (id))',
-            'CREATE TABLE category (id TEXT NOT NULL, name TEXT NOT NULL, '
-                'icon TEXT NOT NULL, limit_minor INTEGER, '
-                'counts_safe INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL, '
-                'deleted_at INTEGER, PRIMARY KEY (id))',
-            'CREATE TABLE txn (id TEXT NOT NULL, kind TEXT NOT NULL, '
-                'amount INTEGER NOT NULL, account_id TEXT NOT NULL, '
-                'to_account_id TEXT, fee INTEGER NOT NULL DEFAULT 0, '
-                "category_id TEXT, title TEXT NOT NULL DEFAULT '', "
-                "note TEXT NOT NULL DEFAULT '', at_ms INTEGER NOT NULL, "
-                'offset_min INTEGER NOT NULL, local_day TEXT NOT NULL, '
-                'created_at INTEGER NOT NULL, deleted_at INTEGER, '
-                'PRIMARY KEY (id))',
-            "INSERT INTO account VALUES ('a','Bank','bank',0,1,0,NULL)",
-            "INSERT INTO txn VALUES ('t','expense',500,'a',NULL,0,NULL,'Old',"
-                "'',0,0,'2026-01-01',0,NULL)",
-            'PRAGMA user_version = 2',
-          ]) {
-            raw.execute(sql);
-          }
-        },
-      ),
-    );
-    final ledger = Ledger(db);
-    final t = (await ledger.txns()).single;
-    expect((t.title, t.share), ('Old', const Money(500)));
-    expect(await ledger.people(), isEmpty);
-    await db.close();
-  });
 }

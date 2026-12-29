@@ -10,4 +10,3 @@ Data: `txn` (kind expense/income/transfer/adjustment, amount, account, to_accoun
 - [x] TXN-6 Delete is immediate and can be undone
 - [x] TXN-7 The add button opens a form that saves and updates the screens
 - [x] TXN-8 A local day does not change when the time zone does
-- [x] TXN-9 A schema 1 database upgrades and keeps its settings

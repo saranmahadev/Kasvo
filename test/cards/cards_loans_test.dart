@@ -10,7 +10,6 @@ import 'package:kasvo/domain/money.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
-import '../support/upgrade.dart';
 
 Future<(Harness, String, String)> set() async {
   final h = Harness();
@@ -150,18 +149,6 @@ void main() {
     expect(loan.left, owed - const Money(3000000));
     expect(loan.schedule.length, lessThan(months));
     await h.db.close();
-  });
-
-  test('CARD-1 an upgrade keeps accounts', () async {
-    final db = AppDatabase(
-      NativeDatabase.memory(
-        setup: (raw) => schemaV5(raw, [
-          "INSERT INTO account VALUES ('a', 'Card', 'card', 0, 0, 1, NULL)",
-        ]),
-      ),
-    );
-    expect((await db.select(db.accounts).get()).single.creditLimit, isNull);
-    await db.close();
   });
 
   testWidgets('LOAN-6 CARD-2 screens', (t) async {

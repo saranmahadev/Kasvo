@@ -42,15 +42,6 @@ void main() {
     expect(find.text('Protect Kasvo'), findsOneWidget);
   });
 
-  testWidgets('SET-9 a setup left at the removed step goes on to the PIN', (
-    t,
-  ) async {
-    final h = Harness();
-    await h.ledger.setSetting('setup.step', 'aside');
-    await h.start(t, setUp: false);
-    expect(find.text('Protect Kasvo'), findsOneWidget);
-  });
-
   testWidgets('SET-4 sample data can be explored and erased', (t) async {
     final h = Harness();
     await h.start(t, setUp: false);

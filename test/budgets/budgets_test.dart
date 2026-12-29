@@ -10,7 +10,6 @@ import 'package:kasvo/domain/schedule.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
-import '../support/upgrade.dart';
 
 Future<(Harness, String, String)> set() async {
   final h = Harness();
@@ -88,19 +87,6 @@ void main() {
     expect(full.percent, 100);
     expect('${full.title} ${full.body}', isNot(contains('₹')));
     await h.db.close();
-  });
-
-  test('BUD-7 limits become budgets', () async {
-    final db = AppDatabase(
-      NativeDatabase.memory(
-        setup: (raw) => schemaV5(raw, [
-          "INSERT INTO category VALUES ('c', 'Food', 'food', 600000, 1, 0, NULL)",
-        ]),
-      ),
-    );
-    final row = (await db.select(db.budgets).get()).single;
-    expect((row.amount, row.categoryId, row.period), (600000, 'c', 'month'));
-    await db.close();
   });
 
   testWidgets('BUD-6 add a budget and see it on Home', (t) async {

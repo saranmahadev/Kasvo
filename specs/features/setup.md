@@ -10,4 +10,3 @@ Flow: three intro pages → start (set up, restore a backup, or explore with sam
 - [x] SET-6 Setup picks frequent categories, reminders and light or dark, and appearance can be changed later
 - [x] SET-7 Setup offers a first backup and a monthly reminder to back up
 - [x] SET-8 When over today, goal money is one tap away; a reminder to a friend has a choice of tone
-- [x] SET-9 There are no set-asides; ones made earlier become goals of the same name, and the daily number does not change

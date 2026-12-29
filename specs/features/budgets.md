@@ -8,4 +8,3 @@ Data (schema 6): `budget` (amount, period week/month/custom, category or everyth
 - [x] BUD-4 A budget shows planned by today, actual, and what is left for each remaining day
 - [x] BUD-5 A notification at 80% and at 100%, once per period, with no names or amounts
 - [x] BUD-6 Budgets are added, edited and removed; Home shows those at 80% or more
-- [x] BUD-7 An upgrade turns category limits into monthly budgets

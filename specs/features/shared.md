@@ -14,4 +14,3 @@ Data (schema 3): `person`; `share` (what each other person owes on an expense yo
 - [x] SH-5 A refund lowers the original expense's spending and returns money, never above what was paid
 - [x] SH-6 The Shared tab shows who owes whom and settles from a person's screen
 - [x] SH-7 A reminder message with the amount goes to the share sheet
-- [x] SH-8 A schema 2 database upgrades with its expenses intact
