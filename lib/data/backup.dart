@@ -55,7 +55,7 @@ Future<Uint8List> makeBackup(
   );
   return utf8.encode(
     jsonEncode({
-      'kasvo': 1,
+      'kasvo': 2,
       'schema': db.schemaVersion,
       'rounds': rounds,
       'salt': base64Encode(salt),
@@ -72,17 +72,10 @@ Future<void> restoreBackup(
 ) async {
   final db = ledger.db;
   final Map<String, dynamic> tables;
-  var schema = 0;
   try {
     var head = jsonDecode(utf8.decode(file)) as Map<String, dynamic>;
-    // Earlier versions saved several books in one file; the first is Personal.
-    if (head['books'] case final List<dynamic> books) {
-      final first = base64Decode((books.first as Map)['data'] as String);
-      head = jsonDecode(utf8.decode(first)) as Map<String, dynamic>;
-    }
-    if (head['kasvo'] != 1) throw const BackupError('Not a Kasvo backup');
-    schema = head['schema'] as int;
-    if (schema > db.schemaVersion) {
+    if (head['kasvo'] != 2) throw const BackupError('Not a Kasvo backup');
+    if (head['schema'] as int > db.schemaVersion) {
       throw const BackupError(
         'This backup is from a newer Kasvo. Update first.',
       );
@@ -145,8 +138,6 @@ Future<void> restoreBackup(
         );
       }
     }
-    if (schema < 6) await db.limitsToBudgets();
   });
   await ledger.changed();
-  await ledger.convertSetAsides();
 }

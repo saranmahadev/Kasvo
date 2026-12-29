@@ -82,42 +82,7 @@ class Ledger extends ChangeNotifier {
     for (final (name, _) in _defaults) name,
   ];
 
-  /// Set-asides are gone: each one left over becomes a full goal of the same
-  /// name, so the money stays held and the daily number does not move.
-  Future<void> convertSetAsides() => db.transaction(() async {
-    final left = await (db.select(
-      db.setAsides,
-    )..where((s) => s.deletedAt.isNull())).get();
-    for (final a in left) {
-      final id = 'aside-${a.id}';
-      await db
-          .into(db.goals)
-          .insertOnConflictUpdate(
-            GoalsCompanion.insert(
-              id: id,
-              name: a.name,
-              target: a.amount,
-              perPayday: 0,
-            ),
-          );
-      await db
-          .into(db.goalEntries)
-          .insertOnConflictUpdate(
-            GoalEntriesCompanion.insert(
-              id: id,
-              goalId: id,
-              amount: a.amount,
-              day: today,
-            ),
-          );
-      await (db.update(db.setAsides)..where((s) => s.id.equals(a.id))).write(
-        SetAsidesCompanion(deletedAt: Value(clock().millisecondsSinceEpoch)),
-      );
-    }
-  });
-
   Future<void> seedDefaults() async {
-    await convertSetAsides();
     if ((await db.select(db.categories).get()).isNotEmpty) return;
     for (final (i, (name, icon)) in _defaults.indexed) {
       await db

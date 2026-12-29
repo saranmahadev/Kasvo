@@ -13,19 +13,12 @@ import '../platform/device.dart';
 
 /// Everything screens are given.
 class Deps {
-  Deps({
-    required this.ledger,
-    required this.device,
-    this.pinRounds = 120000,
-    this.deleteLeftovers,
-  }) : lock = LockService(ledger, rounds: pinRounds) {
+  Deps({required this.ledger, required this.device, this.pinRounds = 120000})
+    : lock = LockService(ledger, rounds: pinRounds) {
     cues.attach(device, ledger.clock);
   }
 
   final Ledger ledger;
-
-  /// Removes the files of books that earlier versions could make.
-  final Future<void> Function()? deleteLeftovers;
 
   final Device device;
   final LockService lock;
@@ -131,7 +124,6 @@ class Deps {
 
   /// Deletes every record and starts setup again.
   Future<void> erase() async {
-    await deleteLeftovers?.call();
     // How the app looks and sounds is not a record of money.
     final kept = {
       for (final key in ['language', 'theme', 'cue.sound', 'cue.haptic'])

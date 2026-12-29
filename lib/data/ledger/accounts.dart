@@ -82,9 +82,8 @@ extension LedgerAccounts on Ledger {
     await changed();
   }
 
-  Future<List<AccountRow>> hiddenAccounts() => (db.select(
-    db.accounts,
-  )..where((a) => a.deletedAt.isNotNull() & a.currency.isNull())).get();
+  Future<List<AccountRow>> hiddenAccounts() =>
+      (db.select(db.accounts)..where((a) => a.deletedAt.isNotNull())).get();
 
   /// Loans are left out unless asked for: nothing is paid from one. [asOf]
   /// counts only what happened up to that day.
@@ -101,13 +100,13 @@ extension LedgerAccounts on Ledger {
               ELSE t.amount END)
             FROM txn t WHERE t.account_id = a.id AND t.deleted_at IS NULL
               AND t.local_day <= ?1), 0)
-        + COALESCE((SELECT SUM(COALESCE(t.to_amount, t.amount)) FROM txn t
+        + COALESCE((SELECT SUM(t.amount) FROM txn t
             WHERE t.to_account_id = a.id AND t.kind = 'transfer'
               AND t.deleted_at IS NULL AND t.local_day <= ?1), 0)
         + COALESCE((SELECT SUM(s.amount) FROM settlement s
             WHERE s.account_id = a.id AND s.deleted_at IS NULL
               AND s.local_day <= ?1), 0) AS balance
-      FROM account a WHERE a.deleted_at IS NULL AND a.currency IS NULL
+      FROM account a WHERE a.deleted_at IS NULL
       ORDER BY a.created_at, a.rowid''',
           variables: [Variable(until)],
         )

@@ -77,11 +77,10 @@ Legend: `[x]` done, `[?]` needs a device, `[ ]` todo.
 - [x] Release workflow
 
 ## Released
-1.0.0 is phases 0 to 8 above, plus phases 9 to 19 and the beginner audit
-([criteria](specs/features/stability.md)). The 1.1.0 to 1.10.0 numbers in the
-table below were build milestones, not releases. 1.0.1 to 1.0.4 followed:
-a calmer Money tab, a new icon, no set-asides, and a cleanup that removed
-features that went unused (see [CHANGELOG.md](CHANGELOG.md)).
+1.0 is phases 0 to 19 and the beginner audit
+([criteria](specs/features/stability.md)); [CHANGELOG.md](CHANGELOG.md) has what
+each build changed. 1.0.5 starts the stored data again, with nothing carried
+over from the test builds.
 
 ## Next: 1.2 (proposed, waiting for approval)
 Phases 20 to 27: theme and category colours, profile card, onboarding, goals
@@ -89,21 +88,10 @@ from accounts, reports and trends, streaks, awards, release. Detail and exit
 gates: [decision 0004](specs/decisions/0004-v1.2.md).
 
 ## Phases 9 to 19
-Scope at the time: [decision 0003](specs/decisions/0003-feature-parity.md).
-
-| Phase | Work | Now |
-|---|---|---|
-| 9 Budgets and repeating money | Budgets with alerts; recurring income and transfers | kept |
-| 10 Cards and loans | Statements, due dates, instalments, loan schedules | kept |
-| 11 Goals and net worth | Savings goals, deposits, assets, net worth | deposits and assets removed |
-| 12 Organise and capture | Sub-categories, tags, places, templates, receipts | templates removed |
-| 13 Reports | Charts, trends, money flow, calendar, PDF | kept |
-| 14 Currencies and books | Foreign currencies, separate books | removed |
-| 15 Widgets and delight | Widgets, milestones, festival greetings | milestones removed |
-| 16 Languages | English and Tamil | kept |
-| 17 Large screens | Tablet and foldable layouts | kept |
-| 18 Apple platforms | iPhone, iPad, Mac | deferred; needs a Mac and a developer account |
-| 19 Sound and touch | [Haptic and sound cues](specs/features/feedback.md) | kept |
+Budgets and repeating money; cards and loans; goals and net worth; categories,
+tags, places and receipts; reports; widgets and greetings; English and Tamil;
+large screens; sound and touch. All built. Apple platforms (18) are deferred:
+they need a Mac and a developer account.
 
 ## Checkpoint: device testing
 - [ ] Walk every `[?]` item on a real phone before the first public release

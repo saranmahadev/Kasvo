@@ -85,8 +85,7 @@ class _OnboardingState extends State<Onboarding> {
     'currency' => CurrencyStep(deps: deps, onNext: () => _go('accounts')),
     'accounts' => AccountsStep(deps: deps, onNext: () => _go('bills')),
     'bills' => BillsStep(deps: deps, onNext: () => _go('pin')),
-    // Left there by an earlier version, at a step since removed.
-    'pin' || 'aside' => SetupStep(
+    'pin' => SetupStep(
       number: 4,
       title: tr('Protect Kasvo'),
       why: tr('The PIN locks the app. Your data is already encrypted.'),

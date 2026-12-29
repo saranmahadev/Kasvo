@@ -1,6 +1,6 @@
 # Bills and safe to spend
 
-Data (schema 4): `bill` (name, amount, frequency, next due, day of month, account, category) (`set_aside` is no longer used); `txn` gains `bill_id`. Payday cycle and date are settings (default monthly on the 1st).
+Data: `bill` (name, amount, frequency, next due, day of month, account, category); `txn` gains `bill_id`. Payday cycle and date are settings (default monthly on the 1st).
 
 - [x] BL-1 Payday and bill dates follow `04-calculations.md`, including short months
 - [x] BL-2 Paying a bill records an expense and moves its due date; undo reverses both

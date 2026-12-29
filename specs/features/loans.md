@@ -1,6 +1,6 @@
 # Loans
 
-Data (schema 7): an account of type loan holds what is left; `loan` (amount borrowed, yearly rate, months, instalment, next due, paid from).
+Data: an account of type loan holds what is left; `loan` (amount borrowed, yearly rate, months, instalment, next due, paid from).
 
 - [x] LOAN-1 The monthly instalment and schedule are worked out exactly, to the rupee
 - [x] LOAN-2 Adding a loan already running counts earlier instalments as paid

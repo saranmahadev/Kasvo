@@ -1,6 +1,6 @@
 # Sub-categories, tags, places and receipts
 
-Data (schema 9): `category.parent_id`, `txn.place`, `tag`, `txn_tag`, `receipt` (image bytes).
+Data: `category.parent_id`, `txn.place`, `tag`, `txn_tag`, `receipt` (image bytes).
 
 - [x] ORG-1 A category can sit under another; its budget, filters and reviews include what is under it
 - [x] ORG-2 An expense can carry tags and a place, kept when edited elsewhere and found by search

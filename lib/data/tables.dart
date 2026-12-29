@@ -29,9 +29,6 @@ class Accounts extends Table {
   IntColumn get statementDay => integer().nullable()();
   IntColumn get dueDay => integer().nullable()();
 
-  /// Null is the book's own currency.
-  TextColumn get currency => text().nullable()();
-
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -44,7 +41,6 @@ class Categories extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get icon => text()();
-  IntColumn get limitMinor => integer().nullable()();
   BoolColumn get countsSafe => boolean().withDefault(const Constant(true))();
   IntColumn get sort => integer()();
   IntColumn get deletedAt => integer().nullable()();
@@ -88,16 +84,6 @@ class Txns extends Table {
   BoolColumn get worth => boolean().nullable()();
 
   TextColumn get place => text().withDefault(const Constant(''))();
-
-  /// The value in home money on the day, for another currency's account.
-  IntColumn get homeMinor => integer().nullable()();
-
-  /// What arrived, when a transfer changes currency.
-  IntColumn get toAmount => integer().nullable()();
-
-  /// The price in another currency, paid from a home account.
-  TextColumn get origCurrency => text().nullable()();
-  IntColumn get origMinor => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -268,28 +254,6 @@ class GoalEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DataClassName('AssetRow')
-class Assets extends Table {
-  @override
-  String get tableName => 'asset';
-
-  TextColumn get id => text()();
-  TextColumn get kind => text()();
-  TextColumn get name => text()();
-
-  /// The principal of a deposit, or what the person says it is worth.
-  IntColumn get value => integer()();
-  IntColumn get rateBp => integer()();
-  TextColumn get startDay => text().nullable()();
-  TextColumn get maturityDay => text().nullable()();
-  TextColumn get valuedDay => text()();
-  BoolColumn get counted => boolean()();
-  IntColumn get deletedAt => integer().nullable()();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
-
 @DataClassName('TagRow')
 class Tags extends Table {
   @override
@@ -314,25 +278,6 @@ class TxnTags extends Table {
   Set<Column> get primaryKey => {txnId, tagId};
 }
 
-@DataClassName('TemplateRow')
-class Templates extends Table {
-  @override
-  String get tableName => 'template';
-
-  TextColumn get id => text()();
-  TextColumn get name => text()();
-  IntColumn get amount => integer()();
-  TextColumn get accountId => text()();
-  TextColumn get categoryId => text().nullable()();
-  TextColumn get place => text()();
-
-  /// Tag ids, separated by commas.
-  TextColumn get tagIds => text()();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
-
 @DataClassName('ReceiptRow')
 class Receipts extends Table {
   @override
@@ -343,33 +288,4 @@ class Receipts extends Table {
 
   @override
   Set<Column> get primaryKey => {txnId};
-}
-
-@DataClassName('RateRow')
-class Rates extends Table {
-  @override
-  String get tableName => 'rate';
-
-  TextColumn get code => text()();
-
-  /// Home money for one unit, in millionths.
-  IntColumn get micros => integer()();
-  TextColumn get day => text()();
-
-  @override
-  Set<Column> get primaryKey => {code};
-}
-
-@DataClassName('SetAsideRow')
-class SetAsides extends Table {
-  @override
-  String get tableName => 'set_aside';
-
-  TextColumn get id => text()();
-  TextColumn get name => text()();
-  IntColumn get amount => integer()();
-  IntColumn get deletedAt => integer().nullable()();
-
-  @override
-  Set<Column> get primaryKey => {id};
 }

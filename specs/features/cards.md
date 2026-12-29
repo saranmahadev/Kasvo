@@ -1,6 +1,6 @@
 # Credit cards
 
-Data (schema 7): `account` gains limit, statement day and due day; `instalment` (card, purchase, name, total, months, yearly rate, first statement).
+Data: `account` gains limit, statement day and due day; `instalment` (card, purchase, name, total, months, yearly rate, first statement).
 
 - [x] CARD-1 The statement due is what was owed on the statement date, less payments since, by the due date
 - [x] CARD-2 The screen shows the limit used, what is available and what was spent since the statement

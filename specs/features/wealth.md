@@ -1,6 +1,6 @@
 # Goals and net worth
 
-Data (schema 8): `goal` (name, target, target date, per payday, held in), `goal_entry` (`asset` is no longer used).
+Data: `goal` (name, target, target date, per payday, held in), `goal_entry`.
 
 - [x] GOAL-1 A goal shows what is saved, adding and using money
 - [x] GOAL-2 It shows what each payday must add to finish on time, and where the current amount reaches

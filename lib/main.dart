@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -26,17 +24,7 @@ Future<Deps> openKasvo(Device device) async {
   );
   // Opens the file now, so a key or cipher problem stops start-up.
   await ledger.seedDefaults();
-  final deps = Deps(
-    ledger: ledger,
-    device: device,
-    deleteLeftovers: () async {
-      await for (final file in dir.list()) {
-        if (file is File && p.basename(file.path).startsWith('kasvo_')) {
-          await file.delete();
-        }
-      }
-    },
-  );
+  final deps = Deps(ledger: ledger, device: device);
   await deps.load();
   await deps.device.setSecure(deps.secureScreen);
   return deps;

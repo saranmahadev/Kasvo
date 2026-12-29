@@ -231,12 +231,10 @@ extension Planning on Ledger {
           '''
       SELECT COALESCE(SUM(MAX(0, COALESCE(t.my_share, t.amount)
         - (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
-           WHERE r.refund_of = t.id AND r.deleted_at IS NULL))
-        * COALESCE(t.home_minor, t.amount) / t.amount), 0) AS total
+           WHERE r.refund_of = t.id AND r.deleted_at IS NULL))), 0) AS total
       FROM txn t LEFT JOIN category c ON c.id = t.category_id
       WHERE t.deleted_at IS NULL AND t.kind = 'expense' AND t.bill_id IS NULL
-        AND COALESCE(c.counts_safe, 1) = 1 AND t.local_day = ?
-        AND t.home_minor IS NULL''',
+        AND COALESCE(c.counts_safe, 1) = 1 AND t.local_day = ?''',
           variables: [Variable(today)],
         )
         .getSingle();

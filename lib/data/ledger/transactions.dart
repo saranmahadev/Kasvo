@@ -100,13 +100,7 @@ extension LedgerTransactions on Ledger {
   Future<void> updateTxn(String id, TxnDraft d) async {
     _check(d);
     final old = await txn(id);
-    // An entry once in another currency is in home money from here on.
-    final row = _values(d, d.at ?? old!.at).copyWith(
-      homeMinor: const Value(null),
-      toAmount: const Value(null),
-      origCurrency: const Value(null),
-      origMinor: const Value(null),
-    );
+    final row = _values(d, d.at ?? old!.at);
     await db.transaction(() async {
       await (db.update(db.txns)..where((t) => t.id.equals(id))).write(row);
       await _writeShares(id, d);
@@ -238,15 +232,12 @@ extension LedgerTransactions on Ledger {
     List<Object> args, {
     int? limit,
   }) async {
-    // Entries of the removed foreign accounts read at their home value.
     final rows = await db
         .customSelect(
           '''
       SELECT t.*, a.name AS account_name, b.name AS to_name,
-        COALESCE(t.home_minor, t.amount) AS home_amount,
-        t.fee * COALESCE(t.home_minor, t.amount) / t.amount AS home_fee,
         c.name AS category_name, c.icon AS category_icon, p.name AS payer,
-        (SELECT COALESCE(SUM(COALESCE(r.home_minor, r.amount)), 0) FROM txn r
+        (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
           WHERE r.refund_of = t.id AND r.deleted_at IS NULL) AS refunded
       FROM txn t
       LEFT JOIN account a ON a.id = t.account_id
@@ -289,8 +280,8 @@ extension LedgerTransactions on Ledger {
         TxnView(
           id: r.read<String>('id'),
           kind: TxnKind.values.byName(r.read<String>('kind')),
-          amount: Money(r.read<int>('home_amount')),
-          fee: Money(r.read<int>('home_fee')),
+          amount: Money(r.read<int>('amount')),
+          fee: Money(r.read<int>('fee')),
           accountId: r.read<String>('account_id'),
           accountName: r.readNullable<String>('account_name') ?? '',
           toAccountId: r.readNullable<String>('to_account_id'),
@@ -303,7 +294,7 @@ extension LedgerTransactions on Ledger {
           at: DateTime.fromMillisecondsSinceEpoch(r.read<int>('at_ms')),
           day: r.read<String>('local_day'),
           share: Money(
-            r.readNullable<int>('my_share') ?? r.read<int>('home_amount'),
+            r.readNullable<int>('my_share') ?? r.read<int>('amount'),
           ),
           refunded: Money(r.read<int>('refunded')),
           paidBy: r.readNullable<String>('paid_by'),
@@ -325,10 +316,9 @@ extension LedgerTransactions on Ledger {
           '''
       SELECT COALESCE(SUM(CASE t.kind
         WHEN 'expense' THEN MAX(0, COALESCE(t.my_share, t.amount)
-          - (SELECT COALESCE(SUM(COALESCE(r.home_minor, r.amount)), 0) FROM txn r
+          - (SELECT COALESCE(SUM(r.amount), 0) FROM txn r
              WHERE r.refund_of = t.id AND r.deleted_at IS NULL))
-          * COALESCE(t.home_minor, t.amount) / t.amount
-        WHEN 'transfer' THEN t.fee * COALESCE(t.home_minor, t.amount) / t.amount
+        WHEN 'transfer' THEN t.fee
         ELSE 0 END), 0) AS total
       FROM txn t WHERE t.deleted_at IS NULL AND t.local_day BETWEEN ? AND ?''',
           variables: [Variable(from), Variable(to)],

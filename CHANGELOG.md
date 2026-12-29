@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+- **Fresh start.** The database and backup format start again and old code is
+  gone. Uninstall any earlier build first: its data and backups cannot be read.
+
 ## 1.0.4
 
 - Removed: templates, month review, milestones, deposits and assets, extra
