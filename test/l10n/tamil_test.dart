@@ -5,6 +5,8 @@ import 'package:kasvo/l10n/tamil.dart';
 import 'package:kasvo/l10n/tr.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:kasvo/data/ledger.dart';
+
 import '../support/harness.dart';
 
 /// The English strings written inside each `tr(` or `trf(` call.

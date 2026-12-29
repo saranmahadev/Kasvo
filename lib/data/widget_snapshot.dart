@@ -1,6 +1,7 @@
 import '../app/deps.dart';
 import '../l10n/tr.dart';
 import 'budgets.dart';
+import 'ledger.dart';
 import 'plan.dart';
 
 const _hidden = '••••';
