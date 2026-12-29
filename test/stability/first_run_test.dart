@@ -81,10 +81,10 @@ void main() {
     expect(await h.ledger.bills(), isEmpty);
   });
 
-  testWidgets('STAB-16 kept aside is named, and releasing asks', (t) async {
+  testWidgets('STAB-16 goal money is named where it shows', (t) async {
     final h = Harness();
     await h.ledger.seedDefaults();
-    await h.ledger.addSetAside('Kept aside', const Money(50000));
+    await h.ledger.addGoal(name: 'Trip', target: const Money(50000));
     await h.start(t);
     await tapAndSettle(t, find.byKey(const Key('tab-money')));
     await t.scrollUntilVisible(
@@ -93,11 +93,7 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     await tapAndSettle(t, find.text('Goals'));
-    await tapAndSettle(t, find.text('Kept aside'));
-    await tapAndSettle(t, find.text('Kept aside'));
-    expect(await h.ledger.setAsides(), hasLength(1));
-    await tapAndSettle(t, find.byKey(const Key('confirm')));
-    expect(await h.ledger.setAsides(), isEmpty);
+    expect(find.text('Trip'), findsOneWidget);
   });
 
   testWidgets('STAB-17 nothing entered yet is not overspending', (t) async {

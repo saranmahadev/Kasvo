@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/ledger.dart';
+import 'package:kasvo/data/wealth.dart';
 import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/domain/schedule.dart';
@@ -92,9 +93,13 @@ void main() {
         at: DateTime(2026, 1, 1),
       ),
     );
-    await h.ledger.addSetAside('Travel', const Money(300000));
+    final g = await h.ledger.addGoal(
+      name: 'Travel',
+      target: const Money(300000),
+    );
+    await h.ledger.addToGoal(g, const Money(300000));
     final plan = await h.ledger.plan();
-    // 50,000 − 18,000 rent − 1,000 card − 600 owed − 3,000 aside.
+    // 50,000 − 18,000 rent − 1,000 card − 600 owed − 3,000 for a goal.
     expect(plan.result.free, const Money(2740000));
     expect(plan.result.days, 20);
     expect(plan.result.daily, const Money(137000));

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasvo/data/ledger.dart';
+import 'package:kasvo/data/wealth.dart';
 import 'package:kasvo/data/plan.dart';
 import 'package:kasvo/domain/money.dart';
 import 'package:kasvo/domain/reminders.dart';
@@ -61,7 +62,8 @@ void main() {
       type: AccountType.bank,
       opening: const Money(1000000),
     );
-    await h.ledger.addSetAside('Trip', const Money(100000));
+    final g = await h.ledger.addGoal(name: 'Trip', target: const Money(100000));
+    await h.ledger.addToGoal(g, const Money(100000));
     final p = await h.ledger.addPerson('Meera');
     await h.ledger.addTxn(
       TxnDraft.expense(
@@ -72,7 +74,7 @@ void main() {
       ),
     );
     await h.start(t);
-    await tapAndSettle(t, find.text('Use a set-aside'));
+    await tapAndSettle(t, find.text('Use money from a goal'));
     expect(find.text('Trip'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();

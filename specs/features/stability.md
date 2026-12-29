@@ -23,7 +23,7 @@ Money and data
 First run and daily use
 - [x] STAB-14 Setup steps can be gone back to without creating things twice
 - [x] STAB-15 Setup never drops what was typed: it reads ₹, Rs and /-, or says which box it cannot read
-- [x] STAB-16 Money kept aside is named where it shows, and releasing it asks first
+- [x] STAB-16 Money held for a goal is named where it shows
 - [x] STAB-17 With nothing to spend yet, Home asks for money or salary and does not call it overspending
 - [x] STAB-18 On a small phone the amount, account and Save are usable, also with the keyboard up
 - [x] STAB-19 Labels are not cut off on small phones, with large text or in Tamil

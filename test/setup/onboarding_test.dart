@@ -20,8 +20,6 @@ void main() {
     await t.enterText(find.byKey(const Key('bill-Rent')), '300');
     await t.enterText(find.byKey(const Key('day-Rent')), '5');
     await tapAndSettle(t, find.text('Continue'));
-    await t.enterText(find.byKey(const Key('set-aside')), '100');
-    await tapAndSettle(t, find.text('Continue'));
     await tapAndSettle(t, find.text('Skip for now'));
     // Habits, then the first backup.
     await tapAndSettle(t, find.text('Continue'));
@@ -32,7 +30,6 @@ void main() {
     expect(h.deps.currency, 'USD');
     expect((await h.ledger.accounts()).single.balance, const Money(100000));
     expect((await h.ledger.bills()).single.amount, const Money(30000));
-    expect((await h.ledger.setAsides()).single.amount, 10000);
   });
 
   testWidgets('SET-3 resumes at the step it was left on', (t) async {
@@ -41,7 +38,16 @@ void main() {
     await h.start(t, setUp: false);
     expect(find.text('Which bills repeat?'), findsOneWidget);
     await tapAndSettle(t, find.text('Skip for now'));
-    expect(find.text('Put something aside?'), findsOneWidget);
+    expect(find.text('Protect Kasvo'), findsOneWidget);
+  });
+
+  testWidgets('SET-9 a setup left at the removed step goes on to the PIN', (
+    t,
+  ) async {
+    final h = Harness();
+    await h.ledger.setSetting('setup.step', 'aside');
+    await h.start(t, setUp: false);
+    expect(find.text('Protect Kasvo'), findsOneWidget);
   });
 
   testWidgets('SET-4 sample data can be explored and erased', (t) async {

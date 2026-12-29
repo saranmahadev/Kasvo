@@ -108,7 +108,6 @@ void main() {
     await fill(t, 'balance-Cash', '1500');
     await tapText(t, 'Continue');
     await tapText(t, 'Skip for now'); // bills
-    await tapText(t, 'Skip for now'); // money kept aside
     await tapText(t, 'Skip for now'); // PIN
     await tapText(t, 'Continue'); // habits
     await tapText(t, 'Skip for now'); // backup
