@@ -1,7 +1,5 @@
 # Daily ease
 
-Boards: `Inbox`, `Reminders`, `Shortcuts`, `Insights`, `Review`, `FixBalance`, `Categories`, `EditCategory`.
-
 - **To review** gathers bills due within three days, expenses left in "Other", income that matches what a person owes, and accounts not checked for 30 days.
 - **Reminders** are local, off until chosen, and show no names or amounts. The evening check-in is not sent on a day something was already logged. The board's "No spend today" button is left out: a notification button would have to write to the encrypted data in the background.
 - **Widget, shortcut and quick settings tile** only open quick entry. The widget shows no figures, since it sits outside the app lock.

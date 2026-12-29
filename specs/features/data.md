@@ -1,7 +1,5 @@
 # Your data
 
-Boards: `Import`, `MapColumns`, `ImportDone`, `Export`, `Restore`.
-
 - **CSV export** lists transactions and payments between you and people. Text cells that a spreadsheet would run as a formula get a leading quote.
 - **CSV import** is for bank statements: one chosen account, columns mapped by hand with a guess from the headers; money out is an expense, money in is income; transfer rows are skipped. It is not a restore.
 - **Backup** holds every table, encrypted with AES-256-GCM under a key derived from your passphrase (PBKDF2-SHA256, 600,000 rounds). The app lock PIN is not included.

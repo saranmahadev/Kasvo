@@ -1,7 +1,5 @@
 # Setup
 
-Boards: `Main` (loading), `Onboard1`–`3`, `SetupStart`, `SetupCurrency`, `SetupAccounts`, `SetupBills`, `SetupSave`, `SetupHabits`, `Recovery`, `HomeOver`, `Remind`, `Ready`.
-
 Flow: three intro pages → start (set up, restore a backup, or explore with sample data; a bank CSV is imported from Settings after setup, because it cannot give starting balances) → currency and payday → accounts → bills → PIN → habits (frequent categories, reminders, appearance) → first backup → ready. The board's goals step is left out: everything it would choose is already on Home.
 
 - [x] SET-1 A new install shows the intro, which can be skipped

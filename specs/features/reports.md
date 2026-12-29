@@ -1,7 +1,5 @@
 # Reports
 
-Boards: `Reports`, `Trends`, `CalendarView`, `PdfReport`.
-
 - [x] RPT-1 Spending groups by category, account, tag, place or person over a month, quarter, year or chosen dates
 - [x] RPT-2 Every grouping's total equals what Activity counts for the same days
 - [x] RPT-3 Trends show six months and compare the period with the one before

@@ -222,7 +222,7 @@ class HomeScreen extends StatelessWidget {
                     }),
               hero: true,
             ),
-          if (over && data.plan.setAside.minor > 0)
+          if (over && data.plan.goalsHeld.minor > 0)
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(

@@ -7,4 +7,4 @@
 - `04-calculations.md` formulas
 - `features/` numbered criteria, one file per feature
 - `decisions/` choices and open questions
-- `design/` screen boards, light and dark (`*Dark.dc.html`). Reference mock-ups with sample data; where a board and a spec differ, the spec wins.
+- `design/` boards for screens not yet built (`V11*`, light and dark). Built screens are described by the specs and the code; older boards are in git history.

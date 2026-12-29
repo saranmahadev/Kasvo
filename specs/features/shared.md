@@ -1,7 +1,5 @@
 # Shared money
 
-Boards: `Split`, `Owed`, `Person`, `PartPay`, `Refund`, `Remind`.
-
 Data (schema 3): `person`; `share` (what each other person owes on an expense you paid); `settlement` (money between you and a person: positive when they pay you); `txn` gains `my_share`, `paid_by` and `refund_of`.
 
 - A person's balance = their shares − your shares of expenses they paid − settlements. Positive means they owe you.

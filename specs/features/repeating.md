@@ -1,7 +1,5 @@
 # Repeating money
 
-Boards: `Recurring`, `AddBill`.
-
 Data (schema 6): `bill` gains `kind` (expense, income, transfer) and `to_account_id`.
 
 - [x] REP-1 Bills, income and transfers repeat; marking one records the matching entry and undo reverses both

@@ -7,13 +7,12 @@ Kasvo is an offline-first personal expense tracker for Android. It counts your s
 ## Features
 
 - Accounts, expenses, income, transfers, cards, loans and instalments
-- Keypad quick entry, usuals, templates, tags, places, sub-categories, receipt photos
+- Keypad quick entry, usuals, tags, places, sub-categories, receipt photos
 - Shared expenses: your share, who owes whom, refunds
 - Budgets, repeating money, a daily safe-to-spend amount
-- Goals, deposits, assets and net worth
+- Goals and net worth
 - Reports, trends, calendar and PDF
-- Foreign currencies with your own rates, and separate books
-- Widgets, reminders, milestones
+- Widgets and reminders
 - CSV in and out, encrypted backups, PIN and fingerprint lock
 - English and Tamil; phone, foldable and tablet layouts
 - Gentle sounds and haptics that answer your actions, each with its own switch
@@ -24,14 +23,12 @@ Flutter (Android first), Drift on encrypted SQLite (SQLite3 Multiple Ciphers), p
 
 ## Design
 
-Light and dark screen boards are in [`specs/design`](specs/design); tokens and rules in [`specs/01-design-system.md`](specs/01-design-system.md).
+Boards for screens not yet built are in [`specs/design`](specs/design); tokens and rules in [`specs/01-design-system.md`](specs/01-design-system.md).
 
 ## Build
 
 ```bash
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs
-flutter analyze && flutter test
+scripts/check.sh
 flutter build apk --debug
 ```
 

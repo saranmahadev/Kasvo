@@ -1,6 +1,6 @@
 # Quick entry and Home
 
-Boards: `QuickAdd`, `Home`, `HomeSaved`. The add button opens quick entry: keypad, category tiles, account chips, date, optional title and note. Income and transfer are one tap away.
+The add button opens quick entry: keypad, category tiles, account chips, date, optional title and note. Income and transfer are one tap away.
 
 A **usual** is an expense with the same title, amount, category and account made at least twice in the last 90 days; the four most frequent are offered.
 

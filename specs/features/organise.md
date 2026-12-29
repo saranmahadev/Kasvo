@@ -1,7 +1,5 @@
 # Sub-categories, tags, places and receipts
 
-Boards: `MoreDetails`, `SubCategories`, `Receipt`.
-
 Data (schema 9): `category.parent_id`, `txn.place`, `tag`, `txn_tag`, `receipt` (image bytes).
 
 - [x] ORG-1 A category can sit under another; its budget, filters and reviews include what is under it

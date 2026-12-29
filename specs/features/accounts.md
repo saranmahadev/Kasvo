@@ -1,6 +1,6 @@
 # Accounts
 
-Purpose: where the money is, and that every balance stays correct. Boards: `Accounts`, `AccountDetail`, `AddAccount`.
+Purpose: where the money is, and that every balance stays correct.
 
 Data: `account` (name, type bank/cash/card/wallet/savings, opening balance, spendable, deleted). A card's balance is negative: the amount owed.
 

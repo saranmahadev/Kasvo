@@ -7,7 +7,6 @@ class KasvoTokens extends ThemeExtension<KasvoTokens> {
   const KasvoTokens({
     required this.ground,
     required this.surface,
-    required this.surfaceAlt,
     required this.hairline,
     required this.ink,
     required this.inkMuted,
@@ -20,17 +19,15 @@ class KasvoTokens extends ThemeExtension<KasvoTokens> {
     required this.hero,
     required this.onHero,
     required this.warn,
-    required this.warnTint,
   });
 
-  final Color ground, surface, surfaceAlt, hairline, ink, inkMuted;
+  final Color ground, surface, hairline, ink, inkMuted;
   final Color action, onAction, accent, onAccent, link, tint;
-  final Color hero, onHero, warn, warnTint;
+  final Color hero, onHero, warn;
 
   static const light = KasvoTokens(
     ground: Color(0xFFF5F7F2),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFEDF2EC),
     hairline: Color(0xFFDDE5DF),
     ink: Color(0xFF123C32),
     inkMuted: Color(0xFF4A6159),
@@ -43,13 +40,11 @@ class KasvoTokens extends ThemeExtension<KasvoTokens> {
     hero: Color(0xFF123C32),
     onHero: Color(0xFFFFFFFF),
     warn: Color(0xFF9A3D1B),
-    warnTint: Color(0xFFFBEAE2),
   );
 
   static const dark = KasvoTokens(
     ground: Color(0xFF0E1512),
     surface: Color(0xFF17211D),
-    surfaceAlt: Color(0xFF1F2C27),
     hairline: Color(0xFF2C3D36),
     ink: Color(0xFFE7F1EC),
     inkMuted: Color(0xFFA3B8AF),
@@ -62,7 +57,6 @@ class KasvoTokens extends ThemeExtension<KasvoTokens> {
     hero: Color(0xFF123C32),
     onHero: Color(0xFFFFFFFF),
     warn: Color(0xFFF2A98A),
-    warnTint: Color(0xFF3D251B),
   );
 
   @override

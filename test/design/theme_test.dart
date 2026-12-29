@@ -26,13 +26,12 @@ void main() {
         'ink on ground': (t.ink, t.ground),
         'ink on surface': (t.ink, t.surface),
         'muted on ground': (t.inkMuted, t.ground),
-        'muted on surfaceAlt': (t.inkMuted, t.surfaceAlt),
         'link on ground': (t.link, t.ground),
         'link on surface': (t.link, t.surface),
         'action': (t.onAction, t.action),
         'accent': (t.onAccent, t.accent),
         'hero': (t.onHero, t.hero),
-        'warn': (t.warn, t.warnTint),
+        'warn': (t.warn, t.surface),
         'tint': (t.ink, t.tint),
       };
       pairs.forEach((name, p) {

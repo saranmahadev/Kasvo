@@ -1,7 +1,5 @@
 # Goals and net worth
 
-Boards: `Goals`, `GoalDetail`, `NetWorth`, `MoneyHub`.
-
 Data (schema 8): `goal` (name, target, target date, per payday, held in), `goal_entry` (`asset` is no longer used).
 
 - [x] GOAL-1 A goal shows what is saved, adding and using money

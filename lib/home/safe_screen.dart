@@ -75,7 +75,7 @@ class _SafeToSpendScreenState extends State<SafeToSpendScreen> {
                 ItemRow(title: tr('Bills before payday'), value: less(p.bills)),
                 ItemRow(title: tr('Card dues'), value: less(p.cardDue)),
                 ItemRow(title: tr('You owe people'), value: less(p.youOwe)),
-                ItemRow(title: tr('Held for goals'), value: less(p.setAside)),
+                ItemRow(title: tr('Held for goals'), value: less(p.goalsHeld)),
                 ItemRow(
                   title: tr('Free until payday'),
                   value: deps.money(p.result.free),

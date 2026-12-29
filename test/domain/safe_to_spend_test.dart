@@ -16,14 +16,14 @@ SafeToSpend calc({
   spendable: rupees(spendable),
   bills: rupees(bills),
   cardDue: rupees(card),
-  setAside: rupees(aside),
+  goalsHeld: rupees(aside),
   spentToday: rupees(spentToday),
   today: today ?? DateTime(2026, 1, 12),
   payday: payday ?? DateTime(2026, 2, 1),
 );
 
 void main() {
-  test('FND-5 holds back bills, card dues and set-aside money', () {
+  test('FND-5 holds back bills, card dues and goal money', () {
     final s = calc();
     expect(s.free, rupees(12193));
     expect(s.days, 20);

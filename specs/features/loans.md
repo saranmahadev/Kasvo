@@ -1,7 +1,5 @@
 # Loans
 
-Boards: `Loans`, `LoanDetail`.
-
 Data (schema 7): an account of type loan holds what is left; `loan` (amount borrowed, yearly rate, months, instalment, next due, paid from).
 
 - [x] LOAN-1 The monthly instalment and schedule are worked out exactly, to the rupee

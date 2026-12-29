@@ -1,7 +1,5 @@
 # Budgets
 
-Boards: `Budgets`, `EditBudget`, `BudgetDetail`.
-
 Data (schema 6): `budget` (amount, period week/month/custom, category or everything, custom dates, carry-over, alerts, payday start, created day). Monthly category limits become budgets on upgrade; `category.limit_minor` is no longer read.
 
 - [x] BUD-1 A week runs Monday to Sunday; a month is the calendar month or the payday month; custom dates are used as typed

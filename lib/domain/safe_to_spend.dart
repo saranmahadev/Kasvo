@@ -19,12 +19,12 @@ SafeToSpend safeToSpend({
   required Money spendable,
   required Money bills,
   required Money cardDue,
-  required Money setAside,
+  required Money goalsHeld,
   required Money spentToday,
   required DateTime today,
   required DateTime payday,
 }) {
-  final free = spendable - bills - cardDue - setAside;
+  final free = spendable - bills - cardDue - goalsHeld;
   // Calendar days, counted in UTC so a clock change cannot lose one.
   final days = max(
     1,

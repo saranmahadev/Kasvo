@@ -47,13 +47,13 @@ class Plan {
     required this.bills,
     required this.cardDue,
     required this.youOwe,
-    required this.setAside,
+    required this.goalsHeld,
     required this.spentToday,
     required this.payday,
     required this.result,
   });
 
-  final Money spendable, bills, cardDue, youOwe, setAside, spentToday;
+  final Money spendable, bills, cardDue, youOwe, goalsHeld, spentToday;
   final DateTime payday;
   final SafeToSpend result;
 }
@@ -267,7 +267,7 @@ extension Planning on Ledger {
 
     /// Spendable money leaving for somewhere that is not. A card payment is
     /// left out, as the card's due is already held back.
-    bool setsAside(BillView b) {
+    bool leavesDaily(BillView b) {
       final from = all.where((a) => a.id == b.accountId).firstOrNull;
       final to = all.where((a) => a.id == b.toAccountId).firstOrNull;
       return (from?.spendable ?? false) &&
@@ -278,7 +278,7 @@ extension Planning on Ledger {
 
     for (final b in await bills()) {
       if (b.kind == TxnKind.income) continue;
-      if (b.kind == TxnKind.transfer && !setsAside(b)) continue;
+      if (b.kind == TxnKind.transfer && !leavesDaily(b)) continue;
       var date = parseDay(b.due);
       // Bounded, so a very old overdue bill cannot loop for long.
       for (var i = 0; i < 60 && dayOf(date).compareTo(end) < 0; i++) {
@@ -304,14 +304,14 @@ extension Planning on Ledger {
       bills: Money(due),
       cardDue: Money(cardDue),
       youOwe: Money(youOwe),
-      setAside: Money(aside),
+      goalsHeld: Money(aside),
       spentToday: spent,
       payday: next,
       result: safeToSpend(
         spendable: Money(spendable),
         bills: Money(due),
         cardDue: Money(cardDue + youOwe),
-        setAside: Money(aside),
+        goalsHeld: Money(aside),
         spentToday: spent,
         today: now,
         payday: next,

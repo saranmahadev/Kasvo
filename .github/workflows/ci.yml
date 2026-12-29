@@ -17,12 +17,4 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
           cache: true
-      - run: flutter pub get
-      - run: dart run build_runner build --delete-conflicting-outputs
-      - run: dart format --set-exit-if-changed lib test tool
-      - run: flutter analyze
-      - run: flutter test
-      - run: dart run tool/check_manifest.dart
-      - run: scripts/spec_check.sh
-      - run: flutter build apk --release
-      - run: scripts/check_apk_permissions.sh build/app/outputs/flutter-apk/app-release.apk
+      - run: scripts/check.sh --apk

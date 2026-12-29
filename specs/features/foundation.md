@@ -1,6 +1,6 @@
 # Foundation
 
-Purpose: a shell that is themed, private and tested before any feature is built. Boards: `design/Home.dc.html`, `HomeDark.dc.html`.
+Purpose: a shell that is themed, private and tested before any feature is built.
 
 - [x] FND-1 The app declares no network or other forbidden permission
 - [x] FND-2 Light and dark themes use the design palette, and text pairs reach 4.5:1 contrast

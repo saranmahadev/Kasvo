@@ -12,13 +12,9 @@ git config --global --add safe.directory /opt/flutter   # once per container
 
 ## Commands
 ```bash
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # Drift code (not committed)
-dart format --set-exit-if-changed lib test tool
-flutter analyze
-flutter test
-dart run tool/check_manifest.dart
-scripts/spec_check.sh
+scripts/check.sh          # format, analysis, tests, specs, manifest
+scripts/check.sh --apk    # and a release build with its permissions
+scripts/e2e.sh            # the whole app on the Linux target
 flutter build apk --debug
 ```
 

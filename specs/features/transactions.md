@@ -1,7 +1,5 @@
 # Transactions
 
-Boards: `Activity`, `Detail`, `Income`, `Transfer`, `ActivityDeleted`.
-
 Data: `txn` (kind expense/income/transfer/adjustment, amount, account, to_account, fee, category, title, note, time, offset, local day, deleted).
 
 - [x] TXN-1 An expense, income or transfer is saved with a positive amount; a transfer needs two different accounts

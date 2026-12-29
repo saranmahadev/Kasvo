@@ -1,7 +1,5 @@
 # Security
 
-Boards: `CreatePin`, `ConfirmPin`, `Lock`, `Security`.
-
 The database key stays in the Android Keystore. The 6-digit PIN locks the app's screens; it is not the encryption key. Only a salted PBKDF2 hash of it is stored, inside the encrypted database. After 5 wrong PINs each further try waits, doubling from 30 seconds. The board's "erase after 10 wrong PINs" is left out: it destroys data on accidental taps.
 
 - [x] SEC-1 A PIN is stored only as a salted hash and checked correctly

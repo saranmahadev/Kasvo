@@ -49,7 +49,7 @@ void main() {
     expect(g.paydays, 4);
     expect(g.needed, const Money(550000));
     expect(g.reaches, const Money(3000000));
-    expect((await h.ledger.plan()).setAside, const Money(1800000));
+    expect((await h.ledger.plan()).goalsHeld, const Money(1800000));
     await expectLater(
       h.ledger.addToGoal(id, const Money(-9900000)),
       throwsArgumentError,
