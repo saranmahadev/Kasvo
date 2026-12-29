@@ -91,7 +91,9 @@ class GroupScreen extends StatelessWidget {
               ],
             ),
           ],
-          if (d.parts.isNotEmpty) ...[
+          // A lone part named like the page says nothing new.
+          if (d.parts.isNotEmpty &&
+              (d.parts.length > 1 || d.parts.single.$1 != name)) ...[
             SectionLabel(tr('Made up of')),
             Panel(
               children: [
@@ -100,7 +102,7 @@ class GroupScreen extends StatelessWidget {
               ],
             ),
           ],
-          if (d.places.isNotEmpty) ...[
+          if (d.places.any((p) => p.$1 != tr('No place'))) ...[
             SectionLabel(tr('Where')),
             Panel(
               children: [
