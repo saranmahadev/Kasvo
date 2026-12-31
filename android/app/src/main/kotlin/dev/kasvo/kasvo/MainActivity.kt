@@ -15,6 +15,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -32,6 +33,8 @@ private const val GALLERY = 45
 private const val PHOTO_SIDE = 1600
 // A profile picture is shown small.
 private const val SQUARE_SIDE = 384
+// The page is in site/privacy.html.
+private const val PRIVACY_POLICY = "https://kasvo.saranmahadev.in/privacy.html"
 const val EXTRA_OPEN = "open"
 // Backups carry receipt photos.
 private const val MAX_BYTES = 100 * 1024 * 1024
@@ -91,6 +94,13 @@ class MainActivity : FlutterActivity() {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         }
                         result.success(null)
+                    }
+                    // The browser opens it; Kasvo has no network permission.
+                    "openPrivacyPolicy" -> try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY)))
+                        result.success(true)
+                    } catch (_: ActivityNotFoundException) {
+                        result.success(false)
                     }
                     "biometricsAvailable" -> result.success(biometricsAvailable())
                     "authenticate" ->

@@ -1,6 +1,6 @@
 # Tamil to review
 
-245 strings are new or changed since 1.0.5. I wrote them; a native speaker should check them.
+249 strings are new or changed since 1.0.5. I wrote them; a native speaker should check them.
 
 | English | Tamil |
 |---|---|
@@ -249,3 +249,7 @@
 | And {count} more | மேலும் {count} |
 | 1 award | 1 விருது |
 | {count} awards | {count} விருதுகள் |
+| About Kasvo | Kasvo பற்றி |
+| Privacy policy | தனியுரிமைக் கொள்கை |
+| Open-source licences | திறந்த மூல உரிமங்கள் |
+| Read it at {address} | இங்கே படிக்கலாம்: {address} |

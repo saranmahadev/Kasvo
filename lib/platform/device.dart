@@ -44,6 +44,10 @@ abstract class Device {
   /// Replaces whatever was scheduled before.
   Future<void> scheduleReminders(List<Reminder> all);
 
+  /// Opens the privacy policy in the phone's browser; false if there is none.
+  /// Kasvo itself has no network permission.
+  Future<bool> openPrivacyPolicy();
+
   /// What a shortcut, widget or tile asked for, once.
   Future<String?> takeLaunchAction();
 }
@@ -59,6 +63,10 @@ class AndroidDevice implements Device {
   @override
   Future<void> setSecure(bool on) =>
       _channel.invokeMethod('setSecure', {'on': on});
+
+  @override
+  Future<bool> openPrivacyPolicy() async =>
+      await _channel.invokeMethod<bool>('openPrivacyPolicy') ?? false;
 
   @override
   Future<bool> biometricsAvailable() async =>

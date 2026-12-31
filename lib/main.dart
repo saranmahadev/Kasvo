@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/bootstrap.dart';
 import 'app/deps.dart';
+import 'app/licences.dart';
 import 'data/database.dart';
 import 'data/key_store.dart';
 import 'data/ledger.dart';
@@ -12,6 +13,7 @@ import 'platform/device.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  registerAppLicences();
   runApp(Bootstrap(open: () => openKasvo(AndroidDevice())));
 }
 

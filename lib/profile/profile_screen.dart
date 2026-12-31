@@ -22,6 +22,9 @@ import 'edit_profile.dart';
 
 export 'card.dart';
 
+/// Where site/privacy.html is published.
+const privacyPolicyAddress = 'kasvo.saranmahadev.in/privacy.html';
+
 /// The card, then every setting in one place.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.deps});
@@ -163,12 +166,40 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              SectionLabel(tr('About Kasvo')),
+              Panel(
+                children: [
+                  ItemRow(
+                    title: tr('Privacy policy'),
+                    icon: Icons.policy_outlined,
+                    onTap: () => _openPolicy(context),
+                  ),
+                  ItemRow(
+                    title: tr('Open-source licences'),
+                    icon: Icons.description_outlined,
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: 'Kasvo',
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ],
       );
     },
   );
+
+  /// Opens the policy in the browser, or says where to read it.
+  Future<void> _openPolicy(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (await deps.device.openPrivacyPolicy()) return;
+    say(
+      messenger,
+      trf('Read it at {address}', {'address': privacyPolicyAddress}),
+    );
+  }
 
   Future<void> _setCurrency(BuildContext context, String code) async {
     if (code == deps.currency) return;

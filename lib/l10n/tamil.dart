@@ -1,6 +1,10 @@
 // Tamil words for the screens. Needs a native speaker's review.
 const tamil = <String, String>{
   'Activity': 'செயல்பாடு',
+  'About Kasvo': 'Kasvo பற்றி',
+  'Privacy policy': 'தனியுரிமைக் கொள்கை',
+  'Open-source licences': 'திறந்த மூல உரிமங்கள்',
+  'Read it at {address}': 'இங்கே படிக்கலாம்: {address}',
   'Calendar': 'நாட்காட்டி',
   'Reports': 'அறிக்கைகள்',
   'Previous month': 'முந்தைய மாதம்',
