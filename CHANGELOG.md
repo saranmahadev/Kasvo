@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Profile links to the privacy policy and lists open-source licences.
+- Phone-to-phone transfer no longer copies data the new phone could not open.
+- A site and the Google Play listing, images and bundle build.
+
 ## 1.2.0
 Installs over 1.0.5 and keeps your records.
 

@@ -36,6 +36,10 @@ flutter build apk --debug
 End-to-end tests of the whole app: `scripts/e2e.sh` (Linux, needs GTK, libsecret,
 gnome-keyring, dbus and Xvfb).
 
+## Store and site
+
+[`docs/store`](docs/store/README.md) has the Google Play listing and images, and how `site/` goes online at kasvo.saranmahadev.in.
+
 ## Release signing
 
 Create a key once and keep it safe: an app signed with a different key cannot update the installed one.

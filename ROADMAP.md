@@ -101,6 +101,11 @@ they need a Mac and a developer account.
 - [ ] A native Tamil speaker reviews `lib/l10n/tamil.dart`
 - [ ] Sounds and haptics feel right; silent mode and TalkBack keep them quiet
 
+## Google Play
+- [x] Listing, images, site and privacy policy ([`docs/store`](docs/store/README.md))
+- [ ] Owner: signing key and secrets, DNS and Pages, licence, final application id
+- [ ] Owner: Play Console forms, then the closed test
+
 ## Not planned
 Bank sync, investment trading or price feeds, tax filing, AI features, accounts or cloud, Google Drive backup, extra themes and colours, reordering Home or navigation, separate books, foreign currencies.
 
