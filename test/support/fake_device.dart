@@ -82,6 +82,16 @@ class FakeDevice implements Device {
   @override
   Future<void> setSecure(bool on) async => secure = on;
 
+  /// Whether the phone has a browser, and how often it was sent there.
+  bool browser = true;
+  int policies = 0;
+
+  @override
+  Future<bool> openPrivacyPolicy() async {
+    policies++;
+    return browser;
+  }
+
   @override
   Future<bool> biometricsAvailable() async => biometrics;
 
