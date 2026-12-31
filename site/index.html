@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasvo: know what you really spent</title>
+<meta name="description" content="Kasvo is a private expense tracker for Android. It counts your share, not the whole bill, and shows what is safe to spend until payday. No account, no cloud, no internet permission.">
+<meta property="og:title" content="Kasvo: know what you really spent">
+<meta property="og:description" content="A private expense tracker that counts your share, not the whole bill.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kasvo.saranmahadev.in/">
+<meta property="og:image" content="https://kasvo.saranmahadev.in/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kasvo.saranmahadev.in/">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><img src="icons/apple-touch-icon.png" alt="" width="40" height="40">Kasvo</a>
+  <nav aria-label="Sections"><a href="#share">Your share</a><a href="#daily">Safe to spend</a><a href="#screens">Screens</a><a href="#privacy">Privacy</a></nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="copy">
+      <h1>Know what you really spent.</h1>
+      <p class="lede">You paid ₹1,800 for dinner, but only ₹600 of it was yours. Kasvo counts the ₹600, remembers who owes the rest, and tells you what is safe to spend until payday.</p>
+      <p class="soon">Coming to Google Play for Android 8 and later. Free.</p>
+      <a class="button" href="#share">Try the split</a>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone back"><picture><source srcset="screens/reports_dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/reports_light.webp" alt="" width="780" height="1688"></picture></div>
+      <div class="phone front"><picture><source srcset="screens/home_dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/home_light.webp" alt="" width="780" height="1688"></picture></div>
+    </div>
+  </section>
+
+  <section id="share" class="band split">
+    <div>
+      <h2>Your share, not the whole bill.</h2>
+      <p>Most trackers record what left your account. That makes a month with friends look like a month of overspending. Kasvo keeps both figures and counts only yours.</p>
+      <p>Split equally, by amount or by share. When someone pays you back it settles what they owe, and never shows up as income.</p>
+    </div>
+    <div class="try">
+      <div class="field"><label for="bill">The bill</label><output id="billOut" for="bill">₹1,800</output><input id="bill" type="range" min="200" max="6000" step="50" value="1800"></div>
+      <div class="field"><label for="people">People, with you</label><output id="peopleOut" for="people">3</output><input id="people" type="range" min="1" max="8" value="3"></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <dl><div class="you"><dt>You really spent</dt><dd id="mine">₹600</dd></div><div><dt>Owed to you</dt><dd id="owed">₹1,200</dd></div></dl>
+    </div>
+  </section>
+
+  <section id="daily" class="band daily">
+    <h2>One number for today.</h2>
+    <p class="lede">Safe to spend is a sum you can check, not a score. Tap “See how” in the app and it shows every line.</p>
+    <ol>
+      <li><b>What you can spend</b><span>Bank and cash. Savings stay out of it.</span></li>
+      <li><b>Less what is spoken for</b><span>Bills, card dues and debts before payday, and what your goals hold.</span></li>
+      <li><b>Shared over the days left</b><span>So today’s coffee changes tomorrow’s figure, not your rent.</span></li>
+    </ol>
+  </section>
+
+  <section id="screens" class="band">
+    <h2>Quick to add, easy to read.</h2>
+    <p class="lede">Shown with made-up entries, in your device’s light or dark setting.</p>
+    <div class="shots" tabindex="0" role="group" aria-label="Screenshots, scroll sideways" id="shots">
+      <figure><div class="phone"><picture><source srcset="screens/add_dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/add_light.webp" alt="New expense: an amount on the keypad, an account and a category" width="780" height="1688" loading="lazy"></picture></div><figcaption>Amount, category, save</figcaption></figure>
+      <figure><div class="phone"><picture><source srcset="screens/activity_dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/activity_light.webp" alt="Activity: a month of entries grouped by day" width="780" height="1688" loading="lazy"></picture></div><figcaption>Every day of the month</figcaption></figure>
+      <figure><div class="phone"><picture><source srcset="screens/shared_dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/shared_light.webp" alt="Shared: what each person owes you" width="780" height="1688" loading="lazy"></picture></div><figcaption>Who owes whom</figcaption></figure>
+      <figure><div class="phone"><picture><source srcset="screens/reports_dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/reports_light.webp" alt="Reports: a ring chart of spending by category" width="780" height="1688" loading="lazy"></picture></div><figcaption>Where it went</figcaption></figure>
+      <figure><div class="phone"><picture><source srcset="screens/money_dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/money_light.webp" alt="Money: accounts, spendable total and net worth" width="780" height="1688" loading="lazy"></picture></div><figcaption>What you have</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="band more">
+    <h2>The rest of your money, in one place.</h2>
+    <ul>
+      <li><b>Budgets</b> by week, month or your own dates, with a warning before they run out.</li>
+      <li><b>Cards, loans and instalments</b> that know what is due and when.</li>
+      <li><b>Goals</b> that live inside your real accounts, so the money is only counted once.</li>
+      <li><b>Repeating money</b>, from rent to salary, one tap to record.</li>
+      <li><b>Reports</b> by category, account, tag, place and person, and a PDF to keep.</li>
+      <li><b>Receipts</b> photographed and stored with the entry.</li>
+      <li><b>CSV in and out</b>, with a check for entries you already have.</li>
+      <li><b>Widgets, shortcuts and a tile</b> to add an expense from anywhere.</li>
+      <li><b>English and Tamil</b>, light and dark, phone, foldable and tablet.</li>
+    </ul>
+  </section>
+
+  <section id="privacy" class="band private">
+    <div>
+      <h2>It cannot send your money data anywhere.</h2>
+      <p class="lede">Kasvo does not ask Android for internet access, so there is nothing to switch off and nothing to trust us with.</p>
+      <a class="button" href="privacy.html">Read the privacy policy</a>
+    </div>
+    <ul>
+      <li><b>Encrypted on your phone</b>, with a key made there and kept in its secure storage.</li>
+      <li><b>No account</b>, no ads, no analytics, no bank sign-in, no reading your SMS.</li>
+      <li><b>PIN and fingerprint lock</b>, hidden amounts, and blocked screenshots if you want them.</li>
+      <li><b>Backups are yours</b>: one file, locked with your passphrase, saved where you choose.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p><b>Kasvo</b> shows what happened and what is left. It does not give financial advice.</p>
+  <p><a href="privacy.html">Privacy policy</a><a href="https://github.com/saranmahadev/Kasvo/issues">Get help</a><a href="https://saranmahadev.in">Saran Mahadev</a></p>
+  <p class="fine">Typeface: Inter, SIL Open Font License. This site loads nothing from other servers and sets no cookies.</p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
