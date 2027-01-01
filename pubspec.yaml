@@ -1,0 +1,45 @@
+name: kasvo
+description: "Offline-first personal expense tracker."
+publish_to: 'none'
+version: 1.2.0+27
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+  drift: ^2.32.0
+  sqlite3: ^3.8.0
+  path: ^1.9.0
+  path_provider: ^2.1.0
+  flutter_secure_storage: ^9.2.0
+  cryptography: ^2.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.32.0
+  build_runner: ^2.4.0
+
+# Encrypted database: use the SQLite3MultipleCiphers build of sqlite3.
+# Do not add sqlcipher_flutter_libs or sqlite3_flutter_libs next to this.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/backgrounds.json
+    # The typeface's licence, shown in Profile → Open-source licences.
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter.ttf

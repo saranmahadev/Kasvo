@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kasvo feature graphic</title>
+<!-- 1024 x 500, drawn by render.cjs. The app's tokens, typeface and screens. -->
+<style>
+  @font-face { font-family: Inter; font-weight: 100 900; src: url(../../site/fonts/inter.woff2); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1024px; height: 500px; overflow: hidden; position: relative; color: #fff; font-family: Inter, sans-serif; background: linear-gradient(150deg, #0a8a63, #0a5f49 62%, #084a39); }
+  /* The logo's three rising dots, large. */
+  i { position: absolute; border-radius: 50%; }
+  .d1 { width: 90px; height: 90px; left: 470px; top: 372px; background: #0a5f49; }
+  .d2 { width: 150px; height: 150px; left: 520px; top: 226px; background: #12a077; }
+  .d3 { width: 430px; height: 430px; left: 622px; top: -80px; background: #20c997; }
+  .copy { position: absolute; left: 72px; top: 0; height: 500px; width: 500px; display: flex; flex-direction: column; justify-content: center; }
+  .copy img { width: 84px; height: 84px; border-radius: 20px; }
+  h1 { font-weight: 800; font-size: 56px; line-height: 1.04; letter-spacing: -.035em; margin: 26px 0 16px; }
+  p { font-size: 21px; line-height: 1.4; font-weight: 500; color: #e3f8ef; }
+  .phone { position: absolute; width: 276px; border: 7px solid #04231a; border-radius: 34px; overflow: hidden; background: #04231a; box-shadow: 0 26px 60px #04231a88; }
+  .phone img { display: block; width: 100%; border-radius: 27px; }
+  .front { left: 590px; top: 54px; } .back { left: 806px; top: 122px; }
+</style>
+<i class="d3"></i><i class="d2"></i><i class="d1"></i>
+<div class="copy"><img src="icon.svg" alt=""><h1>Know what you really spent.</h1><p>Your share, not the whole bill.<br>Private, offline, on your phone.</p></div>
+<div class="phone back"><img src="../../docs/store/screenshots/05_reports_light.png" alt=""></div>
+<div class="phone front"><img src="../../docs/store/screenshots/01_home_light.png" alt=""></div>
