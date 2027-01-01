@@ -49,3 +49,7 @@ keytool -genkeypair -v -keystore android/release.jks -alias kasvo -keyalg RSA -k
 ```
 
 Put `storeFile=release.jks`, `storePassword`, `keyAlias` and `keyPassword` in `android/key.properties` (ignored by git). For the manual "Release build" workflow, set the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without a key, release builds are debug-signed and are only for trying out.
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).

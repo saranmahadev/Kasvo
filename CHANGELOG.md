@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The app ID is now `in.saranmahadev.kasvo`. An earlier install counts as a different app: back up in it, install the new one and restore. Licensed under MIT. The site is hosted on Firebase.
 - Profile links to the privacy policy and lists open-source licences.
 - Phone-to-phone transfer no longer copies data the new phone could not open.
 - A site and the Google Play listing, images and bundle build.

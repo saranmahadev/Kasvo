@@ -103,7 +103,7 @@ they need a Mac and a developer account.
 
 ## Google Play
 - [x] Listing, images, site and privacy policy ([`docs/store`](docs/store/README.md))
-- [ ] Owner: signing key and secrets, DNS and Pages, licence, final application id
+- [ ] Owner: signing key and secrets, Firebase site and domain
 - [ ] Owner: Play Console forms, then the closed test
 
 ## Not planned
