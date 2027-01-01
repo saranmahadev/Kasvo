@@ -13,6 +13,7 @@ val keys = Properties().apply {
 }
 
 android {
+    // The Kotlin package keeps its name; only the app ID is in.saranmahadev.kasvo.
     namespace = "dev.kasvo.kasvo"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -23,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.kasvo.kasvo"
+        applicationId = "in.saranmahadev.kasvo"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Hardware-backed Keystore behaviour is consistent from Android 8.

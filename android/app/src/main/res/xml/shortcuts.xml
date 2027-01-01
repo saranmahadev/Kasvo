@@ -6,7 +6,7 @@
         android:shortcutShortLabel="@string/add_expense">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="dev.kasvo.kasvo"
+            android:targetPackage="in.saranmahadev.kasvo"
             android:targetClass="dev.kasvo.kasvo.MainActivity">
             <extra android:name="open" android:value="add" />
         </intent>

@@ -10,3 +10,4 @@ Kasvo has no network permission, so the phone's browser opens the policy. Withou
 - [x] STORE-4 The store images and texts fit Google Play's limits
 - [x] STORE-5 Profile lists the licences of everything bundled, the typeface included
 - [?] STORE-6 The policy opens in the browser on a real phone
+- [x] STORE-7 The app ID is in.saranmahadev.kasvo, and everything that names the app uses it
