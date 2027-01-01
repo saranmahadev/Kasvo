@@ -1,12 +1,26 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+The first release of Kasvo.
+
+- Accounts, cards, loans, transfers and a keypad to add an expense quickly.
+- Split bills: only your share counts, and what others owe is tracked until paid.
+- Budgets, repeating money, goals, net worth and a safe-to-spend amount for today.
+- Reports, a PDF, CSV import and export, and encrypted backups.
+- English and Tamil, widgets and reminders. No internet permission.
+
+## Before 1.0.0
+
+Development history, kept for reference.
+
+### Toward 1.0.0
 - The app ID is now `in.saranmahadev.kasvo`. An earlier install counts as a different app: back up in it, install the new one and restore. Licensed under MIT. The site is hosted on Firebase.
 - Profile links to the privacy policy and lists open-source licences.
 - Phone-to-phone transfer no longer copies data the new phone could not open.
 - A site and the Google Play listing, images and bundle build.
 
-## 1.2.0
+### 1.2.0
 Installs over 1.0.5 and keeps your records.
 
 - Fresh green theme, with a colour for every category.
@@ -21,11 +35,11 @@ Installs over 1.0.5 and keeps your records.
   year shelf. Awards can be turned off.
 - Form warnings no longer cover the Save button.
 
-## 1.0.5
+### 1.0.5
 - **Fresh start.** The database and backup format start again and old code is
   gone. Uninstall any earlier build first: its data and backups cannot be read.
 
-## 1.0.4
+### 1.0.4
 
 - Removed: templates, month review, milestones, deposits and assets, extra
   books and foreign currencies. Their records stay in the database and in
@@ -34,23 +48,23 @@ Installs over 1.0.5 and keeps your records.
 - Quicker Home and history (refunds are indexed; schema 11), and screens no
   longer re-read on every redraw.
 
-## 1.0.3
+### 1.0.3
 
 - Set-asides are removed, from setup and everywhere else. Money already set
   aside is now a goal of the same name.
 
-## 1.0.2
+### 1.0.2
 
 - A new app icon after Moment's: soft orbs, a pane of glass and three rising dots,
   also on the loading screen, with a themed icon for Android 13 and later.
 
-## 1.0.1
+### 1.0.1
 
 - A calmer Money tab: the spendable figure with net worth, your accounts, and
   four planning tiles. Payday, categories, templates, deposits and hidden
   accounts moved under Manage.
 
-## 1.0.0
+### 1.0.0
 
 The first stable release. The 1.1.0 to 1.10.0 entries below were build
 milestones that were never published; 1.0.0 contains all of them. The build
@@ -65,37 +79,37 @@ number keeps rising (21), so it installs over any earlier test build.
 - Large text no longer breaks rows, reports or the calendar.
 - End-to-end, random-operation and every-screen tests.
 
-## 1.10.0
+### 1.10.0
 - Sound and touch: gentle cues that answer what you do, each with its own switch.
 
-## 1.9.0
+### 1.9.0
 - Side rail and centred layouts for tablets and foldables
 
-## 1.8.0
+### 1.8.0
 - English and Tamil, chosen in setup or Settings (Tamil wording needs a native speaker's review)
 
-## 1.7.0
+### 1.7.0
 - Widgets for today, budget and next bill; milestones and festival greetings
 
-## 1.6.0
+### 1.6.0
 - Foreign currencies with your own rates, and separate encrypted books
 
-## 1.5.0
+### 1.5.0
 - Reports by category, account, tag, place and person; trends, money flow, calendar and PDF
 
-## 1.4.0
+### 1.4.0
 - Sub-categories, tags, places, templates and receipt photos
 
-## 1.3.0
+### 1.3.0
 - Savings goals, fixed deposits, other assets and net worth
 
-## 1.2.0
+### 1.2.0
 - Credit card statements and instalment plans; loans with schedules
 
-## 1.1.0
+### 1.1.0
 - Budgets with alerts, planned against actual; repeating income and transfers
 
-## Unreleased
+### Unreleased
 - Phase 0: Flutter project, light and dark themes, money, split and safe-to-spend calculations, encrypted database with its key in the Android Keystore, five-position shell.
 - Phase 1: accounts, categories, expenses, income, transfers, monthly activity with search, edit, repeat and undo.
 - Phase 2: keypad quick entry with sums, usual purchases, remembered category and account, undo, Home with today and recent.
