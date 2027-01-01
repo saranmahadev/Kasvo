@@ -94,3 +94,5 @@ article h1 { font-size: clamp(38px, 5vw, 56px); } article h2 { font-size: 25px; 
 }
 @media (max-width: 640px) { .top nav { display: none; } .more ul { grid-template-columns: minmax(0, 1fr); } .phones .phone { width: 62%; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.howto { font-size: 15px; } .hero .howto a { color: #fff; }
